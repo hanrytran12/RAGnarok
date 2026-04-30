@@ -9,7 +9,7 @@ class VectorStoreRepository:
         self.store.persist()
 
     def search_similar(self, query_embedding, k=3):
-        return self.store.similarity_search_with_score_by_vector(embedding=query_embedding, k=k)
+        return self.store.similarity_search_by_vector_with_relevance_scores(embedding=query_embedding, k=k)
         
 
         
