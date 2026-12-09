@@ -1,7 +1,13 @@
-from app.services.embedding_service import EmbeddingService
-from app.repositories.vector_store import VectorStoreRepository
-from app.services.llm_provider import LLMProvider
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from app.services.intent_service import IntentService
+
+if TYPE_CHECKING:
+    from app.repositories.vector_store import VectorStoreRepository
+    from app.services.embedding_service import EmbeddingService
+    from app.services.llm_provider import LLMProvider
 
 class ChatService:
     def __init__(self, embedding_service: EmbeddingService, vector_store: VectorStoreRepository, llm_provider: LLMProvider, intent_service: IntentService):
