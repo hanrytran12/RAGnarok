@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import threading
 import uuid
 from pathlib import Path
 from typing import Any
@@ -12,6 +13,7 @@ from pypdf.errors import PyPdfError
 
 from app.core.config import Settings, get_settings
 from app.core.exceptions import DocumentParsingError, FileTooLargeError, InvalidUploadError
+from app.core.index_fingerprint import IndexConfigFingerprint, write_index_manifest
 from app.core.logging import get_logger
 from app.domain.models import (
     DocumentBlock,
@@ -42,7 +44,7 @@ def _sanitize_pdf_filename(raw_filename: str | None) -> str:
 
 
 class DocumentService:
-    """Handles safe PDF ingestion, deduplication, parsing, chunking, and indexing."""
+    """Handles safe PDF ingestion, deduplication, parsing, chunking, and atomic indexing."""
 
     def __init__(
         self,
@@ -54,6 +56,8 @@ class DocumentService:
         bm25_store: Any = None,
         settings: Settings | None = None,
         collection_name: str | None = None,
+        index_fingerprint: str | None = None,
+        fingerprint_manifest: IndexConfigFingerprint | None = None,
     ) -> None:
         self.embedding_service = embedding_service
         self.vector_store = vector_store
@@ -63,6 +67,18 @@ class DocumentService:
         self.chunker = chunker
         self.bm25_store = bm25_store
         self.collection_name = collection_name or self._resolve_collection_name()
+        self.index_fingerprint = index_fingerprint
+        self.fingerprint_manifest = fingerprint_manifest
+        self._doc_locks: dict[str, asyncio.Lock] = {}
+        self._doc_locks_guard = threading.Lock()
+
+    def _get_doc_lock(self, key: str) -> asyncio.Lock:
+        with self._doc_locks_guard:
+            lock = self._doc_locks.get(key)
+            if lock is None:
+                lock = asyncio.Lock()
+                self._doc_locks[key] = lock
+            return lock
 
     def _resolve_collection_name(self) -> str:
         if self.vector_store is not None and hasattr(self.vector_store, "collection_name"):
@@ -129,6 +145,7 @@ class DocumentService:
                         document_title=parsed.title,
                         text=cleaned,
                         section_path=block.section_path,
+                        source_block_ids=[block.block_id],
                         page_start=block.location.page_start,
                         page_end=block.location.page_end,
                         block_type=block.block_type,
@@ -141,9 +158,30 @@ class DocumentService:
                 chunk_index += 1
         return chunks
 
+    def _purge_document_chunks(self, document_id: str) -> None:
+        if self.vector_store is not None and hasattr(self.vector_store, "delete_document"):
+            try:
+                self.vector_store.delete_document(document_id)
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("Failed purging vector store chunks for %s: %s", document_id, exc)
+        if self.bm25_store is not None and hasattr(self.bm25_store, "delete_document"):
+            try:
+                self.bm25_store.delete_document(document_id)
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("Failed purging BM25 chunks for %s: %s", document_id, exc)
+
+    def _persist_index_manifests(self) -> None:
+        if self.fingerprint_manifest is None:
+            return
+        if self.bm25_store is not None and hasattr(self.bm25_store, "persist_directory"):
+            write_index_manifest(self.bm25_store.persist_directory, self.fingerprint_manifest)
+        if self.vector_store is not None and hasattr(self.vector_store, "persist_directory"):
+            write_index_manifest(self.vector_store.persist_directory, self.fingerprint_manifest)
+
     def _parse_chunk_and_index(
         self, temp_path: Path, safe_filename: str, content_hash: str
     ) -> UploadResult:
+        document_id = f"doc_{content_hash[:16]}"
         parsed = (
             self.parser.parse(temp_path, safe_filename, content_hash)
             if self.parser is not None
@@ -154,32 +192,73 @@ class DocumentService:
             if self.chunker is not None
             else self._fallback_chunk(parsed)
         )
+        if not chunks:
+            self.registry.mark_failed(
+                content_hash=content_hash,
+                collection_name=self.collection_name,
+                error_message="Extracted document contained zero searchable chunks",
+            )
+            raise DocumentParsingError(
+                f"Document '{safe_filename}' produced zero extractable text chunks",
+                details={"filename": safe_filename},
+            )
 
-        if self.vector_store is not None:
-            if hasattr(self.vector_store, "add_chunks"):
-                if self.embedding_service is not None and hasattr(self.embedding_service, "embed_documents"):
-                    embeddings = self.embedding_service.embed_documents([c.text for c in chunks])
-                    try:
-                        self.vector_store.add_chunks(chunks, embeddings=embeddings)
-                    except TypeError:
-                        self.vector_store.add_chunks(chunks)
-                else:
-                    self.vector_store.add_chunks(chunks)
-            else:
-                self.vector_store.add_document(chunks)
-
-        if self.bm25_store is not None:
-            self.bm25_store.add_chunks(chunks)
-
-        self.registry.register_document(
+        self.registry.mark_pending(
             document_id=parsed.document_id,
             content_hash=content_hash,
             source_filename=safe_filename,
             title=parsed.title,
             parser_type=parsed.parser_type,
             collection_name=self.collection_name,
-            num_chunks=len(chunks),
+            index_fingerprint=self.index_fingerprint,
         )
+
+        # Always purge prior chunks for this document_id before re-indexing to avoid stale fragments
+        self._purge_document_chunks(parsed.document_id or document_id)
+
+        try:
+            if self.vector_store is not None:
+                if hasattr(self.vector_store, "add_chunks"):
+                    if self.embedding_service is not None and hasattr(
+                        self.embedding_service, "embed_documents"
+                    ):
+                        embeddings = self.embedding_service.embed_documents(
+                            [c.text for c in chunks]
+                        )
+                        try:
+                            self.vector_store.add_chunks(chunks, embeddings=embeddings)
+                        except TypeError:
+                            self.vector_store.add_chunks(chunks)
+                    else:
+                        self.vector_store.add_chunks(chunks)
+                else:
+                    self.vector_store.add_document(chunks)
+
+            if self.bm25_store is not None:
+                self.bm25_store.add_chunks(chunks)
+
+            self._persist_index_manifests()
+
+            self.registry.mark_completed(
+                document_id=parsed.document_id,
+                content_hash=content_hash,
+                source_filename=safe_filename,
+                title=parsed.title,
+                parser_type=parsed.parser_type,
+                collection_name=self.collection_name,
+                num_chunks=len(chunks),
+                index_fingerprint=self.index_fingerprint,
+            )
+        except Exception as exc:
+            # Compensating cleanup ensures partial Chroma/BM25 writes leave zero stale state
+            self._purge_document_chunks(parsed.document_id or document_id)
+            self.registry.mark_failed(
+                content_hash=content_hash,
+                collection_name=self.collection_name,
+                error_message=str(exc),
+            )
+            raise
+
         return UploadResult(
             message="Upload successful",
             filename=safe_filename,
@@ -194,7 +273,7 @@ class DocumentService:
     async def process_and_index(
         self, file: UploadFile, *, force_reindex: bool = False
     ) -> UploadResult:
-        """Validate, safely buffer, deduplicate, parse, chunk, and index an uploaded PDF."""
+        """Validate, safely buffer, serialize concurrent dedup, parse, chunk, and index a PDF."""
         safe_filename = _sanitize_pdf_filename(file.filename)
         max_bytes = self.settings.max_upload_size_mb * 1024 * 1024
 
@@ -235,27 +314,33 @@ class DocumentService:
                 )
 
             content_hash = hasher.hexdigest()
-            existing = self.registry.get_by_hash(content_hash, self.collection_name)
-            if existing is not None and not force_reindex:
-                logger.info(
-                    "Skipping duplicate ingestion for %s (document_id=%s, collection=%s)",
-                    safe_filename,
-                    existing["document_id"],
-                    self.collection_name,
-                )
-                return UploadResult(
-                    message="Document already indexed; skipped duplicate ingestion",
-                    filename=safe_filename,
-                    num_chunks=int(existing["num_chunks"]),
-                    document_id=str(existing["document_id"]),
-                    content_hash=content_hash,
-                    duplicate=True,
-                    parser_type=str(existing["parser_type"]),
-                    warnings=[],
-                )
+            lock_key = f"{content_hash}:{self.collection_name}"
+            doc_lock = self._get_doc_lock(lock_key)
 
-            return await asyncio.to_thread(
-                self._parse_chunk_and_index, temp_path, safe_filename, content_hash
-            )
+            async with doc_lock:
+                existing = self.registry.get_completed_by_hash(
+                    content_hash, self.collection_name
+                )
+                if existing is not None and not force_reindex:
+                    logger.info(
+                        "Skipping duplicate ingestion for %s (document_id=%s, collection=%s)",
+                        safe_filename,
+                        existing["document_id"],
+                        self.collection_name,
+                    )
+                    return UploadResult(
+                        message="Document already indexed; skipped duplicate ingestion",
+                        filename=safe_filename,
+                        num_chunks=int(existing["num_chunks"]),
+                        document_id=str(existing["document_id"]),
+                        content_hash=content_hash,
+                        duplicate=True,
+                        parser_type=str(existing["parser_type"]),
+                        warnings=[],
+                    )
+
+                return await asyncio.to_thread(
+                    self._parse_chunk_and_index, temp_path, safe_filename, content_hash
+                )
         finally:
             temp_path.unlink(missing_ok=True)

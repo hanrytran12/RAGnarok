@@ -43,3 +43,6 @@ class HealthResponse(BaseModel):
     llm_provider: str
     device: str
     indexed_documents: int
+    collection_name: str | None = None
+    index_fingerprint: str | None = None
+    retrieval_profile: str | None = None

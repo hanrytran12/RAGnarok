@@ -1,13 +1,24 @@
 from __future__ import annotations
 
 import re
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
 from app.domain.models import Citation
+from app.generation.abstention import AbstentionPolicy
 
 _BRACKET_GROUP_RE = re.compile(r"\[([^\]]+)\]")
 _CIT_ID_RE = re.compile(r"\b(C\d+)\b")
+
+ResponseClassification = Literal[
+    "validly_cited",
+    "missing_citation",
+    "invalid_citation",
+    "explicit_abstention",
+    "empty_response",
+    "malformed_response",
+]
 
 
 class CitationValidationResult(BaseModel):
@@ -55,3 +66,26 @@ class CitationValidator:
             resolved_citations=resolved,
             validity_rate=validity_rate,
         )
+
+
+def classify_response(
+    answer_text: str | None,
+    citation_map: dict[str, Citation],
+    abstention_policy: AbstentionPolicy,
+    *,
+    validator: CitationValidator | None = None,
+) -> ResponseClassification:
+    """Classify an LLM response cleanly for enforcement and evaluation."""
+    if not isinstance(answer_text, str):
+        return "malformed_response"
+    if not answer_text.strip():
+        return "empty_response"
+    if abstention_policy.is_llm_abstention(answer_text):
+        return "explicit_abstention"
+
+    val = (validator or CitationValidator()).validate(answer_text, citation_map)
+    if val.invalid_ids:
+        return "invalid_citation"
+    if not val.valid_ids:
+        return "missing_citation"
+    return "validly_cited"

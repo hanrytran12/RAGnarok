@@ -18,6 +18,10 @@ class RecursiveCharacterChunker:
         chunk_overlap: int = 200,
         encoding_name: str = "cl100k_base",
     ) -> None:
+        if chunk_size <= 0:
+            raise ValueError("chunk_size must be positive")
+        if chunk_overlap < 0 or chunk_overlap >= chunk_size:
+            raise ValueError("chunk_overlap must be in [0, chunk_size)")
         self.chunk_size = chunk_size
         self.chunk_overlap = chunk_overlap
         self._splitter = RecursiveCharacterTextSplitter(

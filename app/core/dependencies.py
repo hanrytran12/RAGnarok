@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from app.chunking.factory import create_chunker
 from app.core.config import Settings, get_settings
+from app.core.index_fingerprint import compute_index_fingerprint
 from app.generation.abstention import AbstentionPolicy
+from app.generation.abstention_profiles import AbstentionProfileRegistry
 from app.generation.citation_validator import CitationValidator
 from app.generation.context_builder import ContextBuilder
 from app.generation.query_rewriter import QueryRewriter
@@ -52,10 +54,12 @@ def reset_dependencies() -> None:
 def get_active_collection_name(settings: Settings | None = None) -> str:
     cfg = settings or get_settings()
     emb = get_embedding_service()
+    fp = compute_index_fingerprint(cfg, embedding_dim=emb.dimension)
     return collection_name_for(
         cfg.embedding_model_name,
         emb.dimension,
         cfg.chunking_strategy,
+        config_fingerprint=fp.short_hash,
     )
 
 
@@ -106,8 +110,10 @@ def get_document_service() -> DocumentService:
     global _document_service
     if _document_service is None:
         settings = get_settings()
+        emb = get_embedding_service()
+        fp = compute_index_fingerprint(settings, embedding_dim=emb.dimension)
         _document_service = DocumentService(
-            embedding_service=get_embedding_service(),
+            embedding_service=emb,
             vector_store=get_vector_store(),
             bm25_store=get_bm25_store(),
             registry=get_document_registry(),
@@ -115,6 +121,8 @@ def get_document_service() -> DocumentService:
             chunker=create_chunker(settings),
             settings=settings,
             collection_name=get_active_collection_name(settings),
+            index_fingerprint=fp.fingerprint,
+            fingerprint_manifest=fp,
         )
     return _document_service
 
@@ -178,8 +186,13 @@ def get_chat_service() -> ChatService:
             reranker=get_reranker(),
             context_builder=ContextBuilder(),
             citation_validator=CitationValidator(),
-            abstention_policy=AbstentionPolicy(
-                min_evidence_score=settings.min_evidence_score
+            abstention_policy=(
+                AbstentionPolicy(min_evidence_score=settings.min_evidence_score)
+                if settings.min_evidence_score is not None
+                else None
+            ),
+            profile_registry=AbstentionProfileRegistry.from_json_file(
+                settings.abstention_profiles_path
             ),
             query_translator=QueryTranslator(llm_provider),
             query_rewriter=QueryRewriter(llm_provider),

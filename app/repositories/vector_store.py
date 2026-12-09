@@ -20,12 +20,18 @@ def _slugify(value: str) -> str:
 
 
 def collection_name_for(
-    embedding_model: str, expected_dim: int, chunking_strategy: str
+    embedding_model: str,
+    expected_dim: int,
+    chunking_strategy: str,
+    config_fingerprint: str | None = None,
 ) -> str:
-    """Build a deterministic Chroma-compliant collection name isolating model/dim/strategy."""
+    """Build a deterministic Chroma-compliant collection name isolating model/dim/strategy/fingerprint."""
     model_slug = _slugify(embedding_model)
     strat_slug = _slugify(chunking_strategy)
     base = f"rag_{model_slug}_{expected_dim}_{strat_slug}"
+    if config_fingerprint:
+        fp_short = _slugify(config_fingerprint)[:10]
+        base = f"{base}_{fp_short}"
     if len(base) <= 63:
         return base
     suffix = hashlib.sha256(base.encode()).hexdigest()[:8]

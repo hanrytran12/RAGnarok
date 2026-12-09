@@ -7,7 +7,7 @@ from typing import Any
 
 
 class DocumentRegistry:
-    """SQLite-backed registry tracking ingested documents and collection index records."""
+    """SQLite-backed registry tracking ingested documents and collection indexing states."""
 
     def __init__(self, db_path: str | Path) -> None:
         self.db_path = Path(db_path)
@@ -42,34 +42,31 @@ class DocumentRegistry:
                     num_chunks INTEGER NOT NULL,
                     parser_type TEXT NOT NULL,
                     indexed_at TEXT NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'completed',
+                    index_fingerprint TEXT,
+                    error_message TEXT,
                     PRIMARY KEY (content_hash, collection_name)
                 )
                 """
             )
+            self._migrate_index_records(conn)
 
-    def get_by_hash(self, content_hash: str, collection_name: str) -> dict[str, Any] | None:
-        """Return existing index record for a content hash inside the given collection."""
-        with self._connect() as conn:
-            row = conn.execute(
-                """
-                SELECT
-                    ir.document_id,
-                    ir.content_hash,
-                    ir.collection_name,
-                    ir.num_chunks,
-                    ir.parser_type,
-                    ir.indexed_at,
-                    d.source_filename,
-                    d.title
-                FROM index_records AS ir
-                JOIN documents AS d ON d.content_hash = ir.content_hash
-                WHERE ir.content_hash = ? AND ir.collection_name = ?
-                """,
-                (content_hash, collection_name),
-            ).fetchone()
-        return dict(row) if row is not None else None
+    @staticmethod
+    def _migrate_index_records(conn: sqlite3.Connection) -> None:
+        cols = {
+            row["name"]
+            for row in conn.execute("PRAGMA table_info(index_records)").fetchall()
+        }
+        if "status" not in cols:
+            conn.execute(
+                "ALTER TABLE index_records ADD COLUMN status TEXT NOT NULL DEFAULT 'completed'"
+            )
+        if "index_fingerprint" not in cols:
+            conn.execute("ALTER TABLE index_records ADD COLUMN index_fingerprint TEXT")
+        if "error_message" not in cols:
+            conn.execute("ALTER TABLE index_records ADD COLUMN error_message TEXT")
 
-    def register_document(
+    def mark_pending(
         self,
         *,
         document_id: str,
@@ -78,9 +75,9 @@ class DocumentRegistry:
         title: str | None,
         parser_type: str,
         collection_name: str,
-        num_chunks: int,
+        index_fingerprint: str | None = None,
     ) -> None:
-        """Upsert document metadata and its collection-specific index record."""
+        """Record ingestion attempt as pending before indexing stores are mutated."""
         now = datetime.now(UTC).isoformat()
         with self._connect() as conn:
             conn.execute(
@@ -98,31 +95,180 @@ class DocumentRegistry:
             conn.execute(
                 """
                 INSERT INTO index_records (
-                    content_hash, collection_name, document_id, num_chunks, parser_type, indexed_at
+                    content_hash, collection_name, document_id, num_chunks, parser_type,
+                    indexed_at, status, index_fingerprint, error_message
+                ) VALUES (?, ?, ?, 0, ?, ?, 'pending', ?, NULL)
+                ON CONFLICT(content_hash, collection_name) DO UPDATE SET
+                    document_id = excluded.document_id,
+                    num_chunks = 0,
+                    parser_type = excluded.parser_type,
+                    indexed_at = excluded.indexed_at,
+                    status = 'pending',
+                    index_fingerprint = COALESCE(excluded.index_fingerprint, index_records.index_fingerprint),
+                    error_message = NULL
+                """,
+                (content_hash, collection_name, document_id, parser_type, now, index_fingerprint),
+            )
+
+    def mark_failed(
+        self,
+        *,
+        content_hash: str,
+        collection_name: str,
+        error_message: str,
+    ) -> None:
+        """Mark an ingestion attempt failed so interrupted uploads can never count as completed."""
+        now = datetime.now(UTC).isoformat()
+        with self._connect() as conn:
+            conn.execute(
+                """
+                UPDATE index_records
+                SET status = 'failed',
+                    num_chunks = 0,
+                    indexed_at = ?,
+                    error_message = ?
+                WHERE content_hash = ? AND collection_name = ?
+                """,
+                (now, error_message[:500], content_hash, collection_name),
+            )
+
+    def mark_completed(
+        self,
+        *,
+        document_id: str,
+        content_hash: str,
+        source_filename: str,
+        title: str | None,
+        parser_type: str,
+        collection_name: str,
+        num_chunks: int,
+        index_fingerprint: str | None = None,
+    ) -> None:
+        """Commit completed index record only after all stores updated cleanly."""
+        now = datetime.now(UTC).isoformat()
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO documents (
+                    document_id, content_hash, source_filename, title, parser_type, created_at
                 ) VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT(content_hash) DO UPDATE SET
+                    source_filename = excluded.source_filename,
+                    title = COALESCE(excluded.title, documents.title),
+                    parser_type = excluded.parser_type
+                """,
+                (document_id, content_hash, source_filename, title, parser_type, now),
+            )
+            conn.execute(
+                """
+                INSERT INTO index_records (
+                    content_hash, collection_name, document_id, num_chunks, parser_type,
+                    indexed_at, status, index_fingerprint, error_message
+                ) VALUES (?, ?, ?, ?, ?, ?, 'completed', ?, NULL)
                 ON CONFLICT(content_hash, collection_name) DO UPDATE SET
                     document_id = excluded.document_id,
                     num_chunks = excluded.num_chunks,
                     parser_type = excluded.parser_type,
-                    indexed_at = excluded.indexed_at
+                    indexed_at = excluded.indexed_at,
+                    status = 'completed',
+                    index_fingerprint = COALESCE(excluded.index_fingerprint, index_records.index_fingerprint),
+                    error_message = NULL
                 """,
-                (content_hash, collection_name, document_id, num_chunks, parser_type, now),
+                (
+                    content_hash,
+                    collection_name,
+                    document_id,
+                    num_chunks,
+                    parser_type,
+                    now,
+                    index_fingerprint,
+                ),
             )
 
+    def register_document(
+        self,
+        *,
+        document_id: str,
+        content_hash: str,
+        source_filename: str,
+        title: str | None,
+        parser_type: str,
+        collection_name: str,
+        num_chunks: int,
+        index_fingerprint: str | None = None,
+    ) -> None:
+        """Backward-compatible wrapper committing a completed document index record."""
+        self.mark_completed(
+            document_id=document_id,
+            content_hash=content_hash,
+            source_filename=source_filename,
+            title=title,
+            parser_type=parser_type,
+            collection_name=collection_name,
+            num_chunks=num_chunks,
+            index_fingerprint=index_fingerprint,
+        )
+
+    def get_completed_by_hash(
+        self, content_hash: str, collection_name: str
+    ) -> dict[str, Any] | None:
+        """Return completed index record for content_hash + collection_name (ignores pending/failed)."""
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT
+                    ir.document_id,
+                    ir.content_hash,
+                    ir.collection_name,
+                    ir.num_chunks,
+                    ir.parser_type,
+                    ir.indexed_at,
+                    ir.status,
+                    ir.index_fingerprint,
+                    d.source_filename,
+                    d.title
+                FROM index_records AS ir
+                JOIN documents AS d ON d.content_hash = ir.content_hash
+                WHERE ir.content_hash = ? AND ir.collection_name = ? AND ir.status = 'completed'
+                """,
+                (content_hash, collection_name),
+            ).fetchone()
+        return dict(row) if row is not None else None
+
+    def get_by_hash(self, content_hash: str, collection_name: str) -> dict[str, Any] | None:
+        """Backward-compatible lookup returning completed index records only."""
+        return self.get_completed_by_hash(content_hash, collection_name)
+
     def list_documents(self) -> list[dict[str, Any]]:
-        """List all registered documents ordered by most recently created."""
+        """List registered documents with completed index count."""
         with self._connect() as conn:
             rows = conn.execute(
                 """
-                SELECT document_id, content_hash, source_filename, title, parser_type, created_at
-                FROM documents
-                ORDER BY created_at DESC
+                SELECT
+                    d.document_id,
+                    d.content_hash,
+                    d.source_filename,
+                    d.title,
+                    d.parser_type,
+                    d.created_at
+                FROM documents AS d
+                WHERE EXISTS (
+                    SELECT 1 FROM index_records AS ir
+                    WHERE ir.content_hash = d.content_hash AND ir.status = 'completed'
+                )
+                ORDER BY d.created_at DESC
                 """
             ).fetchall()
         return [dict(row) for row in rows]
 
     def count_documents(self) -> int:
-        """Return total number of distinct registered documents."""
+        """Return total number of documents with at least one completed index record."""
         with self._connect() as conn:
-            row = conn.execute("SELECT COUNT(*) AS total FROM documents").fetchone()
+            row = conn.execute(
+                """
+                SELECT COUNT(DISTINCT content_hash) AS total
+                FROM index_records
+                WHERE status = 'completed'
+                """
+            ).fetchone()
         return int(row["total"]) if row is not None else 0

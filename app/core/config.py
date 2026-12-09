@@ -5,7 +5,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -60,6 +60,8 @@ class Settings(BaseSettings):
     rrf_sparse_weight: float = Field(default=1.0, ge=0.0)
     final_top_k: int = Field(default=5, ge=1, le=50)
     min_evidence_score: float | None = None
+    abstention_profile_id: str | None = None
+    abstention_profiles_path: str = "configs/abstention_profiles.json"
 
     # Reranker (F07)
     reranker_enabled: bool = True
@@ -70,7 +72,17 @@ class Settings(BaseSettings):
     reranker_use_fp16: bool = True
     reranker_top_k: int = Field(default=5, ge=1, le=50)
 
-    # LLM Dual Provider (F08)
+    # Retrieval profile (R08 optional)
+    retrieval_profile: Literal[
+        "custom",
+        "auto_language",
+        "english_hybrid_rerank",
+        "multilingual_dense",
+        "vietnamese_en",
+        "fast_bm25",
+    ] = "custom"
+
+    # LLM Dual Provider & Citation Grounding (F08 / R05)
     llm_provider: Literal["openai_compatible", "ollama"] = "openai_compatible"
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "qwen3:8b"
@@ -81,6 +93,9 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = Field(default=60.0, gt=0.0)
     llm_max_retries: int = Field(default=3, ge=0, le=10)
     max_context_tokens: int = Field(default=3000, ge=256, le=32000)
+    max_model_input_tokens: int = Field(default=6000, ge=512, le=128000)
+    enable_citation_repair: bool = True
+    max_citation_repair_attempts: int = Field(default=1, ge=0, le=1)
 
     # P1 optional flags (F10 / F11)
     enable_query_translation: bool = False
@@ -95,6 +110,19 @@ class Settings(BaseSettings):
         if value == "" or value is None:
             return None
         return value
+
+    @model_validator(mode="after")
+    def _validate_chunking_bounds(self) -> Settings:
+        if self.chunk_overlap >= self.chunk_size:
+            raise ValueError(
+                f"chunk_overlap ({self.chunk_overlap}) must be strictly smaller than chunk_size ({self.chunk_size})"
+            )
+        if self.structure_chunk_overlap_tokens >= self.structure_chunk_tokens:
+            raise ValueError(
+                f"structure_chunk_overlap_tokens ({self.structure_chunk_overlap_tokens}) "
+                f"must be strictly smaller than structure_chunk_tokens ({self.structure_chunk_tokens})"
+            )
+        return self
 
     def resolve_api_key(self) -> str | None:
         """Return explicit OPENAI_API_KEY or fall back to GEMINI_API_KEY."""

@@ -22,6 +22,7 @@ async def chat(
         document_id=request.document_id,
         top_k=request.top_k,
         language=request.language,
+        retrieval_profile=request.retrieval_profile,
         enable_rerank=request.enable_rerank,
         enable_query_rewrite=request.enable_query_rewrite,
         chat_history=request.chat_history,

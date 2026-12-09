@@ -2,10 +2,11 @@ from __future__ import annotations
 
 import hashlib
 import re
+from collections.abc import Sequence
 
 import tiktoken
 
-from app.domain.models import Citation, RetrievedChunk
+from app.domain.models import ChatTurn, Citation, RetrievedChunk
 
 _NON_WORD_RE = re.compile(r"[^\w\s]", re.UNICODE)
 _WS_RE = re.compile(r"\s+")
@@ -29,6 +30,37 @@ def _normalized_text_hash(text: str) -> str:
     cleaned = _NON_WORD_RE.sub(" ", text.strip().lower())
     norm = _WS_RE.sub(" ", cleaned).strip()
     return hashlib.sha256(norm.encode()).hexdigest()
+
+
+def compute_available_evidence_budget(
+    *,
+    max_model_input_tokens: int,
+    max_context_tokens: int,
+    system_prompt: str = "",
+    user_query: str = "",
+    resolved_query: str | None = None,
+    chat_history: Sequence[ChatTurn] | None = None,
+    safety_margin_tokens: int = 64,
+    encoding_name: str = "cl100k_base",
+) -> int:
+    """Compute remaining evidence token budget within max_model_input_tokens.
+
+    Note: Uses tiktoken cl100k_base as an approximation across external generation tokenizers.
+    """
+    enc = tiktoken.get_encoding(encoding_name)
+
+    def _tok(s: str) -> int:
+        return len(enc.encode(s, disallowed_special=()))
+
+    overhead = _tok(system_prompt) + _tok(user_query) + safety_margin_tokens
+    if resolved_query:
+        overhead += _tok(resolved_query) + 12
+    if chat_history:
+        history_txt = "\n".join(t.content.strip()[:300] for t in list(chat_history)[-4:])
+        overhead += _tok(history_txt) + 24
+
+    remaining = max(0, max_model_input_tokens - overhead)
+    return min(max_context_tokens, remaining)
 
 
 class ContextBuilder:
@@ -87,8 +119,9 @@ class ContextBuilder:
                 f"</evidence>"
             )
             block_tokens = self._count_tokens(block)
+            sep_tokens = self._count_tokens("\n\n") if blocks else 0
 
-            if used_tokens + block_tokens > max_context_tokens:
+            if used_tokens + sep_tokens + block_tokens > max_context_tokens:
                 if not blocks and max_context_tokens >= 60:
                     # Fit at least the top-ranked chunk when a single chunk exceeds the budget
                     header = (
@@ -103,13 +136,14 @@ class ContextBuilder:
                     ]
                     text = self._encoding.decode(truncated_tokens).strip()
                     block = f"{header}{_escape_evidence_body(text)}{footer}"
+                    block_tokens = self._count_tokens(block)
                 else:
                     continue
 
             seen_ids.add(chunk.chunk_id)
             seen_hashes.add(text_hash)
             blocks.append(block)
-            used_tokens += self._count_tokens(block)
+            used_tokens += sep_tokens + block_tokens
             citation_map[cid] = Citation(
                 citation_id=cid,
                 document_id=chunk.document_id,
