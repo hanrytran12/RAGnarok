@@ -1,0 +1,198 @@
+{
+  "generated_at": "2026-12-09T17:39:05.476254+00:00",
+  "index_collection": "rag_baai_bge_m3_1024_structure_aware_6f1eb0c778",
+  "index_fingerprint": "6f1eb0c77802b6f6e6352b28be7b225cbca44dfb503e1d4b3ee83d525fab2963",
+  "fingerprint_components": {
+    "index_schema_version": "2.0",
+    "parser_backend": "docling",
+    "parser_version": "2.157.0",
+    "docling_enable_ocr": false,
+    "parser_fallback_to_pypdf": true,
+    "chunking_strategy": "structure_aware",
+    "chunk_size": 1000,
+    "chunk_overlap": 200,
+    "structure_chunk_tokens": 512,
+    "structure_chunk_overlap_tokens": 64,
+    "chunk_tokenizer": "cl100k_base",
+    "embedding_model_name": "BAAI/bge-m3",
+    "embedding_revision": null,
+    "embedding_dim": 1024,
+    "embedding_normalize": true,
+    "similarity_metric": "cosine",
+    "sparse_tokenizer": "scientific_tokenize_v1",
+    "fingerprint": "6f1eb0c77802b6f6e6352b28be7b225cbca44dfb503e1d4b3ee83d525fab2963",
+    "short_hash": "6f1eb0c77802"
+  },
+  "papers": [
+    {
+      "paper_id": "2005.11401",
+      "filename": "lewis2020_rag.pdf",
+      "content_sha256": "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233",
+      "document_id": "doc_23e3249e9a1e7541",
+      "pypdf": {
+        "parser_type": "pypdf",
+        "blocks": 19,
+        "sections": 0,
+        "parse_ms": 961.4,
+        "warnings": []
+      },
+      "docling": {
+        "parser_type": "docling",
+        "title": null,
+        "blocks": 152,
+        "sections": 35,
+        "tables": 7,
+        "captions": 11,
+        "chunks_created": 69,
+        "parse_ms": 22247.6,
+        "warnings": []
+      }
+    },
+    {
+      "paper_id": "1706.03762",
+      "filename": "vaswani2017_attention.pdf",
+      "content_sha256": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697",
+      "document_id": "doc_bdfaa68d8984f0dc",
+      "pypdf": {
+        "parser_type": "pypdf",
+        "blocks": 15,
+        "sections": 0,
+        "parse_ms": 1081.7,
+        "warnings": []
+      },
+      "docling": {
+        "parser_type": "docling",
+        "title": null,
+        "blocks": 129,
+        "sections": 27,
+        "tables": 4,
+        "captions": 9,
+        "chunks_created": 52,
+        "parse_ms": 14481.5,
+        "warnings": []
+      }
+    }
+  ],
+  "e2e_retrieval_checks": [
+    {
+      "paper_id": "2005.11401",
+      "question": "How does RAG combine parametric and non-parametric memory for knowledge-intensive NLP tasks?",
+      "retrieval_ms": 96.19,
+      "rerank_ms": 826.72,
+      "evidence_budget_tokens": 3000,
+      "top_score": 0.99954,
+      "top_citations": [
+        {
+          "citation_id": "C1",
+          "chunk_id": "5d5ef61851a773f710ae9c3d",
+          "section_path": [
+            "Abstract"
+          ],
+          "page_start": 1,
+          "page_end": 1,
+          "preview": "Large pre-trained language models have been shown to store factual knowledge in their parameters, and achieve state-of-the-art results when fine-tuned on downstream NLP tasks. Howe"
+        },
+        {
+          "citation_id": "C2",
+          "chunk_id": "f896eb915f2c2c3705735e49",
+          "section_path": [
+            "1 Introduction"
+          ],
+          "page_start": 2,
+          "page_end": 2,
+          "preview": "We endow pre-trained, parametric-memory generation models with a non-parametric memory through a general-purpose fine-tuning approach which we refer to as retrieval-augmented gener"
+        },
+        {
+          "citation_id": "C3",
+          "chunk_id": "7634f7f8a05ab2da707b0106",
+          "section_path": [
+            "1 Introduction"
+          ],
+          "page_start": 2,
+          "page_end": 2,
+          "preview": "Our results highlight the benefits of combining parametric and non-parametric memory with generation for knowledge-intensive tasks-tasks that humans could not reasonably be expecte"
+        },
+        {
+          "citation_id": "C4",
+          "chunk_id": "b220b18ac836a1aba343c5d5",
+          "section_path": [
+            "6 Discussion"
+          ],
+          "page_start": 9,
+          "page_end": 9,
+          "preview": "In this work, we presented hybrid generation models with access to parametric and non-parametric memory. We showed that our RAG models obtain state of the art results on open-domai"
+        },
+        {
+          "citation_id": "C5",
+          "chunk_id": "69e97d131c43bf0da868952e",
+          "section_path": [
+            "4.3 Jeopardy Question Generation"
+          ],
+          "page_start": 6,
+          "page_end": 6,
+          "preview": "Table 2 shows that RAG-Token performs better than RAG-Sequence on Jeopardy question generation, with both models outperforming BART on Q-BLEU-1. 4 shows human evaluation results, o"
+        }
+      ]
+    },
+    {
+      "paper_id": "1706.03762",
+      "question": "How does scaled dot-product attention compute attention weights and why is it scaled by sqrt(d_k)?",
+      "retrieval_ms": 75.48,
+      "rerank_ms": 603.11,
+      "evidence_budget_tokens": 3000,
+      "top_score": 0.985043,
+      "top_citations": [
+        {
+          "citation_id": "C1",
+          "chunk_id": "84e5ccab5f14e673c0a63399",
+          "section_path": [
+            "3.2.1 Scaled Dot-Product Attention"
+          ],
+          "page_start": 4,
+          "page_end": 4,
+          "preview": "We call our particular attention \"Scaled Dot-Product Attention\" (Figure 2). The input consists of queries and keys of dimension dk, and values of dimension dv. We compute the dot p"
+        },
+        {
+          "citation_id": "C2",
+          "chunk_id": "dfe99447d69f804b2f383d5a",
+          "section_path": [
+            "3.2.2 Multi-Head Attention"
+          ],
+          "page_start": 4,
+          "page_end": 5,
+          "preview": "Instead of performing a single attention function with dmodel-dimensional keys, values and queries, we found it beneficial to linearly project the queries, keys and values h times "
+        },
+        {
+          "citation_id": "C3",
+          "chunk_id": "4eb5910f51dae5fe0e45cfe2",
+          "section_path": [
+            "Abstract"
+          ],
+          "page_start": 1,
+          "page_end": 1,
+          "preview": "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks that include an encoder and a decoder. The best performing models also con"
+        },
+        {
+          "citation_id": "C4",
+          "chunk_id": "1aa0f6dfa9e34faf345146da",
+          "section_path": [
+            "6.2 Model Variations"
+          ],
+          "page_start": 9,
+          "page_end": 9,
+          "preview": "In Table 3 rows (A), we vary the number of attention heads and the attention key and value dimensions, keeping the amount of computation constant, as described in Section 3.2.2. Wh"
+        },
+        {
+          "citation_id": "C5",
+          "chunk_id": "9f65179a061e2996440a2746",
+          "section_path": [
+            "3.2.3 Applications of Attention in our Model"
+          ],
+          "page_start": 5,
+          "page_end": 5,
+          "preview": "The Transformer uses multi-head attention in three different ways:\n\nIn \"encoder-decoder attention\" layers, the queries come from the previous decoder layer, and the memory keys and"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3233 @@
+{
+  "generated_at": "2026-12-09T17:17:12.582194+00:00",
+  "run_id": "qasper_ablation_v2",
+  "freeze_manifest": {
+    "frozen_at": "2026-12-09T17:00:12.919589+00:00",
+    "git_commit_sha": "9d20019e6e61aaa37508566ad2504d3a389dadd6",
+    "suite_config_path": "configs\\benchmarks\\ablation_suite_v2.json",
+    "suite_config_sha256": "0e5c8f51d6e02dc482ca16f2d5bd2ae45bce746f641c9a1d99c2e7f725c1a33b",
+    "abstention_profiles_sha256": "68ab62f15254ae7eb2e38f61ce6d21aad4378d849dc55f45814cf85ca39e667a",
+    "dataset_splits_sha256": {
+      "dev": "5515883ee73239820ca1a018dd7dc4aa1e3c305254ca706a6477c214baba0a34",
+      "inspected_regression": "db6d414328e4a177f68ace184f74485bedfe1d5c253f3abd05698b2ce219a3db",
+      "fresh_held_out": "c5e3e2f2a873c292dda6ebae5558c6c9ebea6f4b7161bb007017626f952f6f62"
+    },
+    "model_identifiers": {
+      "baseline_embedding": "all-MiniLM-L6-v2",
+      "multilingual_embedding": "BAAI/bge-m3",
+      "reranker": "BAAI/bge-reranker-v2-m3",
+      "llm_provider": "openai_compatible",
+      "llm_model": "gemini-3.5-flash-lite"
+    },
+    "index_fingerprints": {
+      "bgem3_structure_512": {
+        "index_schema_version": "2.0",
+        "parser_backend": "docling",
+        "parser_version": "2.157.0",
+        "docling_enable_ocr": false,
+        "parser_fallback_to_pypdf": true,
+        "chunking_strategy": "structure_aware",
+        "chunk_size": 1000,
+        "chunk_overlap": 200,
+        "structure_chunk_tokens": 512,
+        "structure_chunk_overlap_tokens": 64,
+        "chunk_tokenizer": "cl100k_base",
+        "embedding_model_name": "BAAI/bge-m3",
+        "embedding_revision": null,
+        "embedding_dim": 1024,
+        "embedding_normalize": true,
+        "similarity_metric": "cosine",
+        "sparse_tokenizer": "scientific_tokenize_v1",
+        "fingerprint": "6f1eb0c77802b6f6e6352b28be7b225cbca44dfb503e1d4b3ee83d525fab2963",
+        "short_hash": "6f1eb0c77802"
+      },
+      "minilm_structure_512": {
+        "index_schema_version": "2.0",
+        "parser_backend": "docling",
+        "parser_version": "2.157.0",
+        "docling_enable_ocr": false,
+        "parser_fallback_to_pypdf": true,
+        "chunking_strategy": "structure_aware",
+        "chunk_size": 1000,
+        "chunk_overlap": 200,
+        "structure_chunk_tokens": 512,
+        "structure_chunk_overlap_tokens": 64,
+        "chunk_tokenizer": "cl100k_base",
+        "embedding_model_name": "all-MiniLM-L6-v2",
+        "embedding_revision": null,
+        "embedding_dim": 384,
+        "embedding_normalize": true,
+        "similarity_metric": "cosine",
+        "sparse_tokenizer": "scientific_tokenize_v1",
+        "fingerprint": "0526af6b63dd6469d8dd7695fe2deb8447f1c1cba37b5bed654ece6a24f88978",
+        "short_hash": "0526af6b63dd"
+      },
+      "minilm_recursive_1000_200": {
+        "index_schema_version": "2.0",
+        "parser_backend": "docling",
+        "parser_version": "2.157.0",
+        "docling_enable_ocr": false,
+        "parser_fallback_to_pypdf": true,
+        "chunking_strategy": "recursive",
+        "chunk_size": 1000,
+        "chunk_overlap": 200,
+        "structure_chunk_tokens": 512,
+        "structure_chunk_overlap_tokens": 64,
+        "chunk_tokenizer": "cl100k_base",
+        "embedding_model_name": "all-MiniLM-L6-v2",
+        "embedding_revision": null,
+        "embedding_dim": 384,
+        "embedding_normalize": true,
+        "similarity_metric": "cosine",
+        "sparse_tokenizer": "scientific_tokenize_v1",
+        "fingerprint": "6ab686b7f4f6d494b54287bff4f4ebdd5efff3d61b27a929589b8d82f1fb69bf",
+        "short_hash": "6ab686b7f4f6"
+      }
+    }
+  },
+  "splits": {
+    "inspected_regression": {
+      "split_role": "inspected_regression",
+      "dataset": {
+        "name": "allenai/qasper",
+        "version": "0.3.0",
+        "license": "CC BY 4.0",
+        "seed": 42,
+        "dev_papers": 31,
+        "dev_questions": 75,
+        "test_papers": 34,
+        "test_questions": 100,
+        "test_answerable": 80,
+        "test_unanswerable": 20,
+        "evaluation_note": "Evaluated on QASPER structured paper text (title, abstract, sections, captions), not raw PDF layout parsing."
+      },
+      "selected_chunking": {
+        "name": "structure_512",
+        "strategy": "structure_aware",
+        "chunk_size": 1000,
+        "chunk_overlap": 200,
+        "chunk_tokens": 512,
+        "overlap_tokens": 64
+      },
+      "chunking_study_dev": [
+        {
+          "chunking_name": "recursive_1000_200",
+          "config": {
+            "name": "recursive_1000_200",
+            "strategy": "recursive",
+            "chunk_size": 1000,
+            "chunk_overlap": 200,
+            "chunk_tokens": 512,
+            "overlap_tokens": 64
+          },
+          "index_stats": {
+            "num_chunks": 1751,
+            "indexing_duration_s": 21.589,
+            "embedding_duration_s": 19.155,
+            "index_size_bytes": 16838328
+          },
+          "metrics": {
+            "recall@1": 0.2803,
+            "evidence_recall@1": 0.2803,
+            "precision@1": 0.4,
+            "novel_precision@1": 0.4,
+            "hit_rate@1": 0.4,
+            "mrr@1": 0.4,
+            "ndcg@1": 0.4,
+            "recall@3": 0.5075,
+            "evidence_recall@3": 0.5075,
+            "precision@3": 0.3056,
+            "novel_precision@3": 0.2778,
+            "hit_rate@3": 0.65,
+            "mrr@3": 0.5139,
+            "ndcg@3": 0.348,
+            "recall@5": 0.6268,
+            "evidence_recall@5": 0.6268,
+            "precision@5": 0.2767,
+            "novel_precision@5": 0.21,
+            "hit_rate@5": 0.8,
+            "mrr@5": 0.5472,
+            "ndcg@5": 0.3582
+          },
+          "evidence_coverage": {
+            "answerable_questions_evaluated": 60,
+            "total_gold_evidence_passages": 222,
+            "matched_gold_evidence_in_top_k": 121,
+            "unmatched_gold_evidence_in_top_k": 101,
+            "gold_evidence_coverage_rate": 0.545,
+            "wrong_paper_candidates_filtered": 0,
+            "ambiguous_evidence_matches": 4,
+            "match_method_counts": {
+              "block_provenance": 109,
+              "token_recall": 53
+            },
+            "fuzzy_audit_samples": [
+              {
+                "question_id": "aef607d2ac46024be17b1ddd0ed3f13378c563a6",
+                "paper_id": "1909.00326",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "In this experiment, we propose to use the estimated word importance to detect the under-translated words by NMT models. Intuitively, under-translated input words should contribute little to the NMT outputs, yielding much smaller word importance. Given 500 Chinese$\\Rightarrow $English sentence pairs translated by the Transformer model (BLEU 23.57), we ask ten human annotators to manually label the under-translated input words, and at least two annotators label each input-hypothesis pair. These annotators have at least six years of English study experience, whose native language is Chinese. Among these sentences, 178 sentences have under-translation errors with 553 under-translated words in total.",
+                "chunk_preview": "We find that word importance is useful for understanding NMT by identifying under-translated words."
+              },
+              {
+                "question_id": "aef607d2ac46024be17b1ddd0ed3f13378c563a6",
+                "paper_id": "1909.00326",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Table TABREF32 lists the accuracy of detecting under-translation errors by comparing words of least importance and human-annotated under-translated words. As seen, our Attribution method consistently and significantly outperforms both Erasure and Attention approaches. By exploiting the word importance calculated by Attribution method, we can identify the under-translation errors automatically without the involvement of human interpreters. Although the accuracy is not high, it is worth noting that our under-translation method is very simple and straightforward. This is potentially useful for debugging NMT models, e.g., automatic post-editing with constraint decoding BIBREF26, BIBREF27.",
+                "chunk_preview": "We find that word importance is useful for understanding NMT by identifying under-translated words."
+              },
+              {
+                "question_id": "93beae291b455e5d3ecea6ac73b83632a3ae7ec7",
+                "paper_id": "1909.00326",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "In this way, we can compute the contribution of a specific input word to a designated output word.",
+                "chunk_preview": "Although neural machine translation (NMT) has advanced the state-of-the-art on various language pairs, the interpretability of NMT remains unsatisfactory. In this work, we propose to address this gap by focusing on under"
+              },
+              {
+                "question_id": "93beae291b455e5d3ecea6ac73b83632a3ae7ec7",
+                "paper_id": "1909.00326",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "In this way, we can compute the contribution of a specific input word to a designated output word.",
+                "chunk_preview": "where $\\mathbf {\\theta }$ is the model parameter and $\\textbf {y}_{<n}$ is a partial translation. At each time step n, the model generates an output word of the highest probability based on the source sentence $\\textbf {"
+              },
+              {
+                "question_id": "455d4ef8611f62b1361be4f6387b222858bb5e56",
+                "paper_id": "1603.09631",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Therefore, we used the crowdsourcing platform CrowdFlower (CF) for our data collection.\n\nA CF worker gets a task instructing them to use our chat-like interface to help the system with a question which is randomly selected from training examples of Simple questions BIBREF7 dataset. To complete the task user has to communicate with the system through the three phase dialog discussing question paraphrase (see Section \"Interactive Learning Evaluation\" ), explanation (see Section \"Future Work\" ) and answer of the question (see Section \"Conclusion\" ). To avoid poor English level of dialogs we involved CF workers from English speaking countries only.",
+                "chunk_preview": "However, getting access to systems with real users is usually hard. Therefore, we used the crowdsourcing platform CrowdFlower (CF) for our data collection."
+              },
+              {
+                "question_id": "bc16ce6e9c61ae13d46970ebe6c4728a47f8f425",
+                "paper_id": "1603.09631",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "We collected the dataset with 1900 dialogs and 8533 turns.",
+                "chunk_preview": "This paper presents a dataset collected from natural dialogs which enables to test the ability of dialog systems to learn new facts from user utterances throughout the dialog. This interactive learning will help with one"
+              },
+              {
+                "question_id": "bc16ce6e9c61ae13d46970ebe6c4728a47f8f425",
+                "paper_id": "1603.09631",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "We collected the dataset with 1900 dialogs and 8533 turns.",
+                "chunk_preview": "The simulation of dialogs from our dataset allows to evaluate how efficient a dialog system is in using information gained from users. The dialog system should maximize the number of correctly answered questions without "
+              },
+              {
+                "question_id": "12159f04e0427fe33fa05af6ba8c950f1a5ce5ea",
+                "paper_id": "1705.01265",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "FLOAT SELECTED: Table 2: Results in terms of F1-score for named entities classification for the different word clusters across different number of clusters.",
+                "chunk_preview": "In this work, we empirically demonstrate that using different types of embeddings on three NLP tasks with twitter data we manage to achieve better or near to the state-of-the art performance on three NLP tasks: (i) Named"
+              },
+              {
+                "question_id": "12159f04e0427fe33fa05af6ba8c950f1a5ce5ea",
+                "paper_id": "1705.01265",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "FLOAT SELECTED: Table 3: MAEM scores (lower is better) for sentiment classification across different types of word embeddings and number of clusters.",
+                "chunk_preview": "In this work, we empirically demonstrate that using different types of embeddings on three NLP tasks with twitter data we manage to achieve better or near to the state-of-the art performance on three NLP tasks: (i) Named"
+              },
+              {
+                "question_id": "12159f04e0427fe33fa05af6ba8c950f1a5ce5ea",
+                "paper_id": "1705.01265",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "We cluster the embeddings with INLINEFORM0 -Means.",
+                "chunk_preview": "In this work, we empirically demonstrate that using different types of embeddings on three NLP tasks with twitter data we manage to achieve better or near to the state-of-the art performance on three NLP tasks: (i) Named"
+              },
+              {
+                "question_id": "bc84c5a58c57038910f7720d7a784560054d3e1a",
+                "paper_id": "2002.01320",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "CoVoST is currently built on that release and covers the following 11 languages: French, German, Dutch, Russian, Spanish, Italian, Turkish, Persian, Swedish, Mongolian and Chinese.",
+                "chunk_preview": "In this paper, we introduce CoVoST, a multilingual ST corpus based on Common Voice BIBREF10 for 11 languages into English, diversified with over 11,000 speakers and over 60 accents. It includes a total 708 hours of Frenc"
+              },
+              {
+                "question_id": "bc84c5a58c57038910f7720d7a784560054d3e1a",
+                "paper_id": "2002.01320",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "We construct an evaluation set from TT (for French, German, Dutch, Russian and Spanish) as a complement to CoVoST development and test sets.",
+                "chunk_preview": "In this paper, we introduce CoVoST, a multilingual ST corpus based on Common Voice BIBREF10 for 11 languages into English, diversified with over 11,000 speakers and over 60 accents. It includes a total 708 hours of Frenc"
+              },
+              {
+                "question_id": "bc84c5a58c57038910f7720d7a784560054d3e1a",
+                "paper_id": "2002.01320",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "In this paper, we introduce CoVoST, a multilingual ST corpus based on Common Voice BIBREF10 for 11 languages into English, diversified with over 11,000 speakers and over 60 accents. It includes a total 708 hours of French (Fr), German (De), Dutch (Nl), Russian (Ru), Spanish (Es), Italian (It), Turkish (Tr), Persian (Fa), Swedish (Sv), Mongolian (Mn) and Chinese (Zh) speeches, with French and German ones having the largest durations among existing public corpora. We also collect an additional evaluation corpus from Tatoeba for French, German, Dutch, Russian and Spanish, resulting in a total of 9.3 hours of speech. Both corpora are created at the sentence level and do not require additional alignments or segmentation. Using the official Common Voice train-development-test split, we also provide baseline models, including, to our knowledge, the first end-to-end many-to-one multilingual ST models. CoVoST is released under CC0 license and free to use. The Tatoeba evaluation samples are also available under friendly CC licenses. All the data can be acquired at https://github.com/facebookresearch/covost.",
+                "chunk_preview": "We introduce a multilingual speech-to-text translation corpus, CoVoST, for 11 languages into English, diversified with over 11,000 speakers and over 60 accents. We also provide baseline results, including, to our knowled"
+              },
+              {
+                "question_id": "29923a824c98b3ba85ced964a0e6a2af35758abe",
+                "paper_id": "2002.01320",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Validated transcripts were sent to professional translators.",
+                "chunk_preview": "In order to control the quality of the professional translations, we applied various sanity checks to the translations BIBREF11. 1) For German-English, French-English and Russian-English translations, we computed sentenc"
+              },
+              {
+                "question_id": "8dc707a0daf7bff61a97d9d854283e65c0c85064",
+                "paper_id": "2002.01320",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "CoVoST is currently built on that release and covers the following 11 languages: French, German, Dutch, Russian, Spanish, Italian, Turkish, Persian, Swedish, Mongolian and Chinese.",
+                "chunk_preview": "In this paper, we introduce CoVoST, a multilingual ST corpus based on Common Voice BIBREF10 for 11 languages into English, diversified with over 11,000 speakers and over 60 accents. It includes a total 708 hours of Frenc"
+              },
+              {
+                "question_id": "df0257ab04686ddf1c6c4d9b0529a7632330b98e",
+                "paper_id": "2001.08868",
+                "method": "token_recall",
+                "ambiguous": true,
+                "evidence": "In case of Game CoinCollector,",
+                "chunk_preview": ". In this work, we propose to use the exploration approach of Go-Explore for solving text-based games. More specifically, in an initial exploration phase, we first extract trajectories with high rewards, after which we t"
+              },
+              {
+                "question_id": "193ee49ae0f8827a6e67388a10da59e137e7769f",
+                "paper_id": "2004.01853",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Specifically, we design three tasks for seq2seq model pre-training, namely Sentence Reordering (SR), Next Sentence Generation (NSG), and Masked Document Generation (MDG).",
+                "chunk_preview": "We leverage unlabeled documents differently for different pre-training tasks (see Section SECREF9). We first split each document into 512 token segments if it contains more than 512 tokens (segments or documents with les"
+              },
+              {
+                "question_id": "193ee49ae0f8827a6e67388a10da59e137e7769f",
+                "paper_id": "2004.01853",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "MDG recovers a masked document to its original form.",
+                "chunk_preview": "We leverage unlabeled documents differently for different pre-training tasks (see Section SECREF9). We first split each document into 512 token segments if it contains more than 512 tokens (segments or documents with les"
+              },
+              {
+                "question_id": "193ee49ae0f8827a6e67388a10da59e137e7769f",
+                "paper_id": "2004.01853",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Specifically, we design three tasks for seq2seq model pre-training, namely Sentence Reordering (SR), Next Sentence Generation (NSG), and Masked Document Generation (MDG).",
+                "chunk_preview": "Figure 1: Pre-training of STEP. The document (x1, x2, · · · , x8) contains three sentences (i.e., SENT. 1, SENT. 2 and SENT. 3). STEP adopts the SEQ2SEQ Transformer architecture. It takes the transformed document (i.e., "
+              },
+              {
+                "question_id": "193ee49ae0f8827a6e67388a10da59e137e7769f",
+                "paper_id": "2004.01853",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "MDG recovers a masked document to its original form.",
+                "chunk_preview": "Figure 1: Pre-training of STEP. The document (x1, x2, · · · , x8) contains three sentences (i.e., SENT. 1, SENT. 2 and SENT. 3). STEP adopts the SEQ2SEQ Transformer architecture. It takes the transformed document (i.e., "
+              },
+              {
+                "question_id": "193ee49ae0f8827a6e67388a10da59e137e7769f",
+                "paper_id": "2004.01853",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "MDG recovers a masked document to its original form.",
+                "chunk_preview": "dong2019unified proposed a Transformer language model that can be used for both natural language understanding and generation tasks, which is pre-trained using masked, unidirectional and seq2seq language modeling objecti"
+              },
+              {
+                "question_id": "ed2eb4e54b641b7670ab5a7060c7b16c628699ab",
+                "paper_id": "2004.01853",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Among all three pre-training tasks, SR works slightly better than the other two tasks (i.e., NSG and MDG). We also tried to randomly use all the three tasks during training with 1/3 probability each (indicated as ALL). Interesting, we observed that, in general, All outperforms all three tasks when employing unlabeled documents of training splits of CNNDM or NYT, which might be due to limited number of unlabeled documents of the training splits. After adding more data (i.e., GIAG-CM) to pre-training, SR consistently achieves highest ROUGE-2 on both CNNDM and NYT. We conclude that SR is the most effective task for pre-training since sentence reordering task requires comprehensively understanding a document in a wide coverage, going beyond individual words and sentences, which is highly close to the essense of abstractive document summarization.",
+                "chunk_preview": "During pre-training, we could also employ all the three tasks (i.e., SR, NSG, MDG) together. For each training batch, we randomly choose one task and each task is used for $1/3$ of the time."
+              },
+              {
+                "question_id": "ed2eb4e54b641b7670ab5a7060c7b16c628699ab",
+                "paper_id": "2004.01853",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Among all three pre-training tasks, SR works slightly better than the other two tasks (i.e., NSG and MDG).",
+                "chunk_preview": "During pre-training, we could also employ all the three tasks (i.e., SR, NSG, MDG) together. For each training batch, we randomly choose one task and each task is used for $1/3$ of the time."
+              },
+              {
+                "question_id": "8bf7f1f93d0a2816234d36395ab40c481be9a0e0",
+                "paper_id": "1806.04330",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "FLOAT SELECTED: Table 1: Summary of representative neural models for sentence pair modeling. The upper half contains sentence encoding models, and the lower half contains sentence pair interaction models.",
+                "chunk_preview": "We analyzed five different neural models (and their variations) for sentence pair modeling and conducted a series of experiments with eight representative datasets for different NLP tasks. We quantified the importance of"
+              },
+              {
+                "question_id": "f7a89b9cd2792f23f2cb43d50a01b8218a6fbb24",
+                "paper_id": "1802.07862",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "The SnapCaptions dataset is composed of 10K user-generated image (snap) and textual caption pairs where named entities in captions are manually labeled by expert human annotators (entity types: PER, LOC, ORG, MISC). These captions are collected exclusively from snaps submitted to public and crowd-sourced stories (aka Snapchat Live Stories or Our Stories). Examples of such public crowd-sourced stories are “New York Story” or “Thanksgiving Story”, which comprise snaps that are aggregated for various public events, venues, etc. All snaps were posted between year 2016 and 2017, and do not contain raw images or other associated information (only textual captions and obfuscated visual descriptor features extracted from the pre-trained InceptionNet are available). We split the dataset into train (70%), validation (15%), and test sets (15%). The captions data have average length of 30.7 characters (5.81 words) with vocabulary size 15,733, where 6,612 are considered unknown tokens from Stanford GloVE embeddings BIBREF22 . Named entities annotated in the SnapCaptions dataset include many of new and emerging entities, and they are found in various surface forms (various nicknames, typos, etc.) To the best of our knowledge, SnapCaptions is the only dataset that contains natural image-caption pairs with expert-annotated named entities.",
+                "chunk_preview": "To the best of our knowledge, our approach is the first work to incorporate visual contexts for named entity recognition tasks."
+              },
+              {
+                "question_id": "3415762847ed13acc3c90de60e3ef42612bc49af",
+                "paper_id": "1910.12795",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Table TABREF26 shows the manipulation results on text classification. For data augmentation, our approach significantly improves over the base model on all the three datasets.",
+                "chunk_preview": "We conduct extensive experiments on text and image classification in challenging situations of very limited data and imbalanced labels. Both augmentation and weighting by our approach significantly improve over strong ba"
+              },
+              {
+                "question_id": "223dc2b9ea34addc0f502003c2e1c1141f6b36a7",
+                "paper_id": "1910.12795",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "We thus adapt an off-the-shelf reward learning algorithm BIBREF7 to the supervised setting for automated data manipulation.",
+                "chunk_preview": "Manipulating data, such as weighting data examples or augmenting with new instances, has been increasingly used to improve model training. Previous work has studied various rule- or learning-based approaches designed for"
+              },
+              {
+                "question_id": "223dc2b9ea34addc0f502003c2e1c1141f6b36a7",
+                "paper_id": "1910.12795",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "We thus adapt an off-the-shelf reward learning algorithm BIBREF7 to the supervised setting for automated data manipulation.",
+                "chunk_preview": "The proposed method builds upon the connections between supervised learning and reinforcement learning (RL) BIBREF6 through which we extrapolate an off-the-shelf reward learning algorithm in the RL literature to the supe"
+              },
+              {
+                "question_id": "559920ebe19e99e43418c2f0455a0ffdc8edaaa2",
+                "paper_id": "1901.10133",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "To structure an unordered document is an essential task in many applications. It is a post-requisite for applications like multiple document extractive text summarization where we have to present a summary of multiple documents. It is a prerequisite for applications like question answering from multiple documents where we have to present an answer by processing multiple documents.",
+                "chunk_preview": "Segmenting an unordered text document into different sections is a very useful task in many text processing applications like multiple document summarization, question answering, etc. This paper proposes structuring of a"
+              },
+              {
+                "question_id": "559920ebe19e99e43418c2f0455a0ffdc8edaaa2",
+                "paper_id": "1901.10133",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "To structure an unordered document is an essential task in many applications. It is a post-requisite for applications like multiple document extractive text summarization where we have to present a summary of multiple documents. It is a prerequisite for applications like question answering from multiple documents where we have to present an answer by processing multiple documents. In this paper, we address the task of segmenting an unordered text document into different sections. The input document/summary that may have unordered sentences is processed so that it will have sentences clustered together. Clustering is based on the similarity with the respective keyword as well as with the sentences belonging to the same cluster. Keywords are identified and clusters are formed for each keyword.",
+                "chunk_preview": "In this paper, we aim to generate the sections/clusters from an unordered document. To the best of our knowledge, this is a first attempt to address this problem formally."
+              },
+              {
+                "question_id": "b4f881331b975e6e4cab1868267211ed729d782d",
+                "paper_id": "1908.04042",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Data used to evaluate recommendations. For evaluation, we use a third set of e-book annotations, namely Amazon review keywords. These review keywords are extracted from the Amazon review texts and are typically provided in the review section of books on Amazon. Our idea is to not favor one or the other data source (i.e., editor tags and Amazon search terms) when evaluating our approaches against expected tags. At the same time, we consider Amazon review keywords to be a good mixture of editor tags and search terms as they describe both the content and the users' opinions on the e-books (i.e., the readers' vocabulary). As shown in Table TABREF3 , we collect Amazon review keywords for 2,896 e-books (publishers: Kiwi, Rowohlt, Fischer, and Droemer), which leads to 33,663 distinct review keywords and on average 30 keyword assignments per e-book.",
+                "chunk_preview": "For evaluation, we use the third set of e-book annotations, namely Amazon review keywords. As described in Section SECREF1 , these review keywords are extracted from the Amazon review texts and thus, reflect the users' v"
+              },
+              {
+                "question_id": "79413ff5d98957c31866f22179283902650b5bb6",
+                "paper_id": "1908.04042",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Data used to evaluate recommendations. For evaluation, we use a third set of e-book annotations, namely Amazon review keywords. These review keywords are extracted from the Amazon review texts and are typically provided in the review section of books on Amazon. Our idea is to not favor one or the other data source (i.e., editor tags and Amazon search terms) when evaluating our approaches against expected tags. At the same time, we consider Amazon review keywords to be a good mixture of editor tags and search terms as they describe both the content and the users' opinions on the e-books (i.e., the readers' vocabulary). As shown in Table TABREF3 , we collect Amazon review keywords for 2,896 e-books (publishers: Kiwi, Rowohlt, Fischer, and Droemer), which leads to 33,663 distinct review keywords and on average 30 keyword assignments per e-book.",
+                "chunk_preview": "Table 1: Statistics of our e-book annotation dataset used to generate and evaluate tag recommendations."
+              },
+              {
+                "question_id": "e838275bb0673fba0d67ac00e4307944a2c17be3",
+                "paper_id": "2004.02192",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Figure FIGREF13 shows the distribution of topics associated with offensive tweets. As the figure shows, sports and politics are most dominant for offensive language including vulgar and hate speech. As for dialect, we looked at MSA and four major dialects, namely Egyptian (EGY), Leventine (LEV), Maghrebi (MGR), and Gulf (GLF). Figure FIGREF14 shows that 71% of vulgar tweets were written in EGY followed by GLF, which accounted for 13% of vulgar tweets. MSA was not used in any of the vulgar tweets. As for offensive tweets in general, EGY and GLF were used in 36% and 35% of the offensive tweets respectively. Unlike the case of vulgar language where MSA was non-existent, 15% of the offensive tweets were in fact written in MSA. For hate speech, GLF and EGY were again dominant and MSA consistuted 21% of the tweets. This is consistent with findings for other languages such as English and Italian where vulgar language was more frequently associated with colloquial language BIBREF24, BIBREF25. Regarding the gender, Figure FIGREF15 shows that the vast majority of offensive tweets, including vulgar and hate speech, were authored by males. Female Twitter users accounted for 14% of offensive tweets in general and 6% and 9% of vulgar and hate speech respectively. Figure FIGREF16 shows a detailed categorization of hate speech types, where the top three include insulting groups based on their political ideology, origin, and sport affiliation. Religious hate speech appeared in only 15% of all hate speech tweets.",
+                "chunk_preview": "Given the annotated tweets, we wanted to ascertain the distribution of: types of offensive language, genres where it is used, the dialects used, and the gender of users using such language."
+              },
+              {
+                "question_id": "e838275bb0673fba0d67ac00e4307944a2c17be3",
+                "paper_id": "2004.02192",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "As the figure shows, sports and politics are most dominant for offensive language including vulgar and hate speech. As for dialect, we looked at MSA and four major dialects, namely Egyptian (EGY), Leventine (LEV), Maghrebi (MGR), and Gulf (GLF). Figure FIGREF14 shows that 71% of vulgar tweets were written in EGY followed by GLF, which accounted for 13% of vulgar tweets. MSA was not used in any of the vulgar tweets. As for offensive tweets in general, EGY and GLF were used in 36% and 35% of the offensive tweets respectively. Unlike the case of vulgar language where MSA was non-existent, 15% of the offensive tweets were in fact written in MSA. For hate speech, GLF and EGY were again dominant and MSA consistuted 21% of the tweets. This is consistent with findings for other languages such as English and Italian where vulgar language was more frequently associated with colloquial language BIBREF24, BIBREF25. Regarding the gender, Figure FIGREF15 shows that the vast majority of offensive tweets, including vulgar and hate speech, were authored by males. Female Twitter users accounted for 14% of offensive tweets in general and 6% and 9% of vulgar and hate speech respectively. Figure FIGREF16 shows a detailed categorization of hate speech types, where the top three include insulting groups based on their political ideology, origin, and sport affiliation. Religious hate speech appeared in only 15% of all hate speech tweets.",
+                "chunk_preview": "Given the annotated tweets, we wanted to ascertain the distribution of: types of offensive language, genres where it is used, the dialects used, and the gender of users using such language."
+              },
+              {
+                "question_id": "e838275bb0673fba0d67ac00e4307944a2c17be3",
+                "paper_id": "2004.02192",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Given the annotated tweets, we wanted to ascertain the distribution of: types of offensive language, genres where it is used, the dialects used, and the gender of users using such language.",
+                "chunk_preview": "In this paper we presented a systematic method for building an Arabic offensive language tweet dataset that does not favor specific dialects, topics, or genres. We developed detailed guidelines for tagging the tweets as "
+              },
+              {
+                "question_id": "e838275bb0673fba0d67ac00e4307944a2c17be3",
+                "paper_id": "2004.02192",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Given the annotated tweets, we wanted to ascertain the distribution of: types of offensive language, genres where it is used, the dialects used, and the gender of users using such language.",
+                "chunk_preview": ". Given that roughly 1-2% of all Arabic tweets are offensive BIBREF5, targeted annotation is essential for efficiently building a large dataset. Since our methodology does not use a seed list of offensive words, it is no"
+              },
+              {
+                "question_id": "b3de9357c569fb1454be8f2ac5fcecaea295b967",
+                "paper_id": "2004.02192",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Using our methodology, we tagged 10,000 Arabic tweet dataset for offensiveness, where offensive tweets account for roughly 19% of the tweets. Further, we labeled tweets as vulgar or hate speech.",
+                "chunk_preview": "In this paper we presented a systematic method for building an Arabic offensive language tweet dataset that does not favor specific dialects, topics, or genres. We developed detailed guidelines for tagging the tweets as "
+              },
+              {
+                "question_id": "b3de9357c569fb1454be8f2ac5fcecaea295b967",
+                "paper_id": "2004.02192",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Using our methodology, we tagged 10,000 Arabic tweet dataset for offensiveness, where offensive tweets account for roughly 19% of the tweets.",
+                "chunk_preview": "In this paper we presented a systematic method for building an Arabic offensive language tweet dataset that does not favor specific dialects, topics, or genres. We developed detailed guidelines for tagging the tweets as "
+              },
+              {
+                "question_id": "b3de9357c569fb1454be8f2ac5fcecaea295b967",
+                "paper_id": "2004.02192",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Disclaimer: Due to the nature of the paper, some examples contain highly offensive language and hate speech. They don't reflect the views of the authors in any way, and the point of the paper is to help fight such speech. Much recent interest has focused on the detection of offensive language and hate speech in online social media. Such language is often associated with undesirable online behaviors such as trolling, cyberbullying, online extremism, political polarization, and propaganda. Thus, offensive language detection is instrumental for a variety of application such as: quantifying polarization BIBREF0, BIBREF1, trolls and propaganda account detection BIBREF2, detecting the likelihood of hate crimes BIBREF3; and predicting conflict BIBREF4. In this paper, we describe our methodology for building a large dataset of Arabic offensive tweets. Given that roughly 1-2% of all Arabic tweets are offensive BIBREF5, targeted annotation is essential for efficiently building a large dataset. Since our methodology does not use a seed list of offensive words, it is not biased by topic, target, or dialect. Using our methodology, we tagged 10,000 Arabic tweet dataset for offensiveness, where offensive tweets account for roughly 19% of the tweets. Further, we labeled tweets as vulgar or hate speech. To date, this is the largest available dataset, which we plan to make publicly available along with annotation guidelines. We use this dataset to characterize Arabic offensive language to ascertain the topics, dialects, and users' gender that are most associated with the use of offensive language. Though we suspect that there are common features that span different languages and cultures, some characteristics of Arabic offensive language is language and culture specific. Thus, we conduct a thorough analysis of how Arabic users use offensive language. Next, we use the dataset to train strong Arabic offensive language classifiers using state-of-the-art representations and classification techniques. Specifically, we experiment with static and contextualized embeddings for representation along with a variety of classifiers such as a deep neural network classifier and Support Vector Machine (SVM).",
+                "chunk_preview": "Detecting offensive language on Twitter has many applications ranging from detecting/predicting bullying to measuring polarization. In this paper, we focus on building effective Arabic offensive tweet detection. We intro"
+              },
+              {
+                "question_id": "59e58c6fc63cf5b54b632462465bfbd85b1bf3dd",
+                "paper_id": "2004.02192",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Disclaimer: Due to the nature of the paper, some examples contain highly offensive language and hate speech. They don't reflect the views of the authors in any way, and the point of the paper is to help fight such speech. Much recent interest has focused on the detection of offensive language and hate speech in online social media. Such language is often associated with undesirable online behaviors such as trolling, cyberbullying, online extremism, political polarization, and propaganda. Thus, offensive language detection is instrumental for a variety of application such as: quantifying polarization BIBREF0, BIBREF1, trolls and propaganda account detection BIBREF2, detecting the likelihood of hate crimes BIBREF3; and predicting conflict BIBREF4. In this paper, we describe our methodology for building a large dataset of Arabic offensive tweets. Given that roughly 1-2% of all Arabic tweets are offensive BIBREF5, targeted annotation is essential for efficiently building a large dataset. Since our methodology does not use a seed list of offensive words, it is not biased by topic, target, or dialect. Using our methodology, we tagged 10,000 Arabic tweet dataset for offensiveness, where offensive tweets account for roughly 19% of the tweets. Further, we labeled tweets as vulgar or hate speech. To date, this is the largest available dataset, which we plan to make publicly available along with annotation guidelines. We use this dataset to characterize Arabic offensive language to ascertain the topics, dialects, and users' gender that are most associated with the use of offensive language. Though we suspect that there are common features that span different languages and cultures, some characteristics of Arabic offensive language is language and culture specific. Thus, we conduct a thorough analysis of how Arabic users use offensive language. Next, we use the dataset to train strong Arabic offensive language classifiers using state-of-the-art representations and classification techniques. Specifically, we experiment with static and contextualized embeddings for representation along with a variety of classifiers such as a deep neural network classifier and Support Vector Machine (SVM).",
+                "chunk_preview": "Detecting offensive language on Twitter has many applications ranging from detecting/predicting bullying to measuring polarization. In this paper, we focus on building effective Arabic offensive tweet detection. We intro"
+              }
+            ],
+            "indexing_matched_gold_evidence": 222,
+            "indexing_gold_evidence_coverage_rate": 1.0
+          },
+          "latency": {
+            "cold_first_query_ms": 93.46,
+            "warmed_total_latency": {
+              "count": 74.0,
+              "mean_ms": 39.6674270267721,
+              "p50_ms": 36.563150002621114,
+              "p95_ms": 54.34192499815251
+            },
+            "retrieval_latency": {
+              "count": 75.0,
+              "mean_ms": 40.34018399969985,
+              "p50_ms": 36.593400000128895,
+              "p95_ms": 57.70053999440279
+            },
+            "rerank_latency": {
+              "count": 75.0,
+              "mean_ms": 0.0,
+              "p50_ms": 0.0,
+              "p95_ms": 0.0
+            }
+          }
+        },
+        {
+          "chunking_name": "structure_256",
+          "config": {
+            "name": "structure_256",
+            "strategy": "structure_aware",
+            "chunk_size": 1000,
+            "chunk_overlap": 200,
+            "chunk_tokens": 256,
+            "overlap_tokens": 32
+          },
+          "index_stats": {
+            "num_chunks": 1122,
+            "indexing_duration_s": 21.201,
+            "embedding_duration_s": 19.752,
+            "index_size_bytes": 17956536
+          },
+          "metrics": {
+            "recall@1": 0.3222,
+            "evidence_recall@1": 0.3222,
+            "precision@1": 0.45,
+            "novel_precision@1": 0.45,
+            "hit_rate@1": 0.45,
+            "mrr@1": 0.45,
+            "ndcg@1": 0.45,
+            "recall@3": 0.5577,
+            "evidence_recall@3": 0.5577,
+            "precision@3": 0.3556,
+            "novel_precision@3": 0.3111,
+            "hit_rate@3": 0.6667,
+            "mrr@3": 0.5556,
+            "ndcg@3": 0.3845,
+            "recall@5": 0.709,
+            "evidence_recall@5": 0.709,
+            "precision@5": 0.3233,
+            "novel_precision@5": 0.24,
+            "hit_rate@5": 0.8667,
+            "mrr@5": 0.6014,
+            "ndcg@5": 0.4055
+          },
+          "evidence_coverage": {
+            "answerable_questions_evaluated": 60,
+            "total_gold_evidence_passages": 222,
+            "matched_gold_evidence_in_top_k": 138,
+            "unmatched_gold_evidence_in_top_k": 84,
+            "gold_evidence_coverage_rate": 0.6216,
+            "wrong_paper_candidates_filtered": 0,
+            "ambiguous_evidence_matches": 5,
+            "match_method_counts": {
+              "block_provenance": 117,
+              "token_recall": 71,
+              "substring": 1
+            },
+            "fuzzy_audit_samples": [
+              {
+                "question_id": "93beae291b455e5d3ecea6ac73b83632a3ae7ec7",
+                "paper_id": "1909.00326",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "In this way, we can compute the contribution of a specific input word to a designated output word.",
+                "chunk_preview": "Although neural machine translation (NMT) has advanced the state-of-the-art on various language pairs, the interpretability of NMT remains unsatisfactory. In this work, we propose to address this gap by focusing on under"
+              },
+              {
+                "question_id": "93beae291b455e5d3ecea6ac73b83632a3ae7ec7",
+                "paper_id": "1909.00326",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "In this way, we can compute the contribution of a specific input word to a designated output word.",
+                "chunk_preview": "In this work, the notion of “word importance” is employed to quantify the contribution that a word in the input sentence makes to the NMT generations. We categorize the methods of word importance estimation into two type"
+              },
+              {
+                "question_id": "455d4ef8611f62b1361be4f6387b222858bb5e56",
+                "paper_id": "1603.09631",
+                "method": "substring",
+                "ambiguous": false,
+                "evidence": "Therefore, we used the crowdsourcing platform CrowdFlower (CF) for our data collection.\n\nA CF worker gets a task instructing them to use our chat-like interface to help the system with a question which is randomly selected from training examples of Simple questions BIBREF7 dataset. To complete the task user has to communicate with the system through the three phase dialog discussing question paraphrase (see Section \"Interactive Learning Evaluation\" ), explanation (see Section \"Future Work\" ) and answer of the question (see Section \"Conclusion\" ). To avoid poor English level of dialogs we involved CF workers from English speaking countries only.",
+                "chunk_preview": "A perfect data collection scenario for our dataset would use real running dialog system providing general information from the knowledge base to real users. This system could then ask for explanations and answers for que"
+              },
+              {
+                "question_id": "bc16ce6e9c61ae13d46970ebe6c4728a47f8f425",
+                "paper_id": "1603.09631",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "We collected the dataset with 1900 dialogs and 8533 turns.",
+                "chunk_preview": "This paper presents a dataset collected from natural dialogs which enables to test the ability of dialog systems to learn new facts from user utterances throughout the dialog. This interactive learning will help with one"
+              },
+              {
+                "question_id": "bc16ce6e9c61ae13d46970ebe6c4728a47f8f425",
+                "paper_id": "1603.09631",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "We collected the dataset with 1900 dialogs and 8533 turns.",
+                "chunk_preview": "The simulation of dialogs from our dataset allows to evaluate how efficient a dialog system is in using information gained from users. The dialog system should maximize the number of correctly answered questions without "
+              },
+              {
+                "question_id": "12159f04e0427fe33fa05af6ba8c950f1a5ce5ea",
+                "paper_id": "1705.01265",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "FLOAT SELECTED: Table 2: Results in terms of F1-score for named entities classification for the different word clusters across different number of clusters.",
+                "chunk_preview": "In this work, we empirically demonstrate that using different types of embeddings on three NLP tasks with twitter data we manage to achieve better or near to the state-of-the art performance on three NLP tasks: (i) Named"
+              },
+              {
+                "question_id": "12159f04e0427fe33fa05af6ba8c950f1a5ce5ea",
+                "paper_id": "1705.01265",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "FLOAT SELECTED: Table 3: MAEM scores (lower is better) for sentiment classification across different types of word embeddings and number of clusters.",
+                "chunk_preview": "In this work, we empirically demonstrate that using different types of embeddings on three NLP tasks with twitter data we manage to achieve better or near to the state-of-the art performance on three NLP tasks: (i) Named"
+              },
+              {
+                "question_id": "12159f04e0427fe33fa05af6ba8c950f1a5ce5ea",
+                "paper_id": "1705.01265",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "We cluster the embeddings with INLINEFORM0 -Means.",
+                "chunk_preview": "In this work, we empirically demonstrate that using different types of embeddings on three NLP tasks with twitter data we manage to achieve better or near to the state-of-the art performance on three NLP tasks: (i) Named"
+              },
+              {
+                "question_id": "12159f04e0427fe33fa05af6ba8c950f1a5ce5ea",
+                "paper_id": "1705.01265",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "We cluster the embeddings with INLINEFORM0 -Means.",
+                "chunk_preview": "where INLINEFORM0 is number of categories (five in our case) and INLINEFORM1 and INLINEFORM2 are the true and predicted prevalence respectively BIBREF19 .\n\nResults Table TABREF13 presents the results of augmenting the fe"
+              },
+              {
+                "question_id": "63bb2040fa107c5296351c2b5f0312336dad2863",
+                "paper_id": "1705.01265",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "We cluster the embeddings with INLINEFORM0 -Means.",
+                "chunk_preview": "We have shown empirically the effectiveness of incorporating cluster membership features in the feature extraction pipeline of Named-Entity recognition, sentiment classification and quantification tasks. Our results stro"
+              },
+              {
+                "question_id": "bd419f4094186a5ce74ba6ac1622b24e29e553f4",
+                "paper_id": "1909.08970",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "The best baseline model is NO-MOVE, reaching an accuracy of 30.3% on single sentences and 0.3 on complete paragraphs.",
+                "chunk_preview": "We follow the evaluation methodology defined by BIBREF9 for SAIL where we use three-fold validation, and in each fold, we use two maps for training (90%) and validation (10%) and test on the third one. We report a sized-"
+              },
+              {
+                "question_id": "bc84c5a58c57038910f7720d7a784560054d3e1a",
+                "paper_id": "2002.01320",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "CoVoST is currently built on that release and covers the following 11 languages: French, German, Dutch, Russian, Spanish, Italian, Turkish, Persian, Swedish, Mongolian and Chinese.",
+                "chunk_preview": "In this paper, we introduce CoVoST, a multilingual ST corpus based on Common Voice BIBREF10 for 11 languages into English, diversified with over 11,000 speakers and over 60 accents. It includes a total 708 hours of Frenc"
+              },
+              {
+                "question_id": "bc84c5a58c57038910f7720d7a784560054d3e1a",
+                "paper_id": "2002.01320",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "We construct an evaluation set from TT (for French, German, Dutch, Russian and Spanish) as a complement to CoVoST development and test sets.",
+                "chunk_preview": "In this paper, we introduce CoVoST, a multilingual ST corpus based on Common Voice BIBREF10 for 11 languages into English, diversified with over 11,000 speakers and over 60 accents. It includes a total 708 hours of Frenc"
+              },
+              {
+                "question_id": "bc84c5a58c57038910f7720d7a784560054d3e1a",
+                "paper_id": "2002.01320",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "In this paper, we introduce CoVoST, a multilingual ST corpus based on Common Voice BIBREF10 for 11 languages into English, diversified with over 11,000 speakers and over 60 accents. It includes a total 708 hours of French (Fr), German (De), Dutch (Nl), Russian (Ru), Spanish (Es), Italian (It), Turkish (Tr), Persian (Fa), Swedish (Sv), Mongolian (Mn) and Chinese (Zh) speeches, with French and German ones having the largest durations among existing public corpora. We also collect an additional evaluation corpus from Tatoeba for French, German, Dutch, Russian and Spanish, resulting in a total of 9.3 hours of speech. Both corpora are created at the sentence level and do not require additional alignments or segmentation. Using the official Common Voice train-development-test split, we also provide baseline models, including, to our knowledge, the first end-to-end many-to-one multilingual ST models. CoVoST is released under CC0 license and free to use. The Tatoeba evaluation samples are also available under friendly CC licenses. All the data can be acquired at https://github.com/facebookresearch/covost.",
+                "chunk_preview": "We introduce a multilingual speech-to-text translation corpus, CoVoST, for 11 languages into English, diversified with over 11,000 speakers and over 60 accents. We also provide baseline results, including, to our knowled"
+              },
+              {
+                "question_id": "29923a824c98b3ba85ced964a0e6a2af35758abe",
+                "paper_id": "2002.01320",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Validated transcripts were sent to professional translators.",
+                "chunk_preview": "In order to control the quality of the professional translations, we applied various sanity checks to the translations BIBREF11. 1) For German-English, French-English and Russian-English translations, we computed sentenc"
+              },
+              {
+                "question_id": "29923a824c98b3ba85ced964a0e6a2af35758abe",
+                "paper_id": "2002.01320",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "In order to control the quality of the professional translations, we applied various sanity checks to the translations BIBREF11.",
+                "chunk_preview": "Tatoeba (TT) is a community built language learning corpus having sentences aligned across multiple languages with the corresponding speech partially available. Its sentences are on average shorter than those in CoVoST ("
+              },
+              {
+                "question_id": "29923a824c98b3ba85ced964a0e6a2af35758abe",
+                "paper_id": "2002.01320",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "4) We computed the ratio of English characters in the translations.",
+                "chunk_preview": "Tatoeba (TT) is a community built language learning corpus having sentences aligned across multiple languages with the corresponding speech partially available. Its sentences are on average shorter than those in CoVoST ("
+              },
+              {
+                "question_id": "8dc707a0daf7bff61a97d9d854283e65c0c85064",
+                "paper_id": "2002.01320",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "CoVoST is currently built on that release and covers the following 11 languages: French, German, Dutch, Russian, Spanish, Italian, Turkish, Persian, Swedish, Mongolian and Chinese.",
+                "chunk_preview": "In this paper, we introduce CoVoST, a multilingual ST corpus based on Common Voice BIBREF10 for 11 languages into English, diversified with over 11,000 speakers and over 60 accents. It includes a total 708 hours of Frenc"
+              },
+              {
+                "question_id": "df0257ab04686ddf1c6c4d9b0529a7632330b98e",
+                "paper_id": "2001.08868",
+                "method": "token_recall",
+                "ambiguous": true,
+                "evidence": "In case of Game CoinCollector,",
+                "chunk_preview": "Among reinforcement learning based efforts to solve text-based games two approaches are prominent. The first approach assumes an action as a sentence of a fixed number of words, and associates a separate $Q$-function BIB"
+              },
+              {
+                "question_id": "193ee49ae0f8827a6e67388a10da59e137e7769f",
+                "paper_id": "2004.01853",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Specifically, we design three tasks for seq2seq model pre-training, namely Sentence Reordering (SR), Next Sentence Generation (NSG), and Masked Document Generation (MDG).",
+                "chunk_preview": "We leverage unlabeled documents differently for different pre-training tasks (see Section SECREF9). We first split each document into 512 token segments if it contains more than 512 tokens (segments or documents with les"
+              },
+              {
+                "question_id": "193ee49ae0f8827a6e67388a10da59e137e7769f",
+                "paper_id": "2004.01853",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "MDG recovers a masked document to its original form.",
+                "chunk_preview": "We leverage unlabeled documents differently for different pre-training tasks (see Section SECREF9). We first split each document into 512 token segments if it contains more than 512 tokens (segments or documents with les"
+              },
+              {
+                "question_id": "193ee49ae0f8827a6e67388a10da59e137e7769f",
+                "paper_id": "2004.01853",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Specifically, we design three tasks for seq2seq model pre-training, namely Sentence Reordering (SR), Next Sentence Generation (NSG), and Masked Document Generation (MDG).",
+                "chunk_preview": "Figure 1: Pre-training of STEP. The document (x1, x2, · · · , x8) contains three sentences (i.e., SENT. 1, SENT. 2 and SENT. 3). STEP adopts the SEQ2SEQ Transformer architecture. It takes the transformed document (i.e., "
+              },
+              {
+                "question_id": "193ee49ae0f8827a6e67388a10da59e137e7769f",
+                "paper_id": "2004.01853",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "MDG recovers a masked document to its original form.",
+                "chunk_preview": "Figure 1: Pre-training of STEP. The document (x1, x2, · · · , x8) contains three sentences (i.e., SENT. 1, SENT. 2 and SENT. 3). STEP adopts the SEQ2SEQ Transformer architecture. It takes the transformed document (i.e., "
+              },
+              {
+                "question_id": "193ee49ae0f8827a6e67388a10da59e137e7769f",
+                "paper_id": "2004.01853",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "MDG recovers a masked document to its original form.",
+                "chunk_preview": "dong2019unified proposed a Transformer language model that can be used for both natural language understanding and generation tasks, which is pre-trained using masked, unidirectional and seq2seq language modeling objecti"
+              },
+              {
+                "question_id": "8bf7f1f93d0a2816234d36395ab40c481be9a0e0",
+                "paper_id": "1806.04330",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "FLOAT SELECTED: Table 1: Summary of representative neural models for sentence pair modeling. The upper half contains sentence encoding models, and the lower half contains sentence pair interaction models.",
+                "chunk_preview": "We analyzed five different neural models (and their variations) for sentence pair modeling and conducted a series of experiments with eight representative datasets for different NLP tasks. We quantified the importance of"
+              },
+              {
+                "question_id": "adbf33c6144b2f5c40d0c6a328a92687a476f371",
+                "paper_id": "1802.07862",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "(proposed) Bi-LSTM/CRF + Bi-CharLSTM with modality attention (W+C): uses the modality attention to merge word and character embeddings.",
+                "chunk_preview": "Neural models for NER have been recently proposed, producing state-of-the-art performance on standard NER tasks. For example, some of the end-to-end NER systems BIBREF4 , BIBREF2 , BIBREF3 , BIBREF0 , BIBREF1 use a recur"
+              },
+              {
+                "question_id": "adbf33c6144b2f5c40d0c6a328a92687a476f371",
+                "paper_id": "1802.07862",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Our contributions are three-fold: we propose (1) an LSTM-CNN hybrid multimodal NER network that takes as input both image and text for recognition of a named entity in text input.",
+                "chunk_preview": "Visual embeddings: To extract features from an image, we take the final hidden layer representation of a modified version of the convolutional network model called Inception (GoogLeNet) BIBREF23 , BIBREF24 trained on the"
+              },
+              {
+                "question_id": "adbf33c6144b2f5c40d0c6a328a92687a476f371",
+                "paper_id": "1802.07862",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "(proposed) Bi-LSTM/CRF + Bi-CharLSTM with modality attention (W+C): uses the modality attention to merge word and character embeddings.",
+                "chunk_preview": "We introduce a new task called Multimodal Named Entity Recognition (MNER) for noisy user-generated data such as tweets or Snapchat captions, which comprise short text with accompanying images. These social media posts of"
+              },
+              {
+                "question_id": "3415762847ed13acc3c90de60e3ef42612bc49af",
+                "paper_id": "1910.12795",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Table TABREF26 shows the manipulation results on text classification. For data augmentation, our approach significantly improves over the base model on all the three datasets.",
+                "chunk_preview": "We conduct extensive experiments on text and image classification in challenging situations of very limited data and imbalanced labels. Both augmentation and weighting by our approach significantly improve over strong ba"
+              },
+              {
+                "question_id": "223dc2b9ea34addc0f502003c2e1c1141f6b36a7",
+                "paper_id": "1910.12795",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "We thus adapt an off-the-shelf reward learning algorithm BIBREF7 to the supervised setting for automated data manipulation.",
+                "chunk_preview": "Manipulating data, such as weighting data examples or augmenting with new instances, has been increasingly used to improve model training. Previous work has studied various rule- or learning-based approaches designed for"
+              },
+              {
+                "question_id": "223dc2b9ea34addc0f502003c2e1c1141f6b36a7",
+                "paper_id": "1910.12795",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "We thus adapt an off-the-shelf reward learning algorithm BIBREF7 to the supervised setting for automated data manipulation.",
+                "chunk_preview": "The proposed method builds upon the connections between supervised learning and reinforcement learning (RL) BIBREF6 through which we extrapolate an off-the-shelf reward learning algorithm in the RL literature to the supe"
+              },
+              {
+                "question_id": "559920ebe19e99e43418c2f0455a0ffdc8edaaa2",
+                "paper_id": "1901.10133",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "To structure an unordered document is an essential task in many applications. It is a post-requisite for applications like multiple document extractive text summarization where we have to present a summary of multiple documents. It is a prerequisite for applications like question answering from multiple documents where we have to present an answer by processing multiple documents.",
+                "chunk_preview": "Segmenting an unordered text document into different sections is a very useful task in many text processing applications like multiple document summarization, question answering, etc. This paper proposes structuring of a"
+              },
+              {
+                "question_id": "559920ebe19e99e43418c2f0455a0ffdc8edaaa2",
+                "paper_id": "1901.10133",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "To test our approach, we jumble the ordering of sentences in a document, process the unordered document and compare the similarity of the output document with the original document.",
+                "chunk_preview": "Several models have been performed in the past to retrieve sentences of a document belonging to a particular topic BIBREF2 . Given a topic, retrieving sentences that may belong to that topic should be considered as a dif"
+              },
+              {
+                "question_id": "249c805ee6f2ebe4dbc972126b3d82fb09fa3556",
+                "paper_id": "1908.04042",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Recommendation diversity. As defined in BIBREF18 , we calculate recommendation diversity as the average dissimilarity of all pairs of tags in the list of recommended tags. Thus, given a distance function INLINEFORM0 that corresponds to the dissimilarity between two tags INLINEFORM1 and INLINEFORM2 in the list of recommended tags, INLINEFORM3 is given as the average dissimilarity of all pairs of tags: DISPLAYFORM0",
+                "chunk_preview": "In this work, we measure (i) recommendation accuracy, (ii) semantic similarity, and (iii) recommendation diversity to evaluate the quality of our approaches from different perspectives.\n\nRecommendation accuracy. We use N"
+              },
+              {
+                "question_id": "249c805ee6f2ebe4dbc972126b3d82fb09fa3556",
+                "paper_id": "1908.04042",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Recommendation diversity. As defined in BIBREF18 , we calculate recommendation diversity as the average dissimilarity of all pairs of tags in the list of recommended tags.",
+                "chunk_preview": "In this work, we measure (i) recommendation accuracy, (ii) semantic similarity, and (iii) recommendation diversity to evaluate the quality of our approaches from different perspectives.\n\nRecommendation accuracy. We use N"
+              },
+              {
+                "question_id": "249c805ee6f2ebe4dbc972126b3d82fb09fa3556",
+                "paper_id": "1908.04042",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "As defined in BIBREF18 , we calculate recommendation diversity as the average dissimilarity of all pairs of tags in the list of recommended tags.",
+                "chunk_preview": "In this work, we measure (i) recommendation accuracy, (ii) semantic similarity, and (iii) recommendation diversity to evaluate the quality of our approaches from different perspectives.\n\nRecommendation accuracy. We use N"
+              },
+              {
+                "question_id": "b4f881331b975e6e4cab1868267211ed729d782d",
+                "paper_id": "1908.04042",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Data used to evaluate recommendations. For evaluation, we use a third set of e-book annotations, namely Amazon review keywords. These review keywords are extracted from the Amazon review texts and are typically provided in the review section of books on Amazon. Our idea is to not favor one or the other data source (i.e., editor tags and Amazon search terms) when evaluating our approaches against expected tags. At the same time, we consider Amazon review keywords to be a good mixture of editor tags and search terms as they describe both the content and the users' opinions on the e-books (i.e., the readers' vocabulary). As shown in Table TABREF3 , we collect Amazon review keywords for 2,896 e-books (publishers: Kiwi, Rowohlt, Fischer, and Droemer), which leads to 33,663 distinct review keywords and on average 30 keyword assignments per e-book.",
+                "chunk_preview": "For evaluation, we use the third set of e-book annotations, namely Amazon review keywords. As described in Section SECREF1 , these review keywords are extracted from the Amazon review texts and thus, reflect the users' v"
+              },
+              {
+                "question_id": "79413ff5d98957c31866f22179283902650b5bb6",
+                "paper_id": "1908.04042",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Data used to evaluate recommendations. For evaluation, we use a third set of e-book annotations, namely Amazon review keywords. These review keywords are extracted from the Amazon review texts and are typically provided in the review section of books on Amazon. Our idea is to not favor one or the other data source (i.e., editor tags and Amazon search terms) when evaluating our approaches against expected tags. At the same time, we consider Amazon review keywords to be a good mixture of editor tags and search terms as they describe both the content and the users' opinions on the e-books (i.e., the readers' vocabulary). As shown in Table TABREF3 , we collect Amazon review keywords for 2,896 e-books (publishers: Kiwi, Rowohlt, Fischer, and Droemer), which leads to 33,663 distinct review keywords and on average 30 keyword assignments per e-book.",
+                "chunk_preview": "Table 1: Statistics of our e-book annotation dataset used to generate and evaluate tag recommendations."
+              },
+              {
+                "question_id": "79413ff5d98957c31866f22179283902650b5bb6",
+                "paper_id": "1908.04042",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Data used to evaluate recommendations. For evaluation, we use a third set of e-book annotations, namely Amazon review keywords. These review keywords are extracted from the Amazon review texts and are typically provided in the review section of books on Amazon.",
+                "chunk_preview": "Our dataset contains two sources of data, one to generate tag recommendations and another one to evaluate tag recommendations. HGV GmbH has collected all data sources and we provide the dataset statistics in Table TABREF"
+              },
+              {
+                "question_id": "79413ff5d98957c31866f22179283902650b5bb6",
+                "paper_id": "1908.04042",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Data used to generate recommendations. We employ two sources of e-book annotation data: (i) editor tags, and (ii) Amazon search terms.",
+                "chunk_preview": "We combine both data sources (i.e., editor tags and Amazon search terms) using a round-robin combination strategy, which ensures an equal weight for both sources. This gives us three additional popularity-based algorithm"
+              }
+            ],
+            "indexing_matched_gold_evidence": 222,
+            "indexing_gold_evidence_coverage_rate": 1.0
+          },
+          "latency": {
+            "cold_first_query_ms": 35.89,
+            "warmed_total_latency": {
+              "count": 74.0,
+              "mean_ms": 35.92550675789794,
+              "p50_ms": 33.86780000437284,
+              "p95_ms": 50.89736501176955
+            },
+            "retrieval_latency": {
+              "count": 75.0,
+              "mean_ms": 35.88150400125111,
+              "p50_ms": 33.84759998880327,
+              "p95_ms": 50.55185000674099
+            },
+            "rerank_latency": {
+              "count": 75.0,
+              "mean_ms": 0.0,
+              "p50_ms": 0.0,
+              "p95_ms": 0.0
+            }
+          }
+        },
+        {
+          "chunking_name": "structure_512",
+          "config": {
+            "name": "structure_512",
+            "strategy": "structure_aware",
+            "chunk_size": 1000,
+            "chunk_overlap": 200,
+            "chunk_tokens": 512,
+            "overlap_tokens": 64
+          },
+          "index_stats": {
+            "num_chunks": 751,
+            "indexing_duration_s": 24.817,
+            "embedding_duration_s": 23.513,
+            "index_size_bytes": 12753060
+          },
+          "metrics": {
+            "recall@1": 0.2911,
+            "evidence_recall@1": 0.2911,
+            "precision@1": 0.4167,
+            "novel_precision@1": 0.4167,
+            "hit_rate@1": 0.4167,
+            "mrr@1": 0.4167,
+            "ndcg@1": 0.4167,
+            "recall@3": 0.6258,
+            "evidence_recall@3": 0.6258,
+            "precision@3": 0.4111,
+            "novel_precision@3": 0.3389,
+            "hit_rate@3": 0.7833,
+            "mrr@3": 0.5806,
+            "ndcg@3": 0.4078,
+            "recall@5": 0.7636,
+            "evidence_recall@5": 0.7636,
+            "precision@5": 0.3933,
+            "novel_precision@5": 0.2467,
+            "hit_rate@5": 0.9,
+            "mrr@5": 0.6081,
+            "ndcg@5": 0.4147
+          },
+          "evidence_coverage": {
+            "answerable_questions_evaluated": 60,
+            "total_gold_evidence_passages": 222,
+            "matched_gold_evidence_in_top_k": 157,
+            "unmatched_gold_evidence_in_top_k": 65,
+            "gold_evidence_coverage_rate": 0.7072,
+            "wrong_paper_candidates_filtered": 0,
+            "ambiguous_evidence_matches": 8,
+            "match_method_counts": {
+              "block_provenance": 131,
+              "token_recall": 105,
+              "substring": 1
+            },
+            "fuzzy_audit_samples": [
+              {
+                "question_id": "aef607d2ac46024be17b1ddd0ed3f13378c563a6",
+                "paper_id": "1909.00326",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Intuitively, under-translated input words should contribute little to the NMT outputs, yielding much smaller word importance.",
+                "chunk_preview": "Neural machine translation (NMT) has achieved the state-of-the-art results on a mass of language pairs with varying structural differences, such as English-French BIBREF0, BIBREF1 and Chinese-English BIBREF2. However, so"
+              },
+              {
+                "question_id": "aef607d2ac46024be17b1ddd0ed3f13378c563a6",
+                "paper_id": "1909.00326",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "By exploiting the word importance calculated by Attribution method, we can identify the under-translation errors automatically without the involvement of human interpreters.",
+                "chunk_preview": "Neural machine translation (NMT) has achieved the state-of-the-art results on a mass of language pairs with varying structural differences, such as English-French BIBREF0, BIBREF1 and Chinese-English BIBREF2. However, so"
+              },
+              {
+                "question_id": "93beae291b455e5d3ecea6ac73b83632a3ae7ec7",
+                "paper_id": "1909.00326",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "In this way, we can compute the contribution of a specific input word to a designated output word.",
+                "chunk_preview": "Although neural machine translation (NMT) has advanced the state-of-the-art on various language pairs, the interpretability of NMT remains unsatisfactory. In this work, we propose to address this gap by focusing on under"
+              },
+              {
+                "question_id": "93beae291b455e5d3ecea6ac73b83632a3ae7ec7",
+                "paper_id": "1909.00326",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Formally, let $\\textbf {x} = (x_1, ..., x_M)$ be the input sentence and $\\textbf {x}^{\\prime }$ be a baseline input. $F$ is a well-trained NMT model, and $F(\\textbf {x})_n$ is the model output (i.e., $P(y_n|\\textbf {y}_{\n\nwhere $\\frac{\\partial {F(\\textbf {x})_n}}{\\partial {\\textbf {x}_m}}$ is the gradient of $F(\\textbf {x})_n$ w.r.t. the embedding of the $m^{th}$ word.",
+                "chunk_preview": "In this work, we resort to a gradient-based method, integrated gradients BIBREF9 (IG), which was originally proposed to attribute the model predictions to input features. It exploits the handy model gradient information "
+              },
+              {
+                "question_id": "93beae291b455e5d3ecea6ac73b83632a3ae7ec7",
+                "paper_id": "1909.00326",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "In this way, we can compute the contribution of a specific input word to a designated output word.",
+                "chunk_preview": "In this work, the notion of “word importance” is employed to quantify the contribution that a word in the input sentence makes to the NMT generations. We categorize the methods of word importance estimation into two type"
+              },
+              {
+                "question_id": "455d4ef8611f62b1361be4f6387b222858bb5e56",
+                "paper_id": "1603.09631",
+                "method": "substring",
+                "ambiguous": false,
+                "evidence": "Therefore, we used the crowdsourcing platform CrowdFlower (CF) for our data collection.\n\nA CF worker gets a task instructing them to use our chat-like interface to help the system with a question which is randomly selected from training examples of Simple questions BIBREF7 dataset. To complete the task user has to communicate with the system through the three phase dialog discussing question paraphrase (see Section \"Interactive Learning Evaluation\" ), explanation (see Section \"Future Work\" ) and answer of the question (see Section \"Conclusion\" ). To avoid poor English level of dialogs we involved CF workers from English speaking countries only.",
+                "chunk_preview": "A perfect data collection scenario for our dataset would use real running dialog system providing general information from the knowledge base to real users. This system could then ask for explanations and answers for que"
+              },
+              {
+                "question_id": "455d4ef8611f62b1361be4f6387b222858bb5e56",
+                "paper_id": "1603.09631",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "However, getting access to systems with real users is usually hard. Therefore, we used the crowdsourcing platform CrowdFlower (CF) for our data collection.",
+                "chunk_preview": "Offline evaluation of interactive dialogs on real data is difficult because different policies can lead to different variants of the dialog. Our solution to this issue is to collect data in a way that allows us to simula"
+              },
+              {
+                "question_id": "455d4ef8611f62b1361be4f6387b222858bb5e56",
+                "paper_id": "1603.09631",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Therefore, we used the crowdsourcing platform CrowdFlower (CF) for our data collection.",
+                "chunk_preview": "Offline evaluation of interactive dialogs on real data is difficult because different policies can lead to different variants of the dialog. Our solution to this issue is to collect data in a way that allows us to simula"
+              },
+              {
+                "question_id": "bc16ce6e9c61ae13d46970ebe6c4728a47f8f425",
+                "paper_id": "1603.09631",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "We collected the dataset with 1900 dialogs and 8533 turns.",
+                "chunk_preview": "This paper presents a dataset collected from natural dialogs which enables to test the ability of dialog systems to learn new facts from user utterances throughout the dialog. This interactive learning will help with one"
+              },
+              {
+                "question_id": "bc16ce6e9c61ae13d46970ebe6c4728a47f8f425",
+                "paper_id": "1603.09631",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "We collected the dataset with 1900 dialogs and 8533 turns.",
+                "chunk_preview": "From the point of view of dialog systems providing general information from a knowledge base, the most limiting factor is that a large portion of the questions is understood poorly.\n\nCurrent approaches BIBREF3 , BIBREF4 "
+              },
+              {
+                "question_id": "bc16ce6e9c61ae13d46970ebe6c4728a47f8f425",
+                "paper_id": "1603.09631",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "We collected the dataset with 1900 dialogs and 8533 turns.",
+                "chunk_preview": "The simulation of dialogs from our dataset allows to evaluate how efficient a dialog system is in using information gained from users. The dialog system should maximize the number of correctly answered questions without "
+              },
+              {
+                "question_id": "12159f04e0427fe33fa05af6ba8c950f1a5ce5ea",
+                "paper_id": "1705.01265",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "FLOAT SELECTED: Table 2: Results in terms of F1-score for named entities classification for the different word clusters across different number of clusters.",
+                "chunk_preview": "In this work, we empirically demonstrate that using different types of embeddings on three NLP tasks with twitter data we manage to achieve better or near to the state-of-the art performance on three NLP tasks: (i) Named"
+              },
+              {
+                "question_id": "12159f04e0427fe33fa05af6ba8c950f1a5ce5ea",
+                "paper_id": "1705.01265",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "FLOAT SELECTED: Table 3: MAEM scores (lower is better) for sentiment classification across different types of word embeddings and number of clusters.",
+                "chunk_preview": "In this work, we empirically demonstrate that using different types of embeddings on three NLP tasks with twitter data we manage to achieve better or near to the state-of-the art performance on three NLP tasks: (i) Named"
+              },
+              {
+                "question_id": "12159f04e0427fe33fa05af6ba8c950f1a5ce5ea",
+                "paper_id": "1705.01265",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "We cluster the embeddings with INLINEFORM0 -Means.",
+                "chunk_preview": "In this work, we empirically demonstrate that using different types of embeddings on three NLP tasks with twitter data we manage to achieve better or near to the state-of-the art performance on three NLP tasks: (i) Named"
+              },
+              {
+                "question_id": "12159f04e0427fe33fa05af6ba8c950f1a5ce5ea",
+                "paper_id": "1705.01265",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "FLOAT SELECTED: Table 3: MAEM scores (lower is better) for sentiment classification across different types of word embeddings and number of clusters.",
+                "chunk_preview": "The task of fine grained sentiment classification consists in predicting the sentiment of an input text according to a five point scale (sentiment INLINEFORM0 {VeryNegative, Negative, Neutral, Positive, VeryPositive}). W"
+              },
+              {
+                "question_id": "12159f04e0427fe33fa05af6ba8c950f1a5ce5ea",
+                "paper_id": "1705.01265",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "We cluster the embeddings with INLINEFORM0 -Means.",
+                "chunk_preview": "The task of fine grained sentiment classification consists in predicting the sentiment of an input text according to a five point scale (sentiment INLINEFORM0 {VeryNegative, Negative, Neutral, Positive, VeryPositive}). W"
+              },
+              {
+                "question_id": "12159f04e0427fe33fa05af6ba8c950f1a5ce5ea",
+                "paper_id": "1705.01265",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "FLOAT SELECTED: Table 3: MAEM scores (lower is better) for sentiment classification across different types of word embeddings and number of clusters.",
+                "chunk_preview": "Many research attempts have proposed novel features that improve the performance of learning algorithms in particular tasks. Such features are often motivated by domain knowledge or manual labor. Although useful and ofte"
+              },
+              {
+                "question_id": "63bb2040fa107c5296351c2b5f0312336dad2863",
+                "paper_id": "1705.01265",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "We cluster the embeddings with INLINEFORM0 -Means.",
+                "chunk_preview": "Note, also, that using the clusters produced by the out-of-domain embeddings trained on wikipedia that were released as part of BIBREF8 performs surprisingly well. One might have expected their addition to hurt the perfo"
+              },
+              {
+                "question_id": "63bb2040fa107c5296351c2b5f0312336dad2863",
+                "paper_id": "1705.01265",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "We cluster the embeddings with INLINEFORM0 -Means.",
+                "chunk_preview": "We have shown empirically the effectiveness of incorporating cluster membership features in the feature extraction pipeline of Named-Entity recognition, sentiment classification and quantification tasks. Our results stro"
+              },
+              {
+                "question_id": "63bb2040fa107c5296351c2b5f0312336dad2863",
+                "paper_id": "1705.01265",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "We cluster the embeddings with INLINEFORM0 -Means.",
+                "chunk_preview": "In this work, we empirically demonstrate that using different types of embeddings on three NLP tasks with twitter data we manage to achieve better or near to the state-of-the art performance on three NLP tasks: (i) Named"
+              },
+              {
+                "question_id": "887c6727e9f25ade61b4853a869fe712fe0b703d",
+                "paper_id": "1808.09111",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "In this section, we introduce an invertibility condition for our neural projector to tackle the optimization challenge. Specifically, we constrain our neural projector with two requirements: (1) INLINEFORM0 and (2) INLINEFORM1 exists.",
+                "chunk_preview": "For ease of exposition, we explain the learning algorithm in terms of Markov structure without loss of generality. As shown in Eq. ( EQREF17 ), the optimization challenge in our approach comes from the intractability of "
+              },
+              {
+                "question_id": "bc84c5a58c57038910f7720d7a784560054d3e1a",
+                "paper_id": "2002.01320",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "CoVoST is currently built on that release and covers the following 11 languages: French, German, Dutch, Russian, Spanish, Italian, Turkish, Persian, Swedish, Mongolian and Chinese.",
+                "chunk_preview": "In this paper, we introduce CoVoST, a multilingual ST corpus based on Common Voice BIBREF10 for 11 languages into English, diversified with over 11,000 speakers and over 60 accents. It includes a total 708 hours of Frenc"
+              },
+              {
+                "question_id": "bc84c5a58c57038910f7720d7a784560054d3e1a",
+                "paper_id": "2002.01320",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "We construct an evaluation set from TT (for French, German, Dutch, Russian and Spanish) as a complement to CoVoST development and test sets.",
+                "chunk_preview": "In this paper, we introduce CoVoST, a multilingual ST corpus based on Common Voice BIBREF10 for 11 languages into English, diversified with over 11,000 speakers and over 60 accents. It includes a total 708 hours of Frenc"
+              },
+              {
+                "question_id": "bc84c5a58c57038910f7720d7a784560054d3e1a",
+                "paper_id": "2002.01320",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "We construct an evaluation set from TT (for French, German, Dutch, Russian and Spanish) as a complement to CoVoST development and test sets.",
+                "chunk_preview": "End-to-end speech-to-text translation (ST) has attracted much attention recently BIBREF2, BIBREF3, BIBREF4, BIBREF5, BIBREF6 given its simplicity against cascading automatic speech recognition (ASR) and machine translati"
+              },
+              {
+                "question_id": "bc84c5a58c57038910f7720d7a784560054d3e1a",
+                "paper_id": "2002.01320",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "In this paper, we introduce CoVoST, a multilingual ST corpus based on Common Voice BIBREF10 for 11 languages into English, diversified with over 11,000 speakers and over 60 accents. It includes a total 708 hours of French (Fr), German (De), Dutch (Nl), Russian (Ru), Spanish (Es), Italian (It), Turkish (Tr), Persian (Fa), Swedish (Sv), Mongolian (Mn) and Chinese (Zh) speeches, with French and German ones having the largest durations among existing public corpora. We also collect an additional evaluation corpus from Tatoeba for French, German, Dutch, Russian and Spanish, resulting in a total of 9.3 hours of speech. Both corpora are created at the sentence level and do not require additional alignments or segmentation. Using the official Common Voice train-development-test split, we also provide baseline models, including, to our knowledge, the first end-to-end many-to-one multilingual ST models. CoVoST is released under CC0 license and free to use. The Tatoeba evaluation samples are also available under friendly CC licenses. All the data can be acquired at https://github.com/facebookresearch/covost.",
+                "chunk_preview": "We introduce a multilingual speech-to-text translation corpus, CoVoST, for 11 languages into English, diversified with over 11,000 speakers and over 60 accents. We also provide baseline results, including, to our knowled"
+              },
+              {
+                "question_id": "bc84c5a58c57038910f7720d7a784560054d3e1a",
+                "paper_id": "2002.01320",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "We construct an evaluation set from TT (for French, German, Dutch, Russian and Spanish) as a complement to CoVoST development and test sets.",
+                "chunk_preview": "Basic statistics for CoVoST and TT are listed in Table TABREF2 including (unique) sentence counts, speech durations, speaker demographics (partially available) as well as vocabulary and token statistics (based on Moses-t"
+              },
+              {
+                "question_id": "29923a824c98b3ba85ced964a0e6a2af35758abe",
+                "paper_id": "2002.01320",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Validated transcripts were sent to professional translators.",
+                "chunk_preview": "In order to control the quality of the professional translations, we applied various sanity checks to the translations BIBREF11. 1) For German-English, French-English and Russian-English translations, we computed sentenc"
+              },
+              {
+                "question_id": "29923a824c98b3ba85ced964a0e6a2af35758abe",
+                "paper_id": "2002.01320",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "In order to control the quality of the professional translations, we applied various sanity checks to the translations BIBREF11.",
+                "chunk_preview": "Tatoeba (TT) is a community built language learning corpus having sentences aligned across multiple languages with the corresponding speech partially available. Its sentences are on average shorter than those in CoVoST ("
+              },
+              {
+                "question_id": "29923a824c98b3ba85ced964a0e6a2af35758abe",
+                "paper_id": "2002.01320",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "4) We computed the ratio of English characters in the translations.",
+                "chunk_preview": "Tatoeba (TT) is a community built language learning corpus having sentences aligned across multiple languages with the corresponding speech partially available. Its sentences are on average shorter than those in CoVoST ("
+              },
+              {
+                "question_id": "29923a824c98b3ba85ced964a0e6a2af35758abe",
+                "paper_id": "2002.01320",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "4) We computed the ratio of English characters in the translations.",
+                "chunk_preview": "We convert raw MP3 audio files from CoVo and TT into mono-channel waveforms, and downsample them to 16,000 Hz. For transcripts and translations, we normalize the punctuation, we tokenize the text with sacreMoses and lowe"
+              },
+              {
+                "question_id": "8dc707a0daf7bff61a97d9d854283e65c0c85064",
+                "paper_id": "2002.01320",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "CoVoST is currently built on that release and covers the following 11 languages: French, German, Dutch, Russian, Spanish, Italian, Turkish, Persian, Swedish, Mongolian and Chinese.",
+                "chunk_preview": "In this paper, we introduce CoVoST, a multilingual ST corpus based on Common Voice BIBREF10 for 11 languages into English, diversified with over 11,000 speakers and over 60 accents. It includes a total 708 hours of Frenc"
+              },
+              {
+                "question_id": "df0257ab04686ddf1c6c4d9b0529a7632330b98e",
+                "paper_id": "2001.08868",
+                "method": "token_recall",
+                "ambiguous": true,
+                "evidence": "In case of Game CoinCollector,",
+                "chunk_preview": "Among reinforcement learning based efforts to solve text-based games two approaches are prominent. The first approach assumes an action as a sentence of a fixed number of words, and associates a separate $Q$-function BIB"
+              },
+              {
+                "question_id": "df0257ab04686ddf1c6c4d9b0529a7632330b98e",
+                "paper_id": "2001.08868",
+                "method": "token_recall",
+                "ambiguous": true,
+                "evidence": "Results ::: CoinCollector",
+                "chunk_preview": "To address this challenge, we propose to use the idea behind the recently proposed Go-Explore BIBREF0 algorithm. Specifically, we propose to first extract high reward trajectories of states and actions in the game using "
+              },
+              {
+                "question_id": "df0257ab04686ddf1c6c4d9b0529a7632330b98e",
+                "paper_id": "2001.08868",
+                "method": "token_recall",
+                "ambiguous": true,
+                "evidence": "In case of Game CoinCollector,",
+                "chunk_preview": "To address this challenge, we propose to use the idea behind the recently proposed Go-Explore BIBREF0 algorithm. Specifically, we propose to first extract high reward trajectories of states and actions in the game using "
+              },
+              {
+                "question_id": "df0257ab04686ddf1c6c4d9b0529a7632330b98e",
+                "paper_id": "2001.08868",
+                "method": "token_recall",
+                "ambiguous": true,
+                "evidence": "In case of Game CoinCollector,",
+                "chunk_preview": "This work presents an exploration and imitation-learning-based agent capable of state-of-the-art performance in playing text-based computer games. Text-based computer games describe their world to the player through natu"
+              },
+              {
+                "question_id": "193ee49ae0f8827a6e67388a10da59e137e7769f",
+                "paper_id": "2004.01853",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Specifically, we design three tasks for seq2seq model pre-training, namely Sentence Reordering (SR), Next Sentence Generation (NSG), and Masked Document Generation (MDG).",
+                "chunk_preview": "The third task we consider is Masked Document Generation (MDG) that learns to recover a document with a masked span of tokens (see Figure FIGREF5). For simplicity, a document consisting of a sequence of tokens is denoted"
+              },
+              {
+                "question_id": "193ee49ae0f8827a6e67388a10da59e137e7769f",
+                "paper_id": "2004.01853",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Specifically, we design three tasks for seq2seq model pre-training, namely Sentence Reordering (SR), Next Sentence Generation (NSG), and Masked Document Generation (MDG).",
+                "chunk_preview": "To pre-train our model with the tasks introduced in Section SECREF9, following the procedures in BIBREF22, we created the GIGA-CM dataset, which contains only unlabeled documents. The training set of GIGA-CM is composed "
+              },
+              {
+                "question_id": "193ee49ae0f8827a6e67388a10da59e137e7769f",
+                "paper_id": "2004.01853",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "MDG recovers a masked document to its original form.",
+                "chunk_preview": "To pre-train our model with the tasks introduced in Section SECREF9, following the procedures in BIBREF22, we created the GIGA-CM dataset, which contains only unlabeled documents. The training set of GIGA-CM is composed "
+              },
+              {
+                "question_id": "193ee49ae0f8827a6e67388a10da59e137e7769f",
+                "paper_id": "2004.01853",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "Specifically, we design three tasks for seq2seq model pre-training, namely Sentence Reordering (SR), Next Sentence Generation (NSG), and Masked Document Generation (MDG).",
+                "chunk_preview": "Figure 1: Pre-training of STEP. The document (x1, x2, · · · , x8) contains three sentences (i.e., SENT. 1, SENT. 2 and SENT. 3). STEP adopts the SEQ2SEQ Transformer architecture. It takes the transformed document (i.e., "
+              },
+              {
+                "question_id": "193ee49ae0f8827a6e67388a10da59e137e7769f",
+                "paper_id": "2004.01853",
+                "method": "token_recall",
+                "ambiguous": false,
+                "evidence": "MDG recovers a masked document to its original form.",
+                "chunk_preview": "Figure 1: Pre-training of STEP. The document (x1, x2, · · · , x8) contains three sentences (i.e., SENT. 1, SENT. 2 and SENT. 3). STEP adopts the SEQ2SEQ Transformer architecture. It takes the transformed document (i.e., "
+              }
+            ],
+            "indexing_matched_gold_evidence": 222,
+            "indexing_gold_evidence_coverage_rate": 1.0
+          },
+          "latency": {
+            "cold_first_query_ms": 66.8,
+            "warmed_total_latency": {
+              "count": 74.0,
+              "mean_ms": 37.74371891926716,
+              "p50_ms": 35.23985000356333,
+              "p95_ms": 54.196960003173444
+            },
+            "retrieval_latency": {
+              "count": 75.0,
+              "mean_ms": 38.089362666166075,
+              "p50_ms": 35.36629999871366,
+              "p95_ms": 54.56371999607654
+            },
+            "rerank_latency": {
+              "count": 75.0,
+              "mean_ms": 0.0,
+              "p50_ms": 0.0,
+              "p95_ms": 0.0
+            }
+          }
+        }
+      ],
+      "ablation_results": {
+        "H0_minilm_recursive_1000_200": {
+          "config": {
+            "name": "H0_minilm_recursive_1000_200",
+            "retrieval_mode": "dense",
+            "embedding_model": "all-MiniLM-L6-v2",
+            "reranker_enabled": false,
+            "reranker_model": "BAAI/bge-reranker-v2-m3",
+            "rrf_k": 60,
+            "dense_top_k": 20,
+            "sparse_top_k": 20,
+            "batch_size": 16,
+            "use_fp16": false,
+            "run_stage2_qa": false
+          },
+          "chunking": {
+            "name": "recursive_1000_200",
+            "strategy": "recursive",
+            "chunk_size": 1000,
+            "chunk_overlap": 200,
+            "chunk_tokens": 512,
+            "overlap_tokens": 64
+          },
+          "device": "cuda",
+          "model_load_time_ms": {
+            "embedding_ms": 1760.28,
+            "reranker_ms": 0.0
+          },
+          "peak_vram_mb": 168.7,
+          "process_rss_mb": 1395.34,
+          "index_stats": {
+            "num_chunks": 1825,
+            "indexing_duration_s": 5.178,
+            "embedding_duration_s": 3.183,
+            "index_size_bytes": 14812438
+          },
+          "calibrated_threshold": 0.178364,
+          "paper_scoped_metrics": {
+            "recall@1": 0.1822,
+            "evidence_recall@1": 0.1822,
+            "precision@1": 0.3875,
+            "novel_precision@1": 0.3875,
+            "hit_rate@1": 0.3875,
+            "mrr@1": 0.3875,
+            "ndcg@1": 0.3875,
+            "recall@3": 0.3505,
+            "evidence_recall@3": 0.3505,
+            "precision@3": 0.3167,
+            "novel_precision@3": 0.2833,
+            "hit_rate@3": 0.6125,
+            "mrr@3": 0.4896,
+            "ndcg@3": 0.3297,
+            "recall@5": 0.4343,
+            "evidence_recall@5": 0.4343,
+            "precision@5": 0.2725,
+            "novel_precision@5": 0.225,
+            "hit_rate@5": 0.6875,
+            "mrr@5": 0.5065,
+            "ndcg@5": 0.315
+          },
+          "paper_scoped_coverage": {
+            "answerable_questions_evaluated": 80,
+            "total_gold_evidence_passages": 463,
+            "matched_gold_evidence_in_top_k": 179,
+            "unmatched_gold_evidence_in_top_k": 284,
+            "gold_evidence_coverage_rate": 0.3866,
+            "wrong_paper_candidates_filtered": 0,
+            "ambiguous_evidence_matches": 8,
+            "match_method_counts": {
+              "token_recall": 62,
+              "block_provenance": 163
+            },
+            "indexing_matched_gold_evidence": 454,
+            "indexing_gold_evidence_coverage_rate": 0.9806
+          },
+          "paper_scoped_latency": {
+            "cold_first_query_ms": 45.37,
+            "warmed_total_latency": {
+              "count": 99.0,
+              "mean_ms": 14.230136363884679,
+              "p50_ms": 13.3876999898348,
+              "p95_ms": 19.64240999222966
+            },
+            "retrieval_latency": {
+              "count": 100.0,
+              "mean_ms": 14.50434300044435,
+              "p50_ms": 13.36549999541603,
+              "p95_ms": 19.8672099992109
+            },
+            "rerank_latency": {
+              "count": 100.0,
+              "mean_ms": 0.0,
+              "p50_ms": 0.0,
+              "p95_ms": 0.0
+            }
+          },
+          "corpus_wide_metrics": {
+            "recall@1": 0.0747,
+            "evidence_recall@1": 0.0747,
+            "precision@1": 0.2125,
+            "novel_precision@1": 0.2125,
+            "hit_rate@1": 0.2125,
+            "mrr@1": 0.2125,
+            "ndcg@1": 0.2125,
+            "recall@3": 0.1688,
+            "evidence_recall@3": 0.1688,
+            "precision@3": 0.2,
+            "novel_precision@3": 0.1667,
+            "hit_rate@3": 0.3875,
+            "mrr@3": 0.2875,
+            "ndcg@3": 0.1827,
+            "recall@5": 0.2162,
+            "evidence_recall@5": 0.2162,
+            "precision@5": 0.175,
+            "novel_precision@5": 0.1275,
+            "hit_rate@5": 0.4625,
+            "mrr@5": 0.305,
+            "ndcg@5": 0.1647
+          },
+          "corpus_wide_coverage": {
+            "answerable_questions_evaluated": 80,
+            "total_gold_evidence_passages": 463,
+            "matched_gold_evidence_in_top_k": 92,
+            "unmatched_gold_evidence_in_top_k": 371,
+            "gold_evidence_coverage_rate": 0.1987,
+            "wrong_paper_candidates_filtered": 32,
+            "ambiguous_evidence_matches": 13,
+            "match_method_counts": {
+              "block_provenance": 72,
+              "token_recall": 48
+            },
+            "indexing_matched_gold_evidence": 454,
+            "indexing_gold_evidence_coverage_rate": 0.9806
+          },
+          "corpus_wide_latency": {
+            "cold_first_query_ms": 14.01,
+            "warmed_total_latency": {
+              "count": 99.0,
+              "mean_ms": 11.495893939446441,
+              "p50_ms": 11.345899998559617,
+              "p95_ms": 14.572000001498957
+            },
+            "retrieval_latency": {
+              "count": 100.0,
+              "mean_ms": 11.48821400012821,
+              "p50_ms": 11.318999997456558,
+              "p95_ms": 14.473975009605052
+            },
+            "rerank_latency": {
+              "count": 100.0,
+              "mean_ms": 0.0,
+              "p50_ms": 0.0,
+              "p95_ms": 0.0
+            }
+          },
+          "runtime_abstention_profile_id": null,
+          "runtime_calibrated_threshold": 0.178364
+        },
+        "A_minilm_dense_baseline": {
+          "config": {
+            "name": "A_minilm_dense_baseline",
+            "retrieval_mode": "dense",
+            "embedding_model": "all-MiniLM-L6-v2",
+            "reranker_enabled": false,
+            "reranker_model": "BAAI/bge-reranker-v2-m3",
+            "rrf_k": 60,
+            "dense_top_k": 20,
+            "sparse_top_k": 20,
+            "batch_size": 16,
+            "use_fp16": false,
+            "run_stage2_qa": true
+          },
+          "chunking": {
+            "name": "structure_512",
+            "strategy": "structure_aware",
+            "chunk_size": 1000,
+            "chunk_overlap": 200,
+            "chunk_tokens": 512,
+            "overlap_tokens": 64
+          },
+          "device": "cuda",
+          "model_load_time_ms": {
+            "embedding_ms": 1403.04,
+            "reranker_ms": 0.0
+          },
+          "peak_vram_mb": 168.61,
+          "process_rss_mb": 1800.33,
+          "index_stats": {
+            "num_chunks": 795,
+            "indexing_duration_s": 2.981,
+            "embedding_duration_s": 1.92,
+            "index_size_bytes": 11687239
+          },
+          "calibrated_threshold": 0.172316,
+          "paper_scoped_metrics": {
+            "recall@1": 0.205,
+            "evidence_recall@1": 0.205,
+            "precision@1": 0.3875,
+            "novel_precision@1": 0.3875,
+            "hit_rate@1": 0.3875,
+            "mrr@1": 0.3875,
+            "ndcg@1": 0.3875,
+            "recall@3": 0.4634,
+            "evidence_recall@3": 0.4634,
+            "precision@3": 0.375,
+            "novel_precision@3": 0.3083,
+            "hit_rate@3": 0.7,
+            "mrr@3": 0.525,
+            "ndcg@3": 0.3611,
+            "recall@5": 0.6102,
+            "evidence_recall@5": 0.6102,
+            "precision@5": 0.345,
+            "novel_precision@5": 0.26,
+            "hit_rate@5": 0.8125,
+            "mrr@5": 0.5513,
+            "ndcg@5": 0.3616
+          },
+          "paper_scoped_coverage": {
+            "answerable_questions_evaluated": 80,
+            "total_gold_evidence_passages": 463,
+            "matched_gold_evidence_in_top_k": 258,
+            "unmatched_gold_evidence_in_top_k": 205,
+            "gold_evidence_coverage_rate": 0.5572,
+            "wrong_paper_candidates_filtered": 0,
+            "ambiguous_evidence_matches": 12,
+            "match_method_counts": {
+              "token_recall": 132,
+              "block_provenance": 206
+            },
+            "indexing_matched_gold_evidence": 455,
+            "indexing_gold_evidence_coverage_rate": 0.9827
+          },
+          "paper_scoped_latency": {
+            "cold_first_query_ms": 46.36,
+            "warmed_total_latency": {
+              "count": 99.0,
+              "mean_ms": 14.24996969713406,
+              "p50_ms": 13.600200007203966,
+              "p95_ms": 18.419489994994365
+            },
+            "retrieval_latency": {
+              "count": 100.0,
+              "mean_ms": 14.531852000509389,
+              "p50_ms": 13.565450004534796,
+              "p95_ms": 18.5550099980901
+            },
+            "rerank_latency": {
+              "count": 100.0,
+              "mean_ms": 0.0,
+              "p50_ms": 0.0,
+              "p95_ms": 0.0
+            }
+          },
+          "corpus_wide_metrics": {
+            "recall@1": 0.0701,
+            "evidence_recall@1": 0.0701,
+            "precision@1": 0.175,
+            "novel_precision@1": 0.175,
+            "hit_rate@1": 0.175,
+            "mrr@1": 0.175,
+            "ndcg@1": 0.175,
+            "recall@3": 0.2331,
+            "evidence_recall@3": 0.2331,
+            "precision@3": 0.2417,
+            "novel_precision@3": 0.2,
+            "hit_rate@3": 0.475,
+            "mrr@3": 0.3062,
+            "ndcg@3": 0.2046,
+            "recall@5": 0.3762,
+            "evidence_recall@5": 0.3762,
+            "precision@5": 0.255,
+            "novel_precision@5": 0.195,
+            "hit_rate@5": 0.625,
+            "mrr@5": 0.3406,
+            "ndcg@5": 0.2254
+          },
+          "corpus_wide_coverage": {
+            "answerable_questions_evaluated": 80,
+            "total_gold_evidence_passages": 463,
+            "matched_gold_evidence_in_top_k": 162,
+            "unmatched_gold_evidence_in_top_k": 301,
+            "gold_evidence_coverage_rate": 0.3499,
+            "wrong_paper_candidates_filtered": 45,
+            "ambiguous_evidence_matches": 15,
+            "match_method_counts": {
+              "token_recall": 104,
+              "block_provenance": 120
+            },
+            "indexing_matched_gold_evidence": 455,
+            "indexing_gold_evidence_coverage_rate": 0.9827
+          },
+          "corpus_wide_latency": {
+            "cold_first_query_ms": 12.73,
+            "warmed_total_latency": {
+              "count": 99.0,
+              "mean_ms": 12.99901212174022,
+              "p50_ms": 12.364399997750297,
+              "p95_ms": 18.10209001123439
+            },
+            "retrieval_latency": {
+              "count": 100.0,
+              "mean_ms": 12.96098200007691,
+              "p50_ms": 12.34814999770606,
+              "p95_ms": 18.042614998557838
+            },
+            "rerank_latency": {
+              "count": 100.0,
+              "mean_ms": 0.0,
+              "p50_ms": 0.0,
+              "p95_ms": 0.0
+            }
+          },
+          "runtime_abstention_profile_id": "all_minilm_l6_v2_dense_norerank_structure_512",
+          "runtime_calibrated_threshold": 0.17231643199920654
+        },
+        "B_bgem3_dense": {
+          "config": {
+            "name": "B_bgem3_dense",
+            "retrieval_mode": "dense",
+            "embedding_model": "BAAI/bge-m3",
+            "reranker_enabled": false,
+            "reranker_model": "BAAI/bge-reranker-v2-m3",
+            "rrf_k": 60,
+            "dense_top_k": 20,
+            "sparse_top_k": 20,
+            "batch_size": 8,
+            "use_fp16": true,
+            "run_stage2_qa": false
+          },
+          "chunking": {
+            "name": "structure_512",
+            "strategy": "structure_aware",
+            "chunk_size": 1000,
+            "chunk_overlap": 200,
+            "chunk_tokens": 512,
+            "overlap_tokens": 64
+          },
+          "device": "cuda",
+          "model_load_time_ms": {
+            "embedding_ms": 6132.54,
+            "reranker_ms": 0.0
+          },
+          "peak_vram_mb": 1225.08,
+          "process_rss_mb": 2537.81,
+          "index_stats": {
+            "num_chunks": 795,
+            "indexing_duration_s": 24.671,
+            "embedding_duration_s": 23.276,
+            "index_size_bytes": 13466946
+          },
+          "calibrated_threshold": 0.408725,
+          "paper_scoped_metrics": {
+            "recall@1": 0.4274,
+            "evidence_recall@1": 0.4274,
+            "precision@1": 0.625,
+            "novel_precision@1": 0.625,
+            "hit_rate@1": 0.625,
+            "mrr@1": 0.625,
+            "ndcg@1": 0.625,
+            "recall@3": 0.6113,
+            "evidence_recall@3": 0.6113,
+            "precision@3": 0.4667,
+            "novel_precision@3": 0.375,
+            "hit_rate@3": 0.8375,
+            "mrr@3": 0.7167,
+            "ndcg@3": 0.4673,
+            "recall@5": 0.7397,
+            "evidence_recall@5": 0.7397,
+            "precision@5": 0.41,
+            "novel_precision@5": 0.2925,
+            "hit_rate@5": 0.9,
+            "mrr@5": 0.7304,
+            "ndcg@5": 0.4492
+          },
+          "paper_scoped_coverage": {
+            "answerable_questions_evaluated": 80,
+            "total_gold_evidence_passages": 463,
+            "matched_gold_evidence_in_top_k": 319,
+            "unmatched_gold_evidence_in_top_k": 144,
+            "gold_evidence_coverage_rate": 0.689,
+            "wrong_paper_candidates_filtered": 0,
+            "ambiguous_evidence_matches": 18,
+            "match_method_counts": {
+              "block_provenance": 271,
+              "token_recall": 153
+            },
+            "indexing_matched_gold_evidence": 455,
+            "indexing_gold_evidence_coverage_rate": 0.9827
+          },
+          "paper_scoped_latency": {
+            "cold_first_query_ms": 77.83,
+            "warmed_total_latency": {
+              "count": 99.0,
+              "mean_ms": 46.7681787870448,
+              "p50_ms": 44.03370000363793,
+              "p95_ms": 65.31409000017446
+            },
+            "retrieval_latency": {
+              "count": 100.0,
+              "mean_ms": 47.02778099992429,
+              "p50_ms": 44.13145000580698,
+              "p95_ms": 68.44123499613487
+            },
+            "rerank_latency": {
+              "count": 100.0,
+              "mean_ms": 0.0,
+              "p50_ms": 0.0,
+              "p95_ms": 0.0
+            }
+          },
+          "corpus_wide_metrics": {
+            "recall@1": 0.1576,
+            "evidence_recall@1": 0.1576,
+            "precision@1": 0.3125,
+            "novel_precision@1": 0.3125,
+            "hit_rate@1": 0.3125,
+            "mrr@1": 0.3125,
+            "ndcg@1": 0.3125,
+            "recall@3": 0.3448,
+            "evidence_recall@3": 0.3448,
+            "precision@3": 0.275,
+            "novel_precision@3": 0.2375,
+            "hit_rate@3": 0.6,
+            "mrr@3": 0.4312,
+            "ndcg@3": 0.2691,
+            "recall@5": 0.4841,
+            "evidence_recall@5": 0.4841,
+            "precision@5": 0.2875,
+            "novel_precision@5": 0.22,
+            "hit_rate@5": 0.7125,
+            "mrr@5": 0.4569,
+            "ndcg@5": 0.2819
+          },
+          "corpus_wide_coverage": {
+            "answerable_questions_evaluated": 80,
+            "total_gold_evidence_passages": 463,
+            "matched_gold_evidence_in_top_k": 204,
+            "unmatched_gold_evidence_in_top_k": 259,
+            "gold_evidence_coverage_rate": 0.4406,
+            "wrong_paper_candidates_filtered": 57,
+            "ambiguous_evidence_matches": 18,
+            "match_method_counts": {
+              "token_recall": 107,
+              "block_provenance": 155
+            },
+            "indexing_matched_gold_evidence": 455,
+            "indexing_gold_evidence_coverage_rate": 0.9827
+          },
+          "corpus_wide_latency": {
+            "cold_first_query_ms": 47.18,
+            "warmed_total_latency": {
+              "count": 99.0,
+              "mean_ms": 44.85196464755596,
+              "p50_ms": 41.959800000768155,
+              "p95_ms": 68.89237000141293
+            },
+            "retrieval_latency": {
+              "count": 100.0,
+              "mean_ms": 44.825205999513855,
+              "p50_ms": 42.02769999392331,
+              "p95_ms": 68.7432050028292
+            },
+            "rerank_latency": {
+              "count": 100.0,
+              "mean_ms": 0.0,
+              "p50_ms": 0.0,
+              "p95_ms": 0.0
+            }
+          },
+          "runtime_abstention_profile_id": "bge_m3_dense_norerank_structure_512",
+          "runtime_calibrated_threshold": 0.44731587171554565
+        },
+        "C_bm25_sparse": {
+          "config": {
+            "name": "C_bm25_sparse",
+            "retrieval_mode": "sparse",
+            "embedding_model": null,
+            "reranker_enabled": false,
+            "reranker_model": "BAAI/bge-reranker-v2-m3",
+            "rrf_k": 60,
+            "dense_top_k": 20,
+            "sparse_top_k": 20,
+            "batch_size": 8,
+            "use_fp16": true,
+            "run_stage2_qa": false
+          },
+          "chunking": {
+            "name": "structure_512",
+            "strategy": "structure_aware",
+            "chunk_size": 1000,
+            "chunk_overlap": 200,
+            "chunk_tokens": 512,
+            "overlap_tokens": 64
+          },
+          "device": "cpu",
+          "model_load_time_ms": {
+            "embedding_ms": 0.0,
+            "reranker_ms": 0.0
+          },
+          "peak_vram_mb": 8.14,
+          "process_rss_mb": 2277.39,
+          "index_stats": {
+            "num_chunks": 795,
+            "indexing_duration_s": 0.092,
+            "embedding_duration_s": 0.0,
+            "index_size_bytes": 1098914
+          },
+          "calibrated_threshold": 1.219783,
+          "paper_scoped_metrics": {
+            "recall@1": 0.2049,
+            "evidence_recall@1": 0.2049,
+            "precision@1": 0.35,
+            "novel_precision@1": 0.35,
+            "hit_rate@1": 0.35,
+            "mrr@1": 0.35,
+            "ndcg@1": 0.35,
+            "recall@3": 0.5438,
+            "evidence_recall@3": 0.5438,
+            "precision@3": 0.3875,
+            "novel_precision@3": 0.325,
+            "hit_rate@3": 0.75,
+            "mrr@3": 0.5229,
+            "ndcg@3": 0.362,
+            "recall@5": 0.69,
+            "evidence_recall@5": 0.69,
+            "precision@5": 0.38,
+            "novel_precision@5": 0.2675,
+            "hit_rate@5": 0.8625,
+            "mrr@5": 0.5485,
+            "ndcg@5": 0.3625
+          },
+          "paper_scoped_coverage": {
+            "answerable_questions_evaluated": 80,
+            "total_gold_evidence_passages": 463,
+            "matched_gold_evidence_in_top_k": 287,
+            "unmatched_gold_evidence_in_top_k": 176,
+            "gold_evidence_coverage_rate": 0.6199,
+            "wrong_paper_candidates_filtered": 0,
+            "ambiguous_evidence_matches": 19,
+            "match_method_counts": {
+              "token_recall": 140,
+              "block_provenance": 229
+            },
+            "indexing_matched_gold_evidence": 455,
+            "indexing_gold_evidence_coverage_rate": 0.9827
+          },
+          "paper_scoped_latency": {
+            "cold_first_query_ms": 1.69,
+            "warmed_total_latency": {
+              "count": 99.0,
+              "mean_ms": 1.4598636368802287,
+              "p50_ms": 1.3227999879745767,
+              "p95_ms": 1.975160006259102
+            },
+            "retrieval_latency": {
+              "count": 100.0,
+              "mean_ms": 1.4428699991549365,
+              "p50_ms": 1.3097499904688448,
+              "p95_ms": 1.9489550053549463
+            },
+            "rerank_latency": {
+              "count": 100.0,
+              "mean_ms": 0.0,
+              "p50_ms": 0.0,
+              "p95_ms": 0.0
+            }
+          },
+          "corpus_wide_metrics": {
+            "recall@1": 0.0825,
+            "evidence_recall@1": 0.0825,
+            "precision@1": 0.2375,
+            "novel_precision@1": 0.2375,
+            "hit_rate@1": 0.2375,
+            "mrr@1": 0.2375,
+            "ndcg@1": 0.2375,
+            "recall@3": 0.2949,
+            "evidence_recall@3": 0.2949,
+            "precision@3": 0.2667,
+            "novel_precision@3": 0.2417,
+            "hit_rate@3": 0.5,
+            "mrr@3": 0.35,
+            "ndcg@3": 0.2515,
+            "recall@5": 0.4326,
+            "evidence_recall@5": 0.4326,
+            "precision@5": 0.2625,
+            "novel_precision@5": 0.205,
+            "hit_rate@5": 0.675,
+            "mrr@5": 0.3906,
+            "ndcg@5": 0.2553
+          },
+          "corpus_wide_coverage": {
+            "answerable_questions_evaluated": 80,
+            "total_gold_evidence_passages": 463,
+            "matched_gold_evidence_in_top_k": 178,
+            "unmatched_gold_evidence_in_top_k": 285,
+            "gold_evidence_coverage_rate": 0.3844,
+            "wrong_paper_candidates_filtered": 51,
+            "ambiguous_evidence_matches": 20,
+            "match_method_counts": {
+              "token_recall": 108,
+              "block_provenance": 129
+            },
+            "indexing_matched_gold_evidence": 455,
+            "indexing_gold_evidence_coverage_rate": 0.9827
+          },
+          "corpus_wide_latency": {
+            "cold_first_query_ms": 4.29,
+            "warmed_total_latency": {
+              "count": 99.0,
+              "mean_ms": 2.8031454543580745,
+              "p50_ms": 2.7569999947445467,
+              "p95_ms": 4.180130001623183
+            },
+            "retrieval_latency": {
+              "count": 100.0,
+              "mean_ms": 2.7952199992432725,
+              "p50_ms": 2.7451499991002493,
+              "p95_ms": 4.252695002651308
+            },
+            "rerank_latency": {
+              "count": 100.0,
+              "mean_ms": 0.0,
+              "p50_ms": 0.0,
+              "p95_ms": 0.0
+            }
+          },
+          "runtime_abstention_profile_id": "sparse_sparse_norerank_structure_512",
+          "runtime_calibrated_threshold": 2.789992634495828
+        },
+        "D_bgem3_hybrid_rrf": {
+          "config": {
+            "name": "D_bgem3_hybrid_rrf",
+            "retrieval_mode": "hybrid",
+            "embedding_model": "BAAI/bge-m3",
+            "reranker_enabled": false,
+            "reranker_model": "BAAI/bge-reranker-v2-m3",
+            "rrf_k": 60,
+            "dense_top_k": 20,
+            "sparse_top_k": 20,
+            "batch_size": 8,
+            "use_fp16": true,
+            "run_stage2_qa": true
+          },
+          "chunking": {
+            "name": "structure_512",
+            "strategy": "structure_aware",
+            "chunk_size": 1000,
+            "chunk_overlap": 200,
+            "chunk_tokens": 512,
+            "overlap_tokens": 64
+          },
+          "device": "cuda",
+          "model_load_time_ms": {
+            "embedding_ms": 7611.35,
+            "reranker_ms": 0.0
+          },
+          "peak_vram_mb": 1092.97,
+          "process_rss_mb": 3515.16,
+          "index_stats": {
+            "num_chunks": 795,
+            "indexing_duration_s": 24.671,
+            "embedding_duration_s": 23.276,
+            "index_size_bytes": 13466946
+          },
+          "calibrated_threshold": 0.031098,
+          "paper_scoped_metrics": {
+            "recall@1": 0.4413,
+            "evidence_recall@1": 0.4413,
+            "precision@1": 0.625,
+            "novel_precision@1": 0.625,
+            "hit_rate@1": 0.625,
+            "mrr@1": 0.625,
+            "ndcg@1": 0.625,
+            "recall@3": 0.6043,
+            "evidence_recall@3": 0.6043,
+            "precision@3": 0.425,
+            "novel_precision@3": 0.3458,
+            "hit_rate@3": 0.8125,
+            "mrr@3": 0.7083,
+            "ndcg@3": 0.448,
+            "recall@5": 0.7115,
+            "evidence_recall@5": 0.7115,
+            "precision@5": 0.39,
+            "novel_precision@5": 0.26,
+            "hit_rate@5": 0.8875,
+            "mrr@5": 0.7246,
+            "ndcg@5": 0.4207
+          },
+          "paper_scoped_coverage": {
+            "answerable_questions_evaluated": 80,
+            "total_gold_evidence_passages": 463,
+            "matched_gold_evidence_in_top_k": 291,
+            "unmatched_gold_evidence_in_top_k": 172,
+            "gold_evidence_coverage_rate": 0.6285,
+            "wrong_paper_candidates_filtered": 0,
+            "ambiguous_evidence_matches": 19,
+            "match_method_counts": {
+              "token_recall": 146,
+              "block_provenance": 237
+            },
+            "indexing_matched_gold_evidence": 455,
+            "indexing_gold_evidence_coverage_rate": 0.9827
+          },
+          "paper_scoped_latency": {
+            "cold_first_query_ms": 44.23,
+            "warmed_total_latency": {
+              "count": 99.0,
+              "mean_ms": 49.55338080859898,
+              "p50_ms": 42.16610000003129,
+              "p95_ms": 81.09093999519243
+            },
+            "retrieval_latency": {
+              "count": 100.0,
+              "mean_ms": 49.45593100026599,
+              "p50_ms": 42.2099999996135,
+              "p95_ms": 80.81233999400864
+            },
+            "rerank_latency": {
+              "count": 100.0,
+              "mean_ms": 0.0,
+              "p50_ms": 0.0,
+              "p95_ms": 0.0
+            }
+          },
+          "corpus_wide_metrics": {
+            "recall@1": 0.0936,
+            "evidence_recall@1": 0.0936,
+            "precision@1": 0.2375,
+            "novel_precision@1": 0.2375,
+            "hit_rate@1": 0.2375,
+            "mrr@1": 0.2375,
+            "ndcg@1": 0.2375,
+            "recall@3": 0.3534,
+            "evidence_recall@3": 0.3534,
+            "precision@3": 0.3,
+            "novel_precision@3": 0.2625,
+            "hit_rate@3": 0.6,
+            "mrr@3": 0.3917,
+            "ndcg@3": 0.2754,
+            "recall@5": 0.4997,
+            "evidence_recall@5": 0.4997,
+            "precision@5": 0.29,
+            "novel_precision@5": 0.2175,
+            "hit_rate@5": 0.75,
+            "mrr@5": 0.4279,
+            "ndcg@5": 0.2751
+          },
+          "corpus_wide_coverage": {
+            "answerable_questions_evaluated": 80,
+            "total_gold_evidence_passages": 463,
+            "matched_gold_evidence_in_top_k": 205,
+            "unmatched_gold_evidence_in_top_k": 258,
+            "gold_evidence_coverage_rate": 0.4428,
+            "wrong_paper_candidates_filtered": 28,
+            "ambiguous_evidence_matches": 20,
+            "match_method_counts": {
+              "token_recall": 116,
+              "block_provenance": 156
+            },
+            "indexing_matched_gold_evidence": 455,
+            "indexing_gold_evidence_coverage_rate": 0.9827
+          },
+          "corpus_wide_latency": {
+            "cold_first_query_ms": 31.65,
+            "warmed_total_latency": {
+              "count": 99.0,
+              "mean_ms": 42.153702020930886,
+              "p50_ms": 40.6904000119539,
+              "p95_ms": 57.93159000168088
+            },
+            "retrieval_latency": {
+              "count": 100.0,
+              "mean_ms": 42.00989799966919,
+              "p50_ms": 40.58515000360785,
+              "p95_ms": 57.84068499415298
+            },
+            "rerank_latency": {
+              "count": 100.0,
+              "mean_ms": 0.0,
+              "p50_ms": 0.0,
+              "p95_ms": 0.0
+            }
+          },
+          "runtime_abstention_profile_id": "bge_m3_hybrid_norerank_structure_512",
+          "runtime_calibrated_threshold": 0.03129867042445393
+        },
+        "E_bgem3_hybrid_rerank": {
+          "config": {
+            "name": "E_bgem3_hybrid_rerank",
+            "retrieval_mode": "hybrid",
+            "embedding_model": "BAAI/bge-m3",
+            "reranker_enabled": true,
+            "reranker_model": "BAAI/bge-reranker-v2-m3",
+            "rrf_k": 60,
+            "dense_top_k": 20,
+            "sparse_top_k": 20,
+            "batch_size": 8,
+            "use_fp16": true,
+            "run_stage2_qa": true
+          },
+          "chunking": {
+            "name": "structure_512",
+            "strategy": "structure_aware",
+            "chunk_size": 1000,
+            "chunk_overlap": 200,
+            "chunk_tokens": 512,
+            "overlap_tokens": 64
+          },
+          "device": "cuda",
+          "model_load_time_ms": {
+            "embedding_ms": 7611.35,
+            "reranker_ms": 10110.15
+          },
+          "peak_vram_mb": 2264.27,
+          "process_rss_mb": 1818.98,
+          "index_stats": {
+            "num_chunks": 795,
+            "indexing_duration_s": 24.671,
+            "embedding_duration_s": 23.276,
+            "index_size_bytes": 13466946
+          },
+          "calibrated_threshold": 7e-05,
+          "paper_scoped_metrics": {
+            "recall@1": 0.3941,
+            "evidence_recall@1": 0.3941,
+            "precision@1": 0.5625,
+            "novel_precision@1": 0.5625,
+            "hit_rate@1": 0.5625,
+            "mrr@1": 0.5625,
+            "ndcg@1": 0.5625,
+            "recall@3": 0.6821,
+            "evidence_recall@3": 0.6821,
+            "precision@3": 0.4958,
+            "novel_precision@3": 0.3917,
+            "hit_rate@3": 0.9,
+            "mrr@3": 0.7104,
+            "ndcg@3": 0.4738,
+            "recall@5": 0.7816,
+            "evidence_recall@5": 0.7816,
+            "precision@5": 0.4125,
+            "novel_precision@5": 0.29,
+            "hit_rate@5": 0.9375,
+            "mrr@5": 0.7179,
+            "ndcg@5": 0.4491
+          },
+          "paper_scoped_coverage": {
+            "answerable_questions_evaluated": 80,
+            "total_gold_evidence_passages": 463,
+            "matched_gold_evidence_in_top_k": 318,
+            "unmatched_gold_evidence_in_top_k": 145,
+            "gold_evidence_coverage_rate": 0.6868,
+            "wrong_paper_candidates_filtered": 0,
+            "ambiguous_evidence_matches": 19,
+            "match_method_counts": {
+              "token_recall": 151,
+              "block_provenance": 273
+            },
+            "indexing_matched_gold_evidence": 455,
+            "indexing_gold_evidence_coverage_rate": 0.9827
+          },
+          "paper_scoped_latency": {
+            "cold_first_query_ms": 948.25,
+            "warmed_total_latency": {
+              "count": 99.0,
+              "mean_ms": 929.0347494936967,
+              "p50_ms": 854.565100002219,
+              "p95_ms": 1482.9694200016093
+            },
+            "retrieval_latency": {
+              "count": 100.0,
+              "mean_ms": 107.61613099879469,
+              "p50_ms": 64.69700000161538,
+              "p95_ms": 323.6505250060872
+            },
+            "rerank_latency": {
+              "count": 100.0,
+              "mean_ms": 817.3466079997888,
+              "p50_ms": 782.8862500027753,
+              "p95_ms": 1193.7847250068444
+            }
+          },
+          "corpus_wide_metrics": {
+            "recall@1": 0.2403,
+            "evidence_recall@1": 0.2403,
+            "precision@1": 0.4375,
+            "novel_precision@1": 0.4375,
+            "hit_rate@1": 0.4375,
+            "mrr@1": 0.4375,
+            "ndcg@1": 0.4375,
+            "recall@3": 0.5221,
+            "evidence_recall@3": 0.5221,
+            "precision@3": 0.4,
+            "novel_precision@3": 0.3375,
+            "hit_rate@3": 0.7375,
+            "mrr@3": 0.575,
+            "ndcg@3": 0.3901,
+            "recall@5": 0.6423,
+            "evidence_recall@5": 0.6423,
+            "precision@5": 0.3525,
+            "novel_precision@5": 0.2625,
+            "hit_rate@5": 0.8375,
+            "mrr@5": 0.5988,
+            "ndcg@5": 0.3722
+          },
+          "corpus_wide_coverage": {
+            "answerable_questions_evaluated": 80,
+            "total_gold_evidence_passages": 463,
+            "matched_gold_evidence_in_top_k": 260,
+            "unmatched_gold_evidence_in_top_k": 203,
+            "gold_evidence_coverage_rate": 0.5616,
+            "wrong_paper_candidates_filtered": 39,
+            "ambiguous_evidence_matches": 17,
+            "match_method_counts": {
+              "token_recall": 125,
+              "block_provenance": 218
+            },
+            "indexing_matched_gold_evidence": 455,
+            "indexing_gold_evidence_coverage_rate": 0.9827
+          },
+          "corpus_wide_latency": {
+            "cold_first_query_ms": 1824.42,
+            "warmed_total_latency": {
+              "count": 99.0,
+              "mean_ms": 1290.0890696970475,
+              "p50_ms": 1255.148399999598,
+              "p95_ms": 1692.7412500066562
+            },
+            "retrieval_latency": {
+              "count": 100.0,
+              "mean_ms": 201.2012570007937,
+              "p50_ms": 175.52499999874271,
+              "p95_ms": 440.92864498888935
+            },
+            "rerank_latency": {
+              "count": 100.0,
+              "mean_ms": 1087.467887999519,
+              "p50_ms": 1070.1645500012091,
+              "p95_ms": 1339.7971500002313
+            }
+          },
+          "runtime_abstention_profile_id": "bge_m3_hybrid_rerank_structure_512",
+          "runtime_calibrated_threshold": 0.007337710587307811
+        }
+      }
+    },
+    "fresh_held_out": {
+      "split_role": "fresh_held_out",
+      "dataset": {
+        "name": "allenai/qasper",
+        "version": "0.3.0",
+        "license": "CC BY 4.0",
+        "seed": 2026,
+        "dev_papers": 31,
+        "dev_questions": 75,
+        "test_papers": 36,
+        "test_questions": 100,
+        "test_answerable": 80,
+        "test_unanswerable": 20,
+        "evaluation_note": "Evaluated on QASPER structured paper text (title, abstract, sections, captions), not raw PDF layout parsing."
+      },
+      "selected_chunking": {
+        "name": "structure_512",
+        "strategy": "structure_aware",
+        "chunk_size": 1000,
+        "chunk_overlap": 200,
+        "chunk_tokens": 512,
+        "overlap_tokens": 64
+      },
+      "chunking_study_dev": [],
+      "ablation_results": {
+        "H0_minilm_recursive_1000_200": {
+          "config": {
+            "name": "H0_minilm_recursive_1000_200",
+            "retrieval_mode": "dense",
+            "embedding_model": "all-MiniLM-L6-v2",
+            "reranker_enabled": false,
+            "reranker_model": "BAAI/bge-reranker-v2-m3",
+            "rrf_k": 60,
+            "dense_top_k": 20,
+            "sparse_top_k": 20,
+            "batch_size": 16,
+            "use_fp16": false,
+            "run_stage2_qa": false
+          },
+          "chunking": {
+            "name": "recursive_1000_200",
+            "strategy": "recursive",
+            "chunk_size": 1000,
+            "chunk_overlap": 200,
+            "chunk_tokens": 512,
+            "overlap_tokens": 64
+          },
+          "device": "cuda",
+          "model_load_time_ms": {
+            "embedding_ms": 1497.77,
+            "reranker_ms": 0.0
+          },
+          "peak_vram_mb": 168.61,
+          "process_rss_mb": 1369.42,
+          "index_stats": {
+            "num_chunks": 2127,
+            "indexing_duration_s": 10.191,
+            "embedding_duration_s": 7.381,
+            "index_size_bytes": 17790227
+          },
+          "calibrated_threshold": 0.178364,
+          "paper_scoped_metrics": {
+            "recall@1": 0.122,
+            "evidence_recall@1": 0.122,
+            "precision@1": 0.3,
+            "novel_precision@1": 0.3,
+            "hit_rate@1": 0.3,
+            "mrr@1": 0.3,
+            "ndcg@1": 0.3,
+            "recall@3": 0.3525,
+            "evidence_recall@3": 0.3525,
+            "precision@3": 0.3417,
+            "novel_precision@3": 0.2833,
+            "hit_rate@3": 0.65,
+            "mrr@3": 0.4562,
+            "ndcg@3": 0.3027,
+            "recall@5": 0.4628,
+            "evidence_recall@5": 0.4628,
+            "precision@5": 0.315,
+            "novel_precision@5": 0.245,
+            "hit_rate@5": 0.775,
+            "mrr@5": 0.4838,
+            "ndcg@5": 0.3048
+          },
+          "paper_scoped_coverage": {
+            "answerable_questions_evaluated": 80,
+            "total_gold_evidence_passages": 535,
+            "matched_gold_evidence_in_top_k": 194,
+            "unmatched_gold_evidence_in_top_k": 341,
+            "gold_evidence_coverage_rate": 0.3626,
+            "wrong_paper_candidates_filtered": 0,
+            "ambiguous_evidence_matches": 9,
+            "match_method_counts": {
+              "block_provenance": 168,
+              "token_recall": 87
+            },
+            "indexing_matched_gold_evidence": 532,
+            "indexing_gold_evidence_coverage_rate": 0.9944
+          },
+          "paper_scoped_latency": {
+            "cold_first_query_ms": 22.74,
+            "warmed_total_latency": {
+              "count": 99.0,
+              "mean_ms": 17.04402020094667,
+              "p50_ms": 16.511699999682605,
+              "p95_ms": 21.198789998015855
+            },
+            "retrieval_latency": {
+              "count": 100.0,
+              "mean_ms": 17.057034001045395,
+              "p50_ms": 16.483350002090447,
+              "p95_ms": 21.38618000826682
+            },
+            "rerank_latency": {
+              "count": 100.0,
+              "mean_ms": 0.0,
+              "p50_ms": 0.0,
+              "p95_ms": 0.0
+            }
+          },
+          "corpus_wide_metrics": {
+            "recall@1": 0.0575,
+            "evidence_recall@1": 0.0575,
+            "precision@1": 0.2,
+            "novel_precision@1": 0.2,
+            "hit_rate@1": 0.2,
+            "mrr@1": 0.2,
+            "ndcg@1": 0.2,
+            "recall@3": 0.1604,
+            "evidence_recall@3": 0.1604,
+            "precision@3": 0.1917,
+            "novel_precision@3": 0.1667,
+            "hit_rate@3": 0.375,
+            "mrr@3": 0.275,
+            "ndcg@3": 0.18,
+            "recall@5": 0.2211,
+            "evidence_recall@5": 0.2211,
+            "precision@5": 0.1725,
+            "novel_precision@5": 0.1425,
+            "hit_rate@5": 0.5,
+            "mrr@5": 0.3025,
+            "ndcg@5": 0.1815
+          },
+          "corpus_wide_coverage": {
+            "answerable_questions_evaluated": 80,
+            "total_gold_evidence_passages": 535,
+            "matched_gold_evidence_in_top_k": 98,
+            "unmatched_gold_evidence_in_top_k": 437,
+            "gold_evidence_coverage_rate": 0.1832,
+            "wrong_paper_candidates_filtered": 6,
+            "ambiguous_evidence_matches": 9,
+            "match_method_counts": {
+              "token_recall": 74,
+              "block_provenance": 55
+            },
+            "indexing_matched_gold_evidence": 532,
+            "indexing_gold_evidence_coverage_rate": 0.9944
+          },
+          "corpus_wide_latency": {
+            "cold_first_query_ms": 16.72,
+            "warmed_total_latency": {
+              "count": 99.0,
+              "mean_ms": 16.03910100991447,
+              "p50_ms": 15.549199990346096,
+              "p95_ms": 20.74587999668438
+            },
+            "retrieval_latency": {
+              "count": 100.0,
+              "mean_ms": 16.00296399949002,
+              "p50_ms": 15.514249993429985,
+              "p95_ms": 20.678719988791272
+            },
+            "rerank_latency": {
+              "count": 100.0,
+              "mean_ms": 0.0,
+              "p50_ms": 0.0,
+              "p95_ms": 0.0
+            }
+          },
+          "runtime_abstention_profile_id": null,
+          "runtime_calibrated_threshold": 0.178364
+        },
+        "A_minilm_dense_baseline": {
+          "config": {
+            "name": "A_minilm_dense_baseline",
+            "retrieval_mode": "dense",
+            "embedding_model": "all-MiniLM-L6-v2",
+            "reranker_enabled": false,
+            "reranker_model": "BAAI/bge-reranker-v2-m3",
+            "rrf_k": 60,
+            "dense_top_k": 20,
+            "sparse_top_k": 20,
+            "batch_size": 16,
+            "use_fp16": false,
+            "run_stage2_qa": true
+          },
+          "chunking": {
+            "name": "structure_512",
+            "strategy": "structure_aware",
+            "chunk_size": 1000,
+            "chunk_overlap": 200,
+            "chunk_tokens": 512,
+            "overlap_tokens": 64
+          },
+          "device": "cuda",
+          "model_load_time_ms": {
+            "embedding_ms": 1311.5,
+            "reranker_ms": 0.0
+          },
+          "peak_vram_mb": 168.61,
+          "process_rss_mb": 1383.34,
+          "index_stats": {
+            "num_chunks": 832,
+            "indexing_duration_s": 5.004,
+            "embedding_duration_s": 3.434,
+            "index_size_bytes": 12445044
+          },
+          "calibrated_threshold": 0.172316,
+          "paper_scoped_metrics": {
+            "recall@1": 0.1605,
+            "evidence_recall@1": 0.1605,
+            "precision@1": 0.3875,
+            "novel_precision@1": 0.3875,
+            "hit_rate@1": 0.3875,
+            "mrr@1": 0.3875,
+            "ndcg@1": 0.3875,
+            "recall@3": 0.5034,
+            "evidence_recall@3": 0.5034,
+            "precision@3": 0.4333,
+            "novel_precision@3": 0.3875,
+            "hit_rate@3": 0.7625,
+            "mrr@3": 0.5479,
+            "ndcg@3": 0.3986,
+            "recall@5": 0.6294,
+            "evidence_recall@5": 0.6294,
+            "precision@5": 0.3525,
+            "novel_precision@5": 0.305,
+            "hit_rate@5": 0.875,
+            "mrr@5": 0.5729,
+            "ndcg@5": 0.3852
+          },
+          "paper_scoped_coverage": {
+            "answerable_questions_evaluated": 80,
+            "total_gold_evidence_passages": 535,
+            "matched_gold_evidence_in_top_k": 292,
+            "unmatched_gold_evidence_in_top_k": 243,
+            "gold_evidence_coverage_rate": 0.5458,
+            "wrong_paper_candidates_filtered": 0,
+            "ambiguous_evidence_matches": 27,
+            "match_method_counts": {
+              "token_recall": 180,
+              "block_provenance": 204
+            },
+            "indexing_matched_gold_evidence": 534,
+            "indexing_gold_evidence_coverage_rate": 0.9981
+          },
+          "paper_scoped_latency": {
+            "cold_first_query_ms": 86.66,
+            "warmed_total_latency": {
+              "count": 99.0,
+              "mean_ms": 56.835862625663104,
+              "p50_ms": 47.0538000081433,
+              "p95_ms": 142.89635000313862
+            },
+            "retrieval_latency": {
+              "count": 100.0,
+              "mean_ms": 57.01147900035721,
+              "p50_ms": 46.99790000449866,
+              "p95_ms": 142.38929499551884
+            },
+            "rerank_latency": {
+              "count": 100.0,
+              "mean_ms": 0.0,
+              "p50_ms": 0.0,
+              "p95_ms": 0.0
+            }
+          },
+          "corpus_wide_metrics": {
+            "recall@1": 0.1158,
+            "evidence_recall@1": 0.1158,
+            "precision@1": 0.3,
+            "novel_precision@1": 0.3,
+            "hit_rate@1": 0.3,
+            "mrr@1": 0.3,
+            "ndcg@1": 0.3,
+            "recall@3": 0.298,
+            "evidence_recall@3": 0.298,
+            "precision@3": 0.2792,
+            "novel_precision@3": 0.2333,
+            "hit_rate@3": 0.5625,
+            "mrr@3": 0.4062,
+            "ndcg@3": 0.2536,
+            "recall@5": 0.425,
+            "evidence_recall@5": 0.425,
+            "precision@5": 0.2875,
+            "novel_precision@5": 0.205,
+            "hit_rate@5": 0.7,
+            "mrr@5": 0.4369,
+            "ndcg@5": 0.2582
+          },
+          "corpus_wide_coverage": {
+            "answerable_questions_evaluated": 80,
+            "total_gold_evidence_passages": 535,
+            "matched_gold_evidence_in_top_k": 188,
+            "unmatched_gold_evidence_in_top_k": 347,
+            "gold_evidence_coverage_rate": 0.3514,
+            "wrong_paper_candidates_filtered": 15,
+            "ambiguous_evidence_matches": 19,
+            "match_method_counts": {
+              "token_recall": 158,
+              "block_provenance": 110
+            },
+            "indexing_matched_gold_evidence": 534,
+            "indexing_gold_evidence_coverage_rate": 0.9981
+          },
+          "corpus_wide_latency": {
+            "cold_first_query_ms": 17.41,
+            "warmed_total_latency": {
+              "count": 99.0,
+              "mean_ms": 20.489918182261825,
+              "p50_ms": 18.389699995168485,
+              "p95_ms": 33.343499997863546
+            },
+            "retrieval_latency": {
+              "count": 100.0,
+              "mean_ms": 20.40434800001094,
+              "p50_ms": 18.298950002645142,
+              "p95_ms": 33.25706000177888
+            },
+            "rerank_latency": {
+              "count": 100.0,
+              "mean_ms": 0.0,
+              "p50_ms": 0.0,
+              "p95_ms": 0.0
+            }
+          },
+          "runtime_abstention_profile_id": "all_minilm_l6_v2_dense_norerank_structure_512",
+          "runtime_calibrated_threshold": 0.17231643199920654
+        },
+        "B_bgem3_dense": {
+          "config": {
+            "name": "B_bgem3_dense",
+            "retrieval_mode": "dense",
+            "embedding_model": "BAAI/bge-m3",
+            "reranker_enabled": false,
+            "reranker_model": "BAAI/bge-reranker-v2-m3",
+            "rrf_k": 60,
+            "dense_top_k": 20,
+            "sparse_top_k": 20,
+            "batch_size": 8,
+            "use_fp16": true,
+            "run_stage2_qa": false
+          },
+          "chunking": {
+            "name": "structure_512",
+            "strategy": "structure_aware",
+            "chunk_size": 1000,
+            "chunk_overlap": 200,
+            "chunk_tokens": 512,
+            "overlap_tokens": 64
+          },
+          "device": "cuda",
+          "model_load_time_ms": {
+            "embedding_ms": 10678.43,
+            "reranker_ms": 0.0
+          },
+          "peak_vram_mb": 1220.31,
+          "process_rss_mb": 1502.32,
+          "index_stats": {
+            "num_chunks": 832,
+            "indexing_duration_s": 28.229,
+            "embedding_duration_s": 26.726,
+            "index_size_bytes": 14302575
+          },
+          "calibrated_threshold": 0.408725,
+          "paper_scoped_metrics": {
+            "recall@1": 0.3886,
+            "evidence_recall@1": 0.3886,
+            "precision@1": 0.6125,
+            "novel_precision@1": 0.6125,
+            "hit_rate@1": 0.6125,
+            "mrr@1": 0.6125,
+            "ndcg@1": 0.6125,
+            "recall@3": 0.6776,
+            "evidence_recall@3": 0.6776,
+            "precision@3": 0.4917,
+            "novel_precision@3": 0.4208,
+            "hit_rate@3": 0.8875,
+            "mrr@3": 0.7333,
+            "ndcg@3": 0.4802,
+            "recall@5": 0.8016,
+            "evidence_recall@5": 0.8016,
+            "precision@5": 0.445,
+            "novel_precision@5": 0.3275,
+            "hit_rate@5": 0.9625,
+            "mrr@5": 0.7496,
+            "ndcg@5": 0.4546
+          },
+          "paper_scoped_coverage": {
+            "answerable_questions_evaluated": 80,
+            "total_gold_evidence_passages": 535,
+            "matched_gold_evidence_in_top_k": 376,
+            "unmatched_gold_evidence_in_top_k": 159,
+            "gold_evidence_coverage_rate": 0.7028,
+            "wrong_paper_candidates_filtered": 0,
+            "ambiguous_evidence_matches": 42,
+            "match_method_counts": {
+              "block_provenance": 300,
+              "token_recall": 216,
+              "substring": 3
+            },
+            "indexing_matched_gold_evidence": 534,
+            "indexing_gold_evidence_coverage_rate": 0.9981
+          },
+          "paper_scoped_latency": {
+            "cold_first_query_ms": 125.35,
+            "warmed_total_latency": {
+              "count": 99.0,
+              "mean_ms": 130.05133535265523,
+              "p50_ms": 85.42790000501554,
+              "p95_ms": 347.9986400096095
+            },
+            "retrieval_latency": {
+              "count": 100.0,
+              "mean_ms": 129.8547760002839,
+              "p50_ms": 85.430200000701,
+              "p95_ms": 347.7071549939865
+            },
+            "rerank_latency": {
+              "count": 100.0,
+              "mean_ms": 0.0,
+              "p50_ms": 0.0,
+              "p95_ms": 0.0
+            }
+          },
+          "corpus_wide_metrics": {
+            "recall@1": 0.1428,
+            "evidence_recall@1": 0.1428,
+            "precision@1": 0.2875,
+            "novel_precision@1": 0.2875,
+            "hit_rate@1": 0.2875,
+            "mrr@1": 0.2875,
+            "ndcg@1": 0.2875,
+            "recall@3": 0.3955,
+            "evidence_recall@3": 0.3955,
+            "precision@3": 0.3292,
+            "novel_precision@3": 0.2708,
+            "hit_rate@3": 0.6625,
+            "mrr@3": 0.4479,
+            "ndcg@3": 0.2833,
+            "recall@5": 0.5829,
+            "evidence_recall@5": 0.5829,
+            "precision@5": 0.3425,
+            "novel_precision@5": 0.2525,
+            "hit_rate@5": 0.825,
+            "mrr@5": 0.4867,
+            "ndcg@5": 0.303
+          },
+          "corpus_wide_coverage": {
+            "answerable_questions_evaluated": 80,
+            "total_gold_evidence_passages": 535,
+            "matched_gold_evidence_in_top_k": 279,
+            "unmatched_gold_evidence_in_top_k": 256,
+            "gold_evidence_coverage_rate": 0.5215,
+            "wrong_paper_candidates_filtered": 29,
+            "ambiguous_evidence_matches": 25,
+            "match_method_counts": {
+              "block_provenance": 196,
+              "token_recall": 162,
+              "substring": 3
+            },
+            "indexing_matched_gold_evidence": 534,
+            "indexing_gold_evidence_coverage_rate": 0.9981
+          },
+          "corpus_wide_latency": {
+            "cold_first_query_ms": 71.35,
+            "warmed_total_latency": {
+              "count": 99.0,
+              "mean_ms": 60.74405252457846,
+              "p50_ms": 53.59579999640118,
+              "p95_ms": 98.96889999072299
+            },
+            "retrieval_latency": {
+              "count": 100.0,
+              "mean_ms": 60.78343999965,
+              "p50_ms": 53.752599997096695,
+              "p95_ms": 98.70090499753131
+            },
+            "rerank_latency": {
+              "count": 100.0,
+              "mean_ms": 0.0,
+              "p50_ms": 0.0,
+              "p95_ms": 0.0
+            }
+          },
+          "runtime_abstention_profile_id": "bge_m3_dense_norerank_structure_512",
+          "runtime_calibrated_threshold": 0.44731587171554565
+        },
+        "C_bm25_sparse": {
+          "config": {
+            "name": "C_bm25_sparse",
+            "retrieval_mode": "sparse",
+            "embedding_model": null,
+            "reranker_enabled": false,
+            "reranker_model": "BAAI/bge-reranker-v2-m3",
+            "rrf_k": 60,
+            "dense_top_k": 20,
+            "sparse_top_k": 20,
+            "batch_size": 8,
+            "use_fp16": true,
+            "run_stage2_qa": false
+          },
+          "chunking": {
+            "name": "structure_512",
+            "strategy": "structure_aware",
+            "chunk_size": 1000,
+            "chunk_overlap": 200,
+            "chunk_tokens": 512,
+            "overlap_tokens": 64
+          },
+          "device": "cpu",
+          "model_load_time_ms": {
+            "embedding_ms": 0.0,
+            "reranker_ms": 0.0
+          },
+          "peak_vram_mb": 8.14,
+          "process_rss_mb": 1365.66,
+          "index_stats": {
+            "num_chunks": 832,
+            "indexing_duration_s": 0.127,
+            "embedding_duration_s": 0.0,
+            "index_size_bytes": 1164495
+          },
+          "calibrated_threshold": 1.219783,
+          "paper_scoped_metrics": {
+            "recall@1": 0.2309,
+            "evidence_recall@1": 0.2309,
+            "precision@1": 0.375,
+            "novel_precision@1": 0.375,
+            "hit_rate@1": 0.375,
+            "mrr@1": 0.375,
+            "ndcg@1": 0.375,
+            "recall@3": 0.5041,
+            "evidence_recall@3": 0.5041,
+            "precision@3": 0.375,
+            "novel_precision@3": 0.3125,
+            "hit_rate@3": 0.725,
+            "mrr@3": 0.5333,
+            "ndcg@3": 0.3382,
+            "recall@5": 0.6956,
+            "evidence_recall@5": 0.6956,
+            "precision@5": 0.3775,
+            "novel_precision@5": 0.2675,
+            "hit_rate@5": 0.8875,
+            "mrr@5": 0.5696,
+            "ndcg@5": 0.3451
+          },
+          "paper_scoped_coverage": {
+            "answerable_questions_evaluated": 80,
+            "total_gold_evidence_passages": 535,
+            "matched_gold_evidence_in_top_k": 330,
+            "unmatched_gold_evidence_in_top_k": 205,
+            "gold_evidence_coverage_rate": 0.6168,
+            "wrong_paper_candidates_filtered": 0,
+            "ambiguous_evidence_matches": 30,
+            "match_method_counts": {
+              "block_provenance": 251,
+              "token_recall": 189,
+              "substring": 3
+            },
+            "indexing_matched_gold_evidence": 534,
+            "indexing_gold_evidence_coverage_rate": 0.9981
+          },
+          "paper_scoped_latency": {
+            "cold_first_query_ms": 1.73,
+            "warmed_total_latency": {
+              "count": 99.0,
+              "mean_ms": 1.8902454543458955,
+              "p50_ms": 1.7224000039277598,
+              "p95_ms": 2.801510006247554
+            },
+            "retrieval_latency": {
+              "count": 100.0,
+              "mean_ms": 1.862174999405397,
+              "p50_ms": 1.690750003035646,
+              "p95_ms": 2.765839998755837
+            },
+            "rerank_latency": {
+              "count": 100.0,
+              "mean_ms": 0.0,
+              "p50_ms": 0.0,
+              "p95_ms": 0.0
+            }
+          },
+          "corpus_wide_metrics": {
+            "recall@1": 0.0814,
+            "evidence_recall@1": 0.0814,
+            "precision@1": 0.2625,
+            "novel_precision@1": 0.2625,
+            "hit_rate@1": 0.2625,
+            "mrr@1": 0.2625,
+            "ndcg@1": 0.2625,
+            "recall@3": 0.3239,
+            "evidence_recall@3": 0.3239,
+            "precision@3": 0.3208,
+            "novel_precision@3": 0.2667,
+            "hit_rate@3": 0.5875,
+            "mrr@3": 0.4083,
+            "ndcg@3": 0.2774,
+            "recall@5": 0.4238,
+            "evidence_recall@5": 0.4238,
+            "precision@5": 0.285,
+            "novel_precision@5": 0.2075,
+            "hit_rate@5": 0.6625,
+            "mrr@5": 0.4252,
+            "ndcg@5": 0.2614
+          },
+          "corpus_wide_coverage": {
+            "answerable_questions_evaluated": 80,
+            "total_gold_evidence_passages": 535,
+            "matched_gold_evidence_in_top_k": 209,
+            "unmatched_gold_evidence_in_top_k": 326,
+            "gold_evidence_coverage_rate": 0.3907,
+            "wrong_paper_candidates_filtered": 25,
+            "ambiguous_evidence_matches": 20,
+            "match_method_counts": {
+              "token_recall": 152,
+              "block_provenance": 145,
+              "substring": 3
+            },
+            "indexing_matched_gold_evidence": 534,
+            "indexing_gold_evidence_coverage_rate": 0.9981
+          },
+          "corpus_wide_latency": {
+            "cold_first_query_ms": 3.31,
+            "warmed_total_latency": {
+              "count": 99.0,
+              "mean_ms": 3.5356434342578393,
+              "p50_ms": 3.397899999981746,
+              "p95_ms": 5.886620005185249
+            },
+            "retrieval_latency": {
+              "count": 100.0,
+              "mean_ms": 3.506842999631772,
+              "p50_ms": 3.346500001498498,
+              "p95_ms": 5.852490000688704
+            },
+            "rerank_latency": {
+              "count": 100.0,
+              "mean_ms": 0.0,
+              "p50_ms": 0.0,
+              "p95_ms": 0.0
+            }
+          },
+          "runtime_abstention_profile_id": "sparse_sparse_norerank_structure_512",
+          "runtime_calibrated_threshold": 2.789992634495828
+        },
+        "D_bgem3_hybrid_rrf": {
+          "config": {
+            "name": "D_bgem3_hybrid_rrf",
+            "retrieval_mode": "hybrid",
+            "embedding_model": "BAAI/bge-m3",
+            "reranker_enabled": false,
+            "reranker_model": "BAAI/bge-reranker-v2-m3",
+            "rrf_k": 60,
+            "dense_top_k": 20,
+            "sparse_top_k": 20,
+            "batch_size": 8,
+            "use_fp16": true,
+            "run_stage2_qa": true
+          },
+          "chunking": {
+            "name": "structure_512",
+            "strategy": "structure_aware",
+            "chunk_size": 1000,
+            "chunk_overlap": 200,
+            "chunk_tokens": 512,
+            "overlap_tokens": 64
+          },
+          "device": "cuda",
+          "model_load_time_ms": {
+            "embedding_ms": 6595.62,
+            "reranker_ms": 0.0
+          },
+          "peak_vram_mb": 1093.11,
+          "process_rss_mb": 2436.27,
+          "index_stats": {
+            "num_chunks": 832,
+            "indexing_duration_s": 28.229,
+            "embedding_duration_s": 26.726,
+            "index_size_bytes": 14302575
+          },
+          "calibrated_threshold": 0.031098,
+          "paper_scoped_metrics": {
+            "recall@1": 0.295,
+            "evidence_recall@1": 0.295,
+            "precision@1": 0.475,
+            "novel_precision@1": 0.475,
+            "hit_rate@1": 0.475,
+            "mrr@1": 0.475,
+            "ndcg@1": 0.475,
+            "recall@3": 0.6005,
+            "evidence_recall@3": 0.6005,
+            "precision@3": 0.4667,
+            "novel_precision@3": 0.3833,
+            "hit_rate@3": 0.8125,
+            "mrr@3": 0.6292,
+            "ndcg@3": 0.4213,
+            "recall@5": 0.7724,
+            "evidence_recall@5": 0.7724,
+            "precision@5": 0.425,
+            "novel_precision@5": 0.3075,
+            "hit_rate@5": 0.95,
+            "mrr@5": 0.661,
+            "ndcg@5": 0.4081
+          },
+          "paper_scoped_coverage": {
+            "answerable_questions_evaluated": 80,
+            "total_gold_evidence_passages": 535,
+            "matched_gold_evidence_in_top_k": 369,
+            "unmatched_gold_evidence_in_top_k": 166,
+            "gold_evidence_coverage_rate": 0.6897,
+            "wrong_paper_candidates_filtered": 0,
+            "ambiguous_evidence_matches": 38,
+            "match_method_counts": {
+              "block_provenance": 289,
+              "token_recall": 219,
+              "substring": 3
+            },
+            "indexing_matched_gold_evidence": 534,
+            "indexing_gold_evidence_coverage_rate": 0.9981
+          },
+          "paper_scoped_latency": {
+            "cold_first_query_ms": 49.23,
+            "warmed_total_latency": {
+              "count": 99.0,
+              "mean_ms": 45.767228282968084,
+              "p50_ms": 43.68969998904504,
+              "p95_ms": 60.30670999898575
+            },
+            "retrieval_latency": {
+              "count": 100.0,
+              "mean_ms": 45.76064400127507,
+              "p50_ms": 43.846149994351435,
+              "p95_ms": 60.25383499945747
+            },
+            "rerank_latency": {
+              "count": 100.0,
+              "mean_ms": 0.0,
+              "p50_ms": 0.0,
+              "p95_ms": 0.0
+            }
+          },
+          "corpus_wide_metrics": {
+            "recall@1": 0.1132,
+            "evidence_recall@1": 0.1132,
+            "precision@1": 0.275,
+            "novel_precision@1": 0.275,
+            "hit_rate@1": 0.275,
+            "mrr@1": 0.275,
+            "ndcg@1": 0.275,
+            "recall@3": 0.3437,
+            "evidence_recall@3": 0.3437,
+            "precision@3": 0.3292,
+            "novel_precision@3": 0.2625,
+            "hit_rate@3": 0.6125,
+            "mrr@3": 0.4188,
+            "ndcg@3": 0.2735,
+            "recall@5": 0.5286,
+            "evidence_recall@5": 0.5286,
+            "precision@5": 0.315,
+            "novel_precision@5": 0.24,
+            "hit_rate@5": 0.775,
+            "mrr@5": 0.4544,
+            "ndcg@5": 0.286
+          },
+          "corpus_wide_coverage": {
+            "answerable_questions_evaluated": 80,
+            "total_gold_evidence_passages": 535,
+            "matched_gold_evidence_in_top_k": 264,
+            "unmatched_gold_evidence_in_top_k": 271,
+            "gold_evidence_coverage_rate": 0.4935,
+            "wrong_paper_candidates_filtered": 15,
+            "ambiguous_evidence_matches": 24,
+            "match_method_counts": {
+              "block_provenance": 192,
+              "token_recall": 153,
+              "substring": 3
+            },
+            "indexing_matched_gold_evidence": 534,
+            "indexing_gold_evidence_coverage_rate": 0.9981
+          },
+          "corpus_wide_latency": {
+            "cold_first_query_ms": 36.58,
+            "warmed_total_latency": {
+              "count": 99.0,
+              "mean_ms": 45.25107777773901,
+              "p50_ms": 42.23910000291653,
+              "p95_ms": 63.61244999570771
+            },
+            "retrieval_latency": {
+              "count": 100.0,
+              "mean_ms": 45.12297199937166,
+              "p50_ms": 42.19794999517035,
+              "p95_ms": 63.51614999730373
+            },
+            "rerank_latency": {
+              "count": 100.0,
+              "mean_ms": 0.0,
+              "p50_ms": 0.0,
+              "p95_ms": 0.0
+            }
+          },
+          "runtime_abstention_profile_id": "bge_m3_hybrid_norerank_structure_512",
+          "runtime_calibrated_threshold": 0.03129867042445393
+        },
+        "E_bgem3_hybrid_rerank": {
+          "config": {
+            "name": "E_bgem3_hybrid_rerank",
+            "retrieval_mode": "hybrid",
+            "embedding_model": "BAAI/bge-m3",
+            "reranker_enabled": true,
+            "reranker_model": "BAAI/bge-reranker-v2-m3",
+            "rrf_k": 60,
+            "dense_top_k": 20,
+            "sparse_top_k": 20,
+            "batch_size": 8,
+            "use_fp16": true,
+            "run_stage2_qa": true
+          },
+          "chunking": {
+            "name": "structure_512",
+            "strategy": "structure_aware",
+            "chunk_size": 1000,
+            "chunk_overlap": 200,
+            "chunk_tokens": 512,
+            "overlap_tokens": 64
+          },
+          "device": "cuda",
+          "model_load_time_ms": {
+            "embedding_ms": 6595.62,
+            "reranker_ms": 11116.46
+          },
+          "peak_vram_mb": 2264.27,
+          "process_rss_mb": 2103.27,
+          "index_stats": {
+            "num_chunks": 832,
+            "indexing_duration_s": 28.229,
+            "embedding_duration_s": 26.726,
+            "index_size_bytes": 14302575
+          },
+          "calibrated_threshold": 7e-05,
+          "paper_scoped_metrics": {
+            "recall@1": 0.3201,
+            "evidence_recall@1": 0.3201,
+            "precision@1": 0.5375,
+            "novel_precision@1": 0.5375,
+            "hit_rate@1": 0.5375,
+            "mrr@1": 0.5375,
+            "ndcg@1": 0.5375,
+            "recall@3": 0.668,
+            "evidence_recall@3": 0.668,
+            "precision@3": 0.4875,
+            "novel_precision@3": 0.4083,
+            "hit_rate@3": 0.875,
+            "mrr@3": 0.6938,
+            "ndcg@3": 0.453,
+            "recall@5": 0.796,
+            "evidence_recall@5": 0.796,
+            "precision@5": 0.435,
+            "novel_precision@5": 0.315,
+            "hit_rate@5": 0.9625,
+            "mrr@5": 0.7131,
+            "ndcg@5": 0.428
+          },
+          "paper_scoped_coverage": {
+            "answerable_questions_evaluated": 80,
+            "total_gold_evidence_passages": 535,
+            "matched_gold_evidence_in_top_k": 378,
+            "unmatched_gold_evidence_in_top_k": 157,
+            "gold_evidence_coverage_rate": 0.7065,
+            "wrong_paper_candidates_filtered": 0,
+            "ambiguous_evidence_matches": 31,
+            "match_method_counts": {
+              "token_recall": 205,
+              "block_provenance": 303,
+              "substring": 3
+            },
+            "indexing_matched_gold_evidence": 534,
+            "indexing_gold_evidence_coverage_rate": 0.9981
+          },
+          "paper_scoped_latency": {
+            "cold_first_query_ms": 1138.87,
+            "warmed_total_latency": {
+              "count": 99.0,
+              "mean_ms": 1182.0377626262589,
+              "p50_ms": 1167.2128999925917,
+              "p95_ms": 1747.2589900033197
+            },
+            "retrieval_latency": {
+              "count": 100.0,
+              "mean_ms": 204.36205600068206,
+              "p50_ms": 149.63140000327257,
+              "p95_ms": 532.0979199881549
+            },
+            "rerank_latency": {
+              "count": 100.0,
+              "mean_ms": 969.9516730003234,
+              "p50_ms": 993.6661000028835,
+              "p95_ms": 1329.2707499982496
+            }
+          },
+          "corpus_wide_metrics": {
+            "recall@1": 0.2179,
+            "evidence_recall@1": 0.2179,
+            "precision@1": 0.4125,
+            "novel_precision@1": 0.4125,
+            "hit_rate@1": 0.4125,
+            "mrr@1": 0.4125,
+            "ndcg@1": 0.4125,
+            "recall@3": 0.5166,
+            "evidence_recall@3": 0.5166,
+            "precision@3": 0.4,
+            "novel_precision@3": 0.3167,
+            "hit_rate@3": 0.75,
+            "mrr@3": 0.5604,
+            "ndcg@3": 0.3513,
+            "recall@5": 0.6728,
+            "evidence_recall@5": 0.6728,
+            "precision@5": 0.3775,
+            "novel_precision@5": 0.255,
+            "hit_rate@5": 0.85,
+            "mrr@5": 0.5842,
+            "ndcg@5": 0.3394
+          },
+          "corpus_wide_coverage": {
+            "answerable_questions_evaluated": 80,
+            "total_gold_evidence_passages": 535,
+            "matched_gold_evidence_in_top_k": 316,
+            "unmatched_gold_evidence_in_top_k": 219,
+            "gold_evidence_coverage_rate": 0.5907,
+            "wrong_paper_candidates_filtered": 27,
+            "ambiguous_evidence_matches": 27,
+            "match_method_counts": {
+              "token_recall": 196,
+              "block_provenance": 244,
+              "substring": 3
+            },
+            "indexing_matched_gold_evidence": 534,
+            "indexing_gold_evidence_coverage_rate": 0.9981
+          },
+          "corpus_wide_latency": {
+            "cold_first_query_ms": 1181.4,
+            "warmed_total_latency": {
+              "count": 99.0,
+              "mean_ms": 1275.8320333336767,
+              "p50_ms": 1245.279799986747,
+              "p95_ms": 1653.4037599994917
+            },
+            "retrieval_latency": {
+              "count": 100.0,
+              "mean_ms": 188.04122000015923,
+              "p50_ms": 155.47409999999218,
+              "p95_ms": 442.0575300020573
+            },
+            "rerank_latency": {
+              "count": 100.0,
+              "mean_ms": 1080.4891119997774,
+              "p50_ms": 1081.7664999995031,
+              "p95_ms": 1338.9616900029068
+            }
+          },
+          "runtime_abstention_profile_id": "bge_m3_hybrid_rerank_structure_512",
+          "runtime_calibrated_threshold": 0.007337710587307811
+        }
+      }
+    }
+  }
+}

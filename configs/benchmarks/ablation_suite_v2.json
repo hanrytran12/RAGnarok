@@ -1,0 +1,81 @@
+{
+  "run_id": "qasper_ablation_v2",
+  "dev_split_path": "data/qasper/splits/dev.json",
+  "regression_split_path": "data/qasper/splits/test.json",
+  "fresh_split_path": "data/qasper/splits/fresh_test.json",
+  "abstention_profiles_path": "configs/abstention_profiles.json",
+  "final_top_k": 5,
+  "historical_baseline": {
+    "name": "H0_minilm_recursive_1000_200",
+    "retrieval_mode": "dense",
+    "embedding_model": "all-MiniLM-L6-v2",
+    "reranker_enabled": false,
+    "batch_size": 16,
+    "use_fp16": false,
+    "run_stage2_qa": false,
+    "chunking": {
+      "name": "recursive_1000_200",
+      "strategy": "recursive",
+      "chunk_size": 1000,
+      "chunk_overlap": 200
+    }
+  },
+  "structure_chunking": {
+    "name": "structure_512",
+    "strategy": "structure_aware",
+    "chunk_tokens": 512,
+    "overlap_tokens": 64
+  },
+  "ablation_configs": [
+    {
+      "name": "A_minilm_dense_baseline",
+      "retrieval_mode": "dense",
+      "embedding_model": "all-MiniLM-L6-v2",
+      "reranker_enabled": false,
+      "batch_size": 16,
+      "use_fp16": false,
+      "run_stage2_qa": true
+    },
+    {
+      "name": "B_bgem3_dense",
+      "retrieval_mode": "dense",
+      "embedding_model": "BAAI/bge-m3",
+      "reranker_enabled": false,
+      "batch_size": 8,
+      "use_fp16": true,
+      "run_stage2_qa": false
+    },
+    {
+      "name": "C_bm25_sparse",
+      "retrieval_mode": "sparse",
+      "embedding_model": null,
+      "reranker_enabled": false,
+      "run_stage2_qa": false
+    },
+    {
+      "name": "D_bgem3_hybrid_rrf",
+      "retrieval_mode": "hybrid",
+      "embedding_model": "BAAI/bge-m3",
+      "reranker_enabled": false,
+      "rrf_k": 60,
+      "dense_top_k": 20,
+      "sparse_top_k": 20,
+      "batch_size": 8,
+      "use_fp16": true,
+      "run_stage2_qa": true
+    },
+    {
+      "name": "E_bgem3_hybrid_rerank",
+      "retrieval_mode": "hybrid",
+      "embedding_model": "BAAI/bge-m3",
+      "reranker_enabled": true,
+      "reranker_model": "BAAI/bge-reranker-v2-m3",
+      "rrf_k": 60,
+      "dense_top_k": 20,
+      "sparse_top_k": 20,
+      "batch_size": 8,
+      "use_fp16": true,
+      "run_stage2_qa": true
+    }
+  ]
+}
