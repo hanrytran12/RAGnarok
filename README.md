@@ -130,7 +130,7 @@ flowchart TD
 - **Context Construction (`app/generation/context_builder.py`):** Deduplicates exact and punctuation-normalized duplicate chunks, fits top-ranked evidence into `MAX_CONTEXT_TOKENS=3000`, formats headers with document title, section path, and page span, and assigns stable labels `[C1]`, `[C2]`, ...
 - **Grounded Prompt (`app/generation/prompts.py`):** Instructs the model to treat retrieved blocks strictly as untrusted data (resisting prompt injection inside PDFs), cite inline `[C#]` tags for factual claims, distinguish observations from interpretation, respond in the user's language (`EN` or `VI`), and emit `INSUFFICIENT_EVIDENCE:` when evidence is missing.
 - **Citation Validation (`app/generation/citation_validator.py`):** Extracts `[C#]` references from generated output and separates `valid_ids` (resolving each to `Citation(citation_id, document_id, document_title, section_path, page_start, page_end, chunk_id, evidence_text)`) from hallucinated `invalid_citation_ids`. As demonstrated in `reports/benchmarks/manual_faithfulness_audit.md`, valid ID existence checks referential integrity only and does not prove semantic entailment.
-- **Abstention Policy (`app/generation/abstention.py`):** Abandons generation before calling the LLM if retrieval returns empty candidates or `top_score < MIN_EVIDENCE_SCORE` (when configured), and detects `INSUFFICIENT_EVIDENCE:` prefixes returned by the model.
+- **Abstention Policy (`app/generation/abstention.py`):** Abandons generation before calling the LLM if retrieval returns empty candidates or `top_score < MIN_EVIDENCE_SCORE` (when configured), and detects `INSUFFICIENT_EVIDENCE:` sentinel markers returned anywhere in the model response.
 
 ---
 
@@ -180,13 +180,13 @@ pip install -e ".[dev]"
 
 ### 2. Preserve CUDA PyTorch + Install Docling (Recommended Order for NVIDIA GPUs)
 
-Installing `docling` directly can cause `pip` to replace CUDA-enabled PyTorch with a CPU wheel if constraints are omitted. Install PyTorch + `torchvision` from your CUDA index first, then pin them when adding `docling`:
+Installing `docling` directly can cause `pip` to replace CUDA-enabled PyTorch with a CPU wheel if constraints are omitted. Run Step 1 (`python -m venv .venv` and activate), install PyTorch + `torchvision` from your CUDA index first, pin them when adding `docling`, and then install the project dependencies (`pip install -e ".[dev]"` if Step 1 has not already installed dependencies, or `--no-deps` afterwards):
 
 ```powershell
 pip install torch==2.6.0+cu124 torchvision==0.21.0+cu124 --index-url https://download.pytorch.org/whl/cu124
 echo "torch==2.6.0+cu124`ntorchvision==0.21.0+cu124" > .torch_constraints.txt
 pip install -c .torch_constraints.txt "docling==2.157.0"
-pip install -e ".[dev]" --no-deps
+pip install -e ".[dev]"
 ```
 
 Or to reproduce the exact verified Windows environment:
@@ -334,7 +334,7 @@ Verified live response (`top_score=0.9404`, `retrieval_ms=36.24`, `rerank_ms=734
    - Strictly partitioned at the **paper level** (`0` overlapping papers between splits):
      - **Development split:** `31` papers, `75` questions (`60` answerable, `15` unanswerable) — used to evaluate chunking configs (`recursive_1000_200`, `structure_256`, `structure_512`) and calibrate abstention thresholds.
      - **Held-out Test split:** `34` papers, `100` questions (`80` answerable, `20` unanswerable) — used solely for held-out retrieval (`A`–`E`) and Stage 2 QA (`A`, `D`, `E`) comparisons.
-   - Retrieval metrics (`Recall@K`, `Precision@K`, `Hit@K`, `MRR@K`, `nDCG@K`) align retrieved chunks to annotated evidence via normalized substring containment or token-overlap F1 (`>= 0.50` fallback) rather than fragile exact chunk equality.
+   - Retrieval metrics (`Recall@K`, `Precision@K`, `Hit@K`, `MRR@K`, `nDCG@K`) align retrieved chunks to annotated evidence via normalized substring containment (`min_substring_chars=40`) or token-overlap recall (`token_recall_threshold=0.60` fallback) in [`app/evaluation/matching.py`](app/evaluation/matching.py) rather than fragile exact chunk equality.
    - Stage 2 LLM QA evaluates answerable responses (with `[C#]` tags stripped before scoring) via QASPER Token F1 and ROUGE-L, `Citation ID Validity Rate`, and abstention accuracy/unanswerable F1 — supplemented by a **manual faithfulness audit of 18 examples** because citation ID validity alone does not verify semantic support.
 2. **Real Scientific PDF End-to-End Evaluation (`scripts/run_pdf_e2e.py`):**
    - Evaluates actual multi-column arXiv PDFs (`2005.11401` Lewis et al. 2020 and `1706.03762` Vaswani et al. 2017) comparing `PyPDFParser` vs `DoclingParser` block/section/table/caption recovery and citation grounding.
@@ -342,7 +342,7 @@ Verified live response (`top_score=0.9404`, `retrieval_ms=36.24`, `rerank_ms=734
 ### Reproducible Commands
 
 ```powershell
-# 1. Automated fast tests (50 unit + API E2E tests) and linter
+# 1. Automated fast tests (58 unit + API E2E tests) and linter
 .\.venv\Scripts\pytest.exe -m "not slow" -v
 .\.venv\Scripts\ruff.exe check app/ scripts/ tests/
 
@@ -406,11 +406,12 @@ All numbers below come from real model inference on RTX 3050 Laptop (`torch==2.6
 
 | Config | Calibrated Thresh | Token F1 | ROUGE-L | Cit ID Valid | Abstain Acc | Unans F1 | False Abstain Rate | Failed Reqs | Gen P50 (ms) | Total Tokens |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `A_minilm_dense_baseline` | `0.172316` | 0.1664 | 0.1404 | 1.0000 | 0.6800 | 0.4839 | 0.3375 | 0 | 2634.9 | 148,430 |
-| `D_bgem3_hybrid_rrf` | `0.031098` | 0.1719 | 0.1529 | 1.0000 | 0.7400 | 0.5357 | 0.2625 | 0 | 2162.2 | 189,388 |
-| **`E_bgem3_hybrid_rerank`** | `0.000070` | **0.1770** | **0.1554** | **1.0000** | **0.8000** | **0.5833** | **0.1750** | 0 | **1724.5** | 194,084 |
+| `A_minilm_dense_baseline` | `0.172316` | 0.1661 | 0.1401 | 1.0000 | 0.6800 | 0.5152 | 0.3625 | 0 | 2634.9 | 148,430 |
+| `D_bgem3_hybrid_rrf` | `0.031098` | 0.1715 | 0.1526 | 1.0000 | 0.7400 | 0.5517 | 0.2750 | 0 | 2162.2 | 189,388 |
+| **`E_bgem3_hybrid_rerank`** | `0.000070` | **0.1749** | **0.1539** | **1.0000** | **0.8000** | **0.6154** | **0.2000** | 0 | **1724.5** | 194,084 |
 
-- **Manual Faithfulness Audit (`n = 18` inspected outputs on `E`, [`manual_faithfulness_audit.md`](reports/benchmarks/manual_faithfulness_audit.md)):** `13/18` (`72.2%`) fully supported / correct abstentions, `1/18` (`5.6%`) faithful text missing exact abstention prefix (`cc8f495c`), `2/18` (`11.1%`) retrieval-limited/partial support, and `2/18` (`11.1%`) cited valid `[C#]` IDs with flawed reasoning (`a8675869`, `a926d71e`). Token F1 (~0.17–0.18) is systematically compressed because RAGnarok produces explanatory cited prose whereas QASPER gold answers are largely terse spans or `"Yes"`/`"No"`.
+- **Scoring Note:** Stage 2 preserves all 298 live `gemini-3.5-flash-lite` responses verbatim and applies the deterministic `AbstentionPolicy.is_llm_abstention()` sentinel matcher (`INSUFFICIENT_EVIDENCE:` detected anywhere at a word/line boundary, capturing self-abstained multi-paragraph responses such as `cc8f495c` and `a926d71e`).
+- **Manual Faithfulness Audit (`n = 18` inspected outputs on `E`, [`manual_faithfulness_audit.md`](reports/benchmarks/manual_faithfulness_audit.md)):** `15/18` (`83.3%`) fully supported / correct abstentions (`11` supported + `4` correct abstentions), `2/18` (`11.1%`) retrieval-limited false abstentions (`2b32cf05`, `b9686a16`), and `1/18` (`5.6%`) cited a valid `[C1]` ID with flawed reasoning (`a8675869`). Token F1 (~0.17) is systematically compressed because RAGnarok produces explanatory cited prose whereas QASPER gold answers are largely terse spans or `"Yes"`/`"No"`.
 
 ### D. Real Scientific PDF Ingestion (`PyPDFParser` vs `DoclingParser`, [`pdf_e2e_report.md`](reports/benchmarks/pdf_e2e_report.md))
 
@@ -447,8 +448,8 @@ Expanding short paper-scoped queries with full paper titles caused lexical/embed
 
 - **Hardware Latency & Memory Budget:** Cross-encoder re-ranking adds `~1.11s` mean latency per query (`P50 = 1383.45 ms`) on an RTX 3050 Laptop (4 GB VRAM); Docling cold startup takes `~96.4s` (warmed `~22.6s` for 15 pages).
 - **Docling Paper Title Extraction:** On both sample arXiv PDFs (`lewis2020_rag.pdf`, `vaswani2017_attention.pdf`), Docling classified the paper title block as a section header rather than a title node, yielding `document_title = null` unless supplied externally.
-- **Compressed RRF Abstention Scale:** RRF ranks map into a narrow `[0, ~0.0328]` score interval, making dev-calibrated thresholds brittle (`0.031098` -> `26.25%` false abstentions on `D`) compared to calibrated reranker probabilities (`17.50%` on `E`). Default `MIN_EVIDENCE_SCORE` is therefore `None` so pre-generation guards block empty results while leaving borderline cases to grounded LLM abstention.
-- **Zero-Shot Cross-Lingual Reranker Degradation:** On the 35-question `VI -> EN` set, pairing `BAAI/bge-reranker-v2-m3` with raw-VI BM25 candidates lowered `Recall@5` (`0.8342 -> 0.6953`), whereas `BAAI/bge-m3` dense alone excelled (`0.8342`).
+- **Compressed RRF Abstention Scale:** RRF ranks map into a narrow `[0, ~0.0328]` score interval, making dev-calibrated thresholds brittle (`0.031098` -> `27.50%` false abstentions on `D`) compared to calibrated reranker probabilities (`20.00%` on `E`, `0.6154` Unans F1). Default `MIN_EVIDENCE_SCORE` is therefore `None` so pre-generation guards block empty results while leaving borderline cases to grounded LLM abstention.
+- **Zero-Shot Cross-Lingual Reranker Degradation:** On the 35-question `VI -> EN` set, re-ranking translated-BM25 hybrid candidates (`VI_D_translated_bm25_hybrid = 0.7666` R@5) with `BAAI/bge-reranker-v2-m3` on raw Vietnamese queries (`VI_E`) lowered `Recall@5` to `0.6953`, whereas `BAAI/bge-m3` dense alone achieved `0.8342`.
 - **Pending Verification Items:** The 35-question `qasper_vi_en.json` set is marked `ai_authored_pending_human_review`; native speaker translation verification is pending. Additionally, Ollama support was verified via async `httpx` unit mocks rather than a live daemon because Ollama is not installed on the development machine.
 - **Single-Node Storage & Multi-Section Coverage:** ChromaDB HNSW indexes hold Windows mmap file handles until process exit, and `top_k=5` limits complete recall on QASPER questions whose gold evidence spans `5+` separate sections.
 
@@ -462,7 +463,7 @@ Deliberately excluded from the current upgrade scope and tracked for future engi
 2. **Multimodal & Vision-Language Table/Figure Understanding:** Dedicated VLM/LaTeX OCR pipelines for complex multi-panel figures and handwritten/scanned equations.
 3. **Parent–Child & Hierarchical Retrieval:** Retrieve concise 256-token child chunks and expand parent 512–1024-token sections into the context window for multi-section questions.
 4. **Domain Fine-Tuning / Calibration:** Contrastive bi-encoder or cross-encoder adaptation (`LoRA` / `QLoRA`) for scientific VI -> EN pairs and temperature calibration for abstention confidence.
-5. **Production Serving & Frontend:** Web UI for reading PDFs alongside highlighted bounding-box citations, plus optional `vLLM` serving for high-throughput self-hosted generation.
+5. **Self-Hosted Serving & Reading UI:** Web UI for reading PDFs alongside highlighted bounding-box citations, plus optional `vLLM` serving for high-throughput self-hosted generation.
 
 ---
 

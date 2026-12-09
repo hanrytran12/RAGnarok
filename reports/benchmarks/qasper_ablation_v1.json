@@ -914,16 +914,16 @@
       "failed_requests": 0,
       "failures": [],
       "abstention_threshold": 0.172316,
-      "answerable_token_f1": 0.1664,
-      "answerable_rouge_l": 0.1404,
+      "answerable_token_f1": 0.1661,
+      "answerable_rouge_l": 0.1401,
       "answerable_exact_match": 0.0,
       "citation_id_validity_rate": 1.0,
       "abstention_metrics": {
         "abstention_accuracy": 0.68,
-        "unanswerable_precision": 0.3571,
-        "unanswerable_recall": 0.75,
-        "unanswerable_f1": 0.4839,
-        "false_abstention_rate": 0.3375
+        "unanswerable_precision": 0.3696,
+        "unanswerable_recall": 0.85,
+        "unanswerable_f1": 0.5152,
+        "false_abstention_rate": 0.3625
       },
       "generation_latency": {
         "count": 99.0,
@@ -1634,7 +1634,7 @@
           "paper_id": "1911.09247",
           "question": "Do they report results only on English data?",
           "unanswerable_gold": false,
-          "abstained_pred": false,
+          "abstained_pred": true,
           "answer": "Based on the provided evidence, the questions in the MQR dataset are ensured to be mostly English sentences by excluding questions under specific non-English language sub areas (Chinese, German, Spanish, Russian, Japanese, Korean, Latin, Ukrainian) and by filtering them to keep questions containing 80% or more valid English characters [C3]. However, the evidence does not state whether the *only* data evaluated across all experiments or reports in the paper is exclusively English data (it describes translation models using German and French as pivot languages for round trip neural machine translation [C1], but does not specify if evaluation was restricted solely to English). \n\nINSUFFICIENT_EVIDENCE: The provided evidence explains that the MQR dataset consists mostly of English sentences, but it does not explicitly state whether all reported results in the paper are restricted exclusively to English data.",
           "reference_answers": [
             "No",
@@ -1993,7 +1993,7 @@
           "paper_id": "1804.07445",
           "question": "what language was the data in?",
           "unanswerable_gold": false,
-          "abstained_pred": false,
+          "abstained_pred": true,
           "answer": "Based on the provided evidence, the data includes aligned complex-simple sentence pairs from English Wikipedia (EW) and SEW [C2]. Additionally, the source (src) and target (tgt) language statistics are mentioned, but the specific language other than English (referenced as English Wikipedia) is not explicitly detailed for all datasets [C1, C2]. \n\nINSUFFICIENT_EVIDENCE: The provided evidence specifies English Wikipedia for WikiSmall [C2], but does not explicitly state the languages for all datasets (such as Newsela or WikiLarge), only referring to \"source (src) and target (tgt) language\" [C1].",
           "reference_answers": [
             "English"
@@ -2004,8 +2004,8 @@
           ],
           "invalid_citations": [],
           "answer_metrics": {
-            "token_f1": 0.024096385542168676,
-            "rouge_l": 0.024096385542168676,
+            "token_f1": 0.0,
+            "rouge_l": 0.0,
             "exact_match": 0.0
           },
           "latency_ms": 5665.35,
@@ -2650,7 +2650,7 @@
           "paper_id": "1909.06708",
           "question": "Are the results applicable to other language pairs than German-English?",
           "unanswerable_gold": true,
-          "abstained_pred": false,
+          "abstained_pred": true,
           "answer": "Based on the provided evidence, the experiments are conducted on datasets that involve English and German, specifically the IWSLT14 German-to-English (De-En) dataset and the WMT14 English-to-German (En-De) dataset, as well as the reversed WMT14 German-to-English dataset [C1]. \n\nRegarding whether the results are applicable to other language pairs, the provided text does not contain information about testing or applicability to language pairs other than German and English. \n\nINSUFFICIENT_EVIDENCE: The retrieved evidence only mentions experiments on German-English and English-German language pairs and does not provide data on other language pairs.",
           "reference_answers": [],
           "valid_citations": [
@@ -3030,7 +3030,7 @@
           "paper_id": "1804.03839",
           "question": "Can their approach be extended to eliminate racial or ethnic biases?",
           "unanswerable_gold": true,
-          "abstained_pred": false,
+          "abstained_pred": true,
           "answer": "Based on the provided evidence, the authors state that their future work involves exploring other dimensions of biases and developing a more sophisticated definition of bias in text [C1]. However, the evidence does not explicitly state whether their current approach can be extended to eliminate racial or ethnic biases (though it does note that texts used for training creative systems are often biased in terms of gender, race, or ethnicity) [C3]. \n\nTherefore, regarding the specific extension to racial or ethnic biases: INSUFFICIENT_EVIDENCE: The retrieved text mentions that exploring other dimensions of biases is planned for future work, but it does not provide details on whether the current approach can be specifically extended to eliminate racial or ethnic biases.",
           "reference_answers": [],
           "valid_citations": [
@@ -3127,16 +3127,16 @@
       "failed_requests": 0,
       "failures": [],
       "abstention_threshold": 0.031098,
-      "answerable_token_f1": 0.1719,
-      "answerable_rouge_l": 0.1529,
+      "answerable_token_f1": 0.1715,
+      "answerable_rouge_l": 0.1526,
       "answerable_exact_match": 0.0,
       "citation_id_validity_rate": 1.0,
       "abstention_metrics": {
         "abstention_accuracy": 0.74,
-        "unanswerable_precision": 0.4167,
-        "unanswerable_recall": 0.75,
-        "unanswerable_f1": 0.5357,
-        "false_abstention_rate": 0.2625
+        "unanswerable_precision": 0.4211,
+        "unanswerable_recall": 0.8,
+        "unanswerable_f1": 0.5517,
+        "false_abstention_rate": 0.275
       },
       "generation_latency": {
         "count": 99.0,
@@ -4228,7 +4228,7 @@
           "paper_id": "1804.07445",
           "question": "what language was the data in?",
           "unanswerable_gold": false,
-          "abstained_pred": false,
+          "abstained_pred": true,
           "answer": "Based on the provided evidence, the English Wikipedia (EW) was mentioned as part of the data source for WikiSmall [C1], implying that the datasets involve English. However, the retrieved text does not explicitly state the language for all datasets (such as Newsela). \n\nINSUFFICIENT_EVIDENCE: The provided evidence specifies that WikiSmall contains aligned complex-simple sentence pairs from English Wikipedia (EW) [C1], but it does not explicitly state the language for the Newsela or WikiLarge datasets.",
           "reference_answers": [
             "English"
@@ -4238,8 +4238,8 @@
           ],
           "invalid_citations": [],
           "answer_metrics": {
-            "token_f1": 0.027027027027027025,
-            "rouge_l": 0.027027027027027025,
+            "token_f1": 0.0,
+            "rouge_l": 0.0,
             "exact_match": 0.0
           },
           "latency_ms": 1984.53,
@@ -4893,7 +4893,7 @@
           "paper_id": "1909.06708",
           "question": "Are the results applicable to other language pairs than German-English?",
           "unanswerable_gold": true,
-          "abstained_pred": false,
+          "abstained_pred": true,
           "answer": "Based on the provided evidence, the models and experiments are specifically evaluated on the IWSLT14 German-to-English (De-En), WMT14 English-to-German (En-De), and WMT14 German-to-De tasks [C1, C5]. The evidence does not provide data or results regarding other language pairs beyond German and English. \n\nINSUFFICIENT_EVIDENCE: The retrieved evidence only contains experiments on German-English and English-German language pairs and does not mention applicability to other language pairs.",
           "reference_answers": [],
           "valid_citations": [
@@ -5373,16 +5373,16 @@
       "failed_requests": 0,
       "failures": [],
       "abstention_threshold": 7e-05,
-      "answerable_token_f1": 0.177,
-      "answerable_rouge_l": 0.1554,
+      "answerable_token_f1": 0.1749,
+      "answerable_rouge_l": 0.1539,
       "answerable_exact_match": 0.0,
       "citation_id_validity_rate": 1.0,
       "abstention_metrics": {
         "abstention_accuracy": 0.8,
         "unanswerable_precision": 0.5,
-        "unanswerable_recall": 0.7,
-        "unanswerable_f1": 0.5833,
-        "false_abstention_rate": 0.175
+        "unanswerable_recall": 0.8,
+        "unanswerable_f1": 0.6154,
+        "false_abstention_rate": 0.2
       },
       "generation_latency": {
         "count": 100.0,
@@ -6128,7 +6128,7 @@
           "paper_id": "1911.09247",
           "question": "Do they report results only on English data?",
           "unanswerable_gold": false,
-          "abstained_pred": false,
+          "abstained_pred": true,
           "answer": "Based on the provided evidence, the Multi-Domain Question Rewriting (MQR) dataset excludes all questions under specific non-English language sub-areas (Chinese, German, Spanish, Russian, Japanese, Korean, Latin, and Ukrainian) and applies a filtering step to keep questions containing 80% or more valid English characters, ensuring that the questions in MQR are mostly English sentences [C1]. However, the evidence also mentions the use of German and French as pivot languages in round-trip neural machine translation for question paraphrasing [C2], but it does not state whether the final reported evaluation results are restricted *only* to English data. \n\nINSUFFICIENT_EVIDENCE: The retrieved evidence does not explicitly state whether all reported results are exclusively on English data (though it notes that MQR questions are mostly English [C1] and translation models involve German and French [C2]).",
           "reference_answers": [
             "No",
@@ -6886,7 +6886,7 @@
           "paper_id": "2004.00809",
           "question": "Do they authors offer a hypothesis for why Twitter data makes better predictions about the inventory of languages used in each country?",
           "unanswerable_gold": false,
-          "abstained_pred": false,
+          "abstained_pred": true,
           "answer": "Based on the provided evidence, the authors do not explicitly offer a specific hypothesis or reason for why Twitter data makes better predictions about the inventory of languages used in each country. They do note that Twitter has fewer missing languages (fewer census languages not found in the digital texts) [C3] and that Twitter data makes better predictions about the inventory of languages used [C1], but they attribute the general platform differences and correlations to factors such as Twitter representing more wealthy populations (or urban-centered collection) [C3] and specific regional over- or under-representations [C2, C5]. \n\nTherefore, regarding a direct hypothesis for why Twitter makes *better* language inventory predictions specifically, INSUFFICIENT_EVIDENCE: the text states that Twitter makes better predictions about language inventories [C1] and has fewer missing languages [C3], but it does not provide a specific hypothesis explaining why this is the case.",
           "reference_answers": [
             "Yes",
@@ -6900,8 +6900,8 @@
           ],
           "invalid_citations": [],
           "answer_metrics": {
-            "token_f1": 0.16149068322981366,
-            "rouge_l": 0.12422360248447203,
+            "token_f1": 0.0,
+            "rouge_l": 0.0,
             "exact_match": 0.0
           },
           "latency_ms": 1510.61,
@@ -7500,7 +7500,7 @@
           "paper_id": "1710.01789",
           "question": "Is the proposed model smaller or bigger than the conventional NMT system?",
           "unanswerable_gold": true,
-          "abstained_pred": false,
+          "abstained_pred": true,
           "answer": "Based on the provided evidence, the double-attention model used in the second stage of the proposed approach consists of a large amount of model parameters [C5]. However, the evidence does not explicitly compare the overall size (total parameter count or memory usage) of the complete proposed two-stage system to the conventional NMT system, except to mention as part of future work that \"the memory usage of the double-attention model needs to be reduced\" [C1] and that keeping word embeddings fixed from the first stage helps reduce the risk of over-fitting because the double-attention model is prone to over-fitting due to its large number of parameters [C5]. \n\nTherefore, strictly speaking, INSUFFICIENT_EVIDENCE: The evidence states that the double-attention model has a large amount of parameters [C5], but it does not directly compare the overall size of the proposed model versus the conventional NMT system.",
           "reference_answers": [],
           "valid_citations": [
@@ -7576,7 +7576,7 @@
           "paper_id": "1906.01010",
           "question": "What languages were included in this multilingual population?",
           "unanswerable_gold": true,
-          "abstained_pred": false,
+          "abstained_pred": true,
           "answer": "Based on the provided evidence, the text mentions that semantic tagging using the UCREL Semantic Analysis System (USAS) can tag semantic categories in **eight languages** to support the multilingual aspect of the project [C5], but the evidence does not explicitly name or list which specific languages are included in that multilingual population. \n\nINSUFFICIENT_EVIDENCE: The retrieved evidence states that eight languages are supported by the semantic tagging system for the multilingual aspect, but it does not specify the names of those languages.",
           "reference_answers": [],
           "valid_citations": [

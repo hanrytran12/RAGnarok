@@ -8,9 +8,10 @@ from typing import Any
 
 from fastapi import UploadFile
 from pypdf import PdfReader
+from pypdf.errors import PyPdfError
 
 from app.core.config import Settings, get_settings
-from app.core.exceptions import FileTooLargeError, InvalidUploadError
+from app.core.exceptions import DocumentParsingError, FileTooLargeError, InvalidUploadError
 from app.core.logging import get_logger
 from app.domain.models import (
     DocumentBlock,
@@ -69,25 +70,31 @@ class DocumentService:
         return "default"
 
     def _fallback_parse(self, file_path: Path, safe_filename: str, content_hash: str) -> ParsedDocument:
-        reader = PdfReader(str(file_path))
-        title = None
-        if reader.metadata and getattr(reader.metadata, "title", None):
-            candidate = str(reader.metadata.title).strip()
-            title = candidate or None
-        blocks: list[DocumentBlock] = []
-        for idx, page in enumerate(reader.pages, start=1):
-            text = (page.extract_text() or "").strip()
-            if text:
-                blocks.append(
-                    DocumentBlock(
-                        block_id=f"{content_hash[:12]}_p{idx}",
-                        block_type="page_text",
-                        text=text,
-                        section_path=[],
-                        location=SourceLocation(page_start=idx, page_end=idx),
-                        order_index=idx - 1,
+        try:
+            reader = PdfReader(str(file_path))
+            title = None
+            if reader.metadata and getattr(reader.metadata, "title", None):
+                candidate = str(reader.metadata.title).strip()
+                title = candidate or None
+            blocks: list[DocumentBlock] = []
+            for idx, page in enumerate(reader.pages, start=1):
+                text = (page.extract_text() or "").strip()
+                if text:
+                    blocks.append(
+                        DocumentBlock(
+                            block_id=f"{content_hash[:12]}_p{idx}",
+                            block_type="page_text",
+                            text=text,
+                            section_path=[],
+                            location=SourceLocation(page_start=idx, page_end=idx),
+                            order_index=idx - 1,
+                        )
                     )
-                )
+        except (PyPdfError, OSError, ValueError) as exc:
+            raise DocumentParsingError(
+                f"Failed to parse PDF '{safe_filename}': {exc}",
+                details={"filename": safe_filename},
+            ) from exc
         return ParsedDocument(
             document_id=f"doc_{content_hash[:16]}",
             content_hash=content_hash,

@@ -15,6 +15,7 @@ from app.domain.models import (
     SourceLocation,
 )
 from app.main import app
+from app.parsers.pypdf_parser import PyPDFParser
 from app.repositories.document_registry import DocumentRegistry
 from app.services.document_service import DocumentService
 
@@ -186,6 +187,22 @@ def test_upload_cleans_temp_file_on_failure(tmp_path: Path):
             )
         assert resp.status_code == 500
         assert resp.json()["error"]["code"] == "INTERNAL_ERROR"
+        assert list(temp_dir.iterdir()) == []
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_upload_corrupt_pdf_returns_422_and_cleans_temp_file(tmp_path: Path):
+    service, temp_dir, _, _, _ = _make_service(tmp_path, parser=PyPDFParser())
+    app.dependency_overrides[get_document_service] = lambda: service
+    try:
+        with TestClient(app, raise_server_exceptions=False) as client:
+            resp = client.post(
+                "/upload",
+                files={"file": ("corrupt.pdf", BytesIO(b"%PDF-1.4\nbroken"), "application/pdf")},
+            )
+        assert resp.status_code == 422
+        assert resp.json()["error"]["code"] == "DOCUMENT_PARSING_ERROR"
         assert list(temp_dir.iterdir()) == []
     finally:
         app.dependency_overrides.clear()

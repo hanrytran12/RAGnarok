@@ -3,7 +3,10 @@ from __future__ import annotations
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 from app.core.config import Settings
+from app.core.exceptions import DocumentParsingError
 from app.parsers.docling_parser import DoclingParser
 from app.parsers.factory import create_pdf_parser
 from app.parsers.pypdf_parser import PyPDFParser
@@ -162,3 +165,11 @@ def test_parser_factory_selects_configured_backend():
 
     docling_settings = Settings(_env_file=None, parser_backend="docling")
     assert isinstance(create_pdf_parser(docling_settings), DoclingParser)
+
+
+def test_pypdf_parser_raises_document_parsing_error_on_corrupt_bytes(tmp_path: Path):
+    corrupt_pdf = tmp_path / "corrupt.pdf"
+    corrupt_pdf.write_bytes(b"%PDF-1.4\nbroken_stream_no_xref_at_all")
+
+    with pytest.raises(DocumentParsingError):
+        PyPDFParser().parse(corrupt_pdf, source_filename="corrupt.pdf", content_hash="deadbeef")

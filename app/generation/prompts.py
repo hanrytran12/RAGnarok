@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
+
+from app.domain.models import ChatTurn
 
 _VIETNAMESE_CHAR_RE = re.compile(
     r"[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]",
@@ -26,6 +29,8 @@ def build_grounded_messages(
     context: str,
     *,
     language: str | None = None,
+    resolved_query: str | None = None,
+    chat_history: Sequence[ChatTurn] | None = None,
 ) -> tuple[str, str]:
     """Construct system and user prompts enforcing strict evidence grounding and injection safety."""
     target_lang = _infer_language(query, language)
@@ -44,9 +49,24 @@ def build_grounded_messages(
         f"7. Write your response in {target_lang}."
     )
 
-    user_prompt = (
-        f"Retrieved Scientific Evidence:\n{context}\n\n"
-        f"User Question ({target_lang}): {query}\n\n"
-        f"Grounded Answer (with [C#] citations or INSUFFICIENT_EVIDENCE:):"
-    )
+    sections: list[str] = [f"Retrieved Scientific Evidence:\n{context}"]
+    if chat_history:
+        recent_turns = list(chat_history)[-4:]
+        history_lines = [
+            f"{turn.role}: {turn.content.strip()[:300]}"
+            for turn in recent_turns
+            if turn.content and turn.content.strip()
+        ]
+        if history_lines:
+            sections.append(
+                "Recent Conversation Context (for reference resolution only; "
+                "all factual claims must come from <evidence>):\n"
+                + "\n".join(history_lines)
+            )
+    if resolved_query and resolved_query.strip() and resolved_query.strip() != query.strip():
+        sections.append(f"Clarified Search Query: {resolved_query.strip()}")
+
+    sections.append(f"User Question ({target_lang}): {query}")
+    sections.append("Grounded Answer (with [C#] citations or INSUFFICIENT_EVIDENCE:):")
+    user_prompt = "\n\n".join(sections)
     return system_prompt, user_prompt

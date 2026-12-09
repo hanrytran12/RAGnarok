@@ -189,6 +189,8 @@ class ChatService:
             query=message,
             context=context_text,
             language=language,
+            resolved_query=rewritten_query,
+            chat_history=chat_history,
         )
 
         llm_result = await self.llm_provider.generate(system_prompt, user_prompt)

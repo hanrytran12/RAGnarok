@@ -23,19 +23,18 @@
 | 9 | `814e9456` | No | No | `C5, C2, C1` | 0.175 | **Supported** | Accurately extracts `roughly 3,700 sentences` annotated at word-token level (`[C5]`). |
 | 10 | `6b4006a9` | No | No | `C1` | 0.049 | **Supported (Verbose vs Span)** | Lists `Newsela`, `WikiSmall`, `WikiLarge` accurately; F1 penalized for adding dataset descriptions. |
 | 11 | `2b32cf05` | No | Yes | `[]` | 0.000 | **False Abstention (Retrieval Miss)** | Evidence for subtask B post-processing F1 missed top-5; LLM honestly abstained rather than fabricating. |
-| 12 | `b9686a16` | No | No | `C3, C1, C2, C5` | 0.161 | **Partial Support** | Summarizes retrieved text accurately, though gold hypothesis phrasing appeared outside retrieved top-5. |
+| 12 | `b9686a16` | No | Yes | `[]` *(raw `C3, C1, C2, C5`)* | 0.000 | **False Abstention (Retrieval-Limited + Sentinel)** | Accurately summarized retrieved text (`Twitter data makes better predictions`), then emitted mid-response `INSUFFICIENT_EVIDENCE:` because gold hypothesis fell outside top-5. |
 | 13 | `ed7ce13c` | No | No | `C1` | 0.024 | **Supported (Metric Mismatch)** | Correctly explains dynamic graph-constructing back-propagation for Hungarian layer; F1 low vs single-word `"Yes"`. |
 | 14 | `a8675869` | Yes | No | `C1` | N/A | **False Answer (Reasoning Error)** | Cited WMT14 En-De and IWSLT14 De-En (`[C1]`) and answered "Yes" to "other than German-English" — **valid ID, flawed inference**. |
 | 15 | `29742374` | No | No | `C1, C2` | 0.533 | **Supported** | Faithfully quotes Cambridge dictionary rumor definition and unconfirmed-truth framing. |
 | 16 | `1fa9b630` | Yes | Yes | `[]` | N/A | **Correct Abstention** | Correctly detects captions language is missing and emits `INSUFFICIENT_EVIDENCE:`. |
-| 17 | `cc8f495c` | Yes | No | `C5, C1` | N/A | **Prompt-Format Miss (Faithful Text)** | Text honestly states "evidence does not explicitly compare overall size", but omitted `INSUFFICIENT_EVIDENCE:` prefix so scored as non-abstained. |
-| 18 | `a926d71e` | Yes | No | `C5` | N/A | **Over-extrapolation Error** | Answered based on USAS supporting 8 languages (`[C5]`) without establishing which languages were actually included in the study population. |
+| 17 | `cc8f495c` | Yes | Yes | `[]` *(raw `C5, C1`)* | N/A | **Correct Abstention (Mid-Response Sentinel)** | Honestly explained double-attention parameter count without inventing a size comparison, ending with `Therefore, strictly speaking, INSUFFICIENT_EVIDENCE:`. |
+| 18 | `a926d71e` | Yes | Yes | `[]` *(raw `C5`)* | N/A | **Correct Abstention (Mid-Response Sentinel)** | Noted USAS supports eight languages (`[C5]`) without claiming population membership, ending with `INSUFFICIENT_EVIDENCE:` (previously missed under start-of-string anchor before review fix). |
 
 ### Manual Audit Summary (`n = 18`)
-- **Fully Supported / Correct Abstentions:** **13 / 18 (72.2%)** (`11` supported answers + `2` correct abstentions)
-- **Format-Only Abstention Miss (Factually Faithful Text):** **1 / 18 (5.6%)** (`cc8f495c`)
-- **Partial Support / Retrieval-Limited:** **2 / 18 (11.1%)** (`2b32cf05` false abstention on retrieval miss; `b9686a16` missed hypothesis paragraph)
-- **Supported Citation ID but Flawed Entailment / Inference:** **2 / 18 (11.1%)** (`a8675869`, `a926d71e`) — demonstrating empirically why **Citation ID Validity (`100%`) is necessary but insufficient for factual entailment**.
+- **Fully Supported / Correct Abstentions:** **15 / 18 (83.3%)** (`11` supported answers + `4` correct abstentions, including mid-response sentinels `cc8f495c` and `a926d71e`)
+- **False Abstention (Retrieval-Limited):** **2 / 18 (11.1%)** (`2b32cf05` retrieval miss on table F1; `b9686a16` missed hypothesis paragraph outside top-5 and self-abstained)
+- **Supported Citation ID but Flawed Entailment / Inference:** **1 / 18 (5.6%)** (`a8675869`) — demonstrating empirically why **Citation ID Validity (`100%`) is necessary but insufficient for factual entailment**.
 
 ---
 
@@ -59,10 +58,10 @@
    - **Behavior:** `E` retrieved evidence across 3 distinct sections (`HotelRec`, `Introduction`, `Conclusion`), whereas `top_k=5` limits total coverage when evidence is fragmented across 5+ sections—justifying why `structure_512` (fewer, richer chunks) improved Recall@5 from `0.6253` (`recursive_1000_200`) to `0.7610` on dev.
 
 5. **Insufficient Evidence & Calibration Edge Cases**
-   - **Success case (`027814f3`):** When top-5 missed the table containing `37.17`, the model abstained with `INSUFFICIENT_EVIDENCE:` instead of fabricating the number.
-   - **Failure cases (`a8675869`, `cc8f495c`):** Two failure modes remain: (a) citing a valid `[C1]` chunk while drawing the wrong boolean inference (`En-De`/`De-En` misread as "other than German-English"), and (b) answering honestly in prose without emitting the exact `INSUFFICIENT_EVIDENCE:` prefix. Additionally, `D_bgem3_hybrid_rrf`'s narrow RRF score band (`0.016–0.032`) yielded an overly aggressive dev threshold (`0.0311`), raising false abstentions (`26.25%` vs `17.50%` on `E`).
+   - **Success cases (`027814f3`, `cc8f495c`, `a926d71e`):** When top-5 missed the table containing `37.17`, the model abstained immediately (`027814f3`). In `cc8f495c` and `a926d71e`, the model summarized partial observations first and explicitly ended with `INSUFFICIENT_EVIDENCE:`, which motivated updating `AbstentionPolicy.is_llm_abstention()` to match mid-response `INSUFFICIENT_EVIDENCE:` markers.
+   - **Failure case (`a8675869`):** Cited a valid `[C1]` chunk (`WMT14 En-De`, `IWSLT14 De-En`) while drawing the wrong boolean deduction for *"other than German-English"*. Additionally, `D_bgem3_hybrid_rrf`'s narrow RRF score band (`0.016–0.032`) yielded an overly aggressive dev threshold (`0.0311`), raising false abstentions (`27.50%` vs `20.00%` on `E`).
 
 6. **Cross-Lingual Retrieval Failure (VI → EN)**
    - **Observed in `reports/benchmarks/crosslingual_vi_en.md` (`35` Vietnamese queries over `10` English papers):**
    - `VI_A_minilm_dense` (`Recall@5 = 0.3284`) and `VI_C_bm25_raw_vi` (`Recall@5 = 0.2866`) fail whenever Vietnamese questions lack shared English surface words (e.g., *"Họ đã thu thập bộ dữ liệu bằng cách nào?"* vs *"How did they obtain the dataset?"*).
-   - `VI_B_bgem3_dense` jumps to `Recall@5 = 0.8342` (`Hit@5 = 0.9714`), yet adding raw Vietnamese BM25 (`VI_D = 0.8146`) or cross-lingual `bge-reranker-v2-m3` over noisy candidates (`VI_E = 0.6953`) degraded VI→EN top-5 recall relative to `BGE-M3` dense—demonstrating that cross-encoder rerankers can underperform bi-encoders under zero-shot Vietnamese-to-English query mismatch when raw BM25 pollutes candidates.
+   - `VI_B_bgem3_dense` jumps to `Recall@5 = 0.8342` (`Hit@5 = 0.9714`), while adding Gemini-translated EN BM25 (`VI_D_translated_bm25_hybrid`) boosted `MRR@5` to **`0.7362`** (`Recall@5 = 0.7666`). However, feeding those `VI_D_translated_bm25_hybrid` candidates into `BAAI/bge-reranker-v2-m3` with raw Vietnamese queries (`VI_E = 0.6953`) degraded top-5 recall below both `VI_D_translated_bm25_hybrid` (`0.7666`) and `VI_B_bgem3_dense` (`0.8342`), showing that zero-shot cross-lingual pair scoring by the reranker underperformed bi-encoder BGE-M3 representations here.

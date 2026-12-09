@@ -5,7 +5,9 @@ import re
 
 from app.domain.models import RetrievedChunk
 
-_INSUFFICIENT_PREFIX_RE = re.compile(r"^\s*INSUFFICIENT_EVIDENCE\s*:", re.IGNORECASE)
+_INSUFFICIENT_SENTINEL_RE = re.compile(
+    r"(?:^|\b)INSUFFICIENT_EVIDENCE\s*:", re.IGNORECASE | re.MULTILINE
+)
 
 
 def calibrate_threshold(scores: list[float], is_answerable: list[bool]) -> float:
@@ -72,4 +74,4 @@ class AbstentionPolicy:
         stripped = answer_text.strip()
         if not stripped:
             return True
-        return bool(_INSUFFICIENT_PREFIX_RE.match(stripped))
+        return bool(_INSUFFICIENT_SENTINEL_RE.search(stripped))

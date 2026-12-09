@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -167,3 +168,34 @@ def test_hybrid_retriever_supports_dense_sparse_and_hybrid_modes(tmp_path: Path)
     out_hybrid = r_hybrid.retrieve("Qwen3-8B", k=2)
     assert dense.calls == 2
     assert {x.chunk.chunk_id for x in out_hybrid} == {"c1", "c2"}
+
+
+def test_bm25_repository_concurrent_writes_and_searches_are_thread_safe(tmp_path: Path):
+    repo = BM25IndexRepository(persist_directory=tmp_path / "bm25", collection_name="concurrent")
+
+    def writer(worker_id: int) -> None:
+        for step in range(8):
+            chunk = _chunk(
+                f"w{worker_id}_{step}",
+                f"doc_{worker_id}",
+                f"Scientific transformer attention worker {worker_id} step {step}",
+            )
+            repo.add_chunks([chunk])
+
+    def reader(_: int) -> list[int]:
+        counts = []
+        for _ in range(15):
+            res = repo.search("transformer attention worker", k=5)
+            counts.append(len(res))
+        return counts
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futures = [pool.submit(writer, i) for i in range(4)] + [
+            pool.submit(reader, i) for i in range(4)
+        ]
+        for fut in futures:
+            fut.result()
+
+    assert repo.count() == 32
+    reloaded = BM25IndexRepository(persist_directory=tmp_path / "bm25", collection_name="concurrent")
+    assert reloaded.count() == 32

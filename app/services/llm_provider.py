@@ -147,15 +147,20 @@ class OpenAICompatibleLLMProvider:
 
             try:
                 data = resp.json()
-                choices = data.get("choices") or []
-                if not choices:
-                    raise ValueError("Missing 'choices' in response payload")
-                message = choices[0].get("message") or {}
+                if not isinstance(data, dict):
+                    raise TypeError("Response JSON root must be an object")
+                choices = data.get("choices")
+                if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
+                    raise ValueError("Missing or invalid 'choices' in response payload")
+                message = choices[0].get("message")
+                if not isinstance(message, dict):
+                    raise TypeError("Missing or invalid 'message' in response payload")
                 content = _extract_message_text(message.get("content"))
                 if not content:
                     raise ValueError("Empty assistant message content")
-                usage = data.get("usage") or {}
-            except (ValueError, TypeError, KeyError) as exc:
+                raw_usage = data.get("usage")
+                usage = raw_usage if isinstance(raw_usage, dict) else {}
+            except (ValueError, TypeError, KeyError, AttributeError, IndexError) as exc:
                 raise LLMProviderError(
                     f"Malformed response payload from OpenAI-compatible API: {exc}",
                     details={"model": self.model_name},
@@ -229,10 +234,15 @@ class OllamaLLMProvider:
 
         try:
             data = resp.json()
-            content = _extract_message_text((data.get("message") or {}).get("content"))
+            if not isinstance(data, dict):
+                raise TypeError("Response JSON root must be an object")
+            message_obj = data.get("message")
+            if not isinstance(message_obj, dict):
+                raise TypeError("Missing or invalid 'message' in Ollama payload")
+            content = _extract_message_text(message_obj.get("content"))
             if not content:
                 raise ValueError("Missing 'message.content' in Ollama payload")
-        except (ValueError, TypeError, KeyError) as exc:
+        except (ValueError, TypeError, KeyError, AttributeError, IndexError) as exc:
             raise LLMProviderError(
                 f"Malformed response payload from Ollama: {exc}",
                 details={"model": self.model_name},

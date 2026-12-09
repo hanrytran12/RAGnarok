@@ -458,16 +458,17 @@ class BenchmarkRunner:
 
         for cfg in ablation_configs:
             logger.info("Running Stage 1 evaluation for %s", cfg.name)
-            if torch.cuda.is_available():
-                torch.cuda.reset_peak_memory_stats()
 
             need_dense = cfg.retrieval_mode in {"dense", "hybrid"}
             emb_key = cfg.embedding_model or "__sparse_only__"
 
-            # Unload previous distinct embedder if switching model to protect 4 GB VRAM
+            # Unload previous distinct embedder before resetting CUDA peak stats
             for existing_key in list(embedder_cache.keys()):
                 if existing_key != emb_key:
                     embedder_cache.pop(existing_key).unload()
+
+            if torch.cuda.is_available():
+                torch.cuda.reset_peak_memory_stats()
 
             embedder = None
             if need_dense:

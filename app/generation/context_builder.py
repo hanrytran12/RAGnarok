@@ -9,6 +9,20 @@ from app.domain.models import Citation, RetrievedChunk
 
 _NON_WORD_RE = re.compile(r"[^\w\s]", re.UNICODE)
 _WS_RE = re.compile(r"\s+")
+_EVIDENCE_END_RE = re.compile(r"</evidence>", re.IGNORECASE)
+
+
+def _escape_attr(value: str) -> str:
+    return (
+        value.replace("&", "&amp;")
+        .replace('"', "&quot;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+    )
+
+
+def _escape_evidence_body(text: str) -> str:
+    return _EVIDENCE_END_RE.sub("&lt;/evidence&gt;", text)
 
 
 def _normalized_text_hash(text: str) -> str:
@@ -59,12 +73,17 @@ class ContextBuilder:
                 pages_str = str(chunk.page_start)
             else:
                 pages_str = "N/A"
-            title = chunk.document_title or chunk.source_filename or chunk.document_id
+            title = _escape_attr(
+                chunk.document_title or chunk.source_filename or chunk.document_id
+            )
+            safe_doc_id = _escape_attr(chunk.document_id)
+            safe_section = _escape_attr(section_str)
+            safe_text = _escape_evidence_body(text)
 
             block = (
-                f'<evidence id="{cid}" doc_id="{chunk.document_id}" '
-                f'title="{title}" section="{section_str}" pages="{pages_str}">\n'
-                f"{text}\n"
+                f'<evidence id="{cid}" doc_id="{safe_doc_id}" '
+                f'title="{title}" section="{safe_section}" pages="{pages_str}">\n'
+                f"{safe_text}\n"
                 f"</evidence>"
             )
             block_tokens = self._count_tokens(block)
@@ -73,8 +92,8 @@ class ContextBuilder:
                 if not blocks and max_context_tokens >= 60:
                     # Fit at least the top-ranked chunk when a single chunk exceeds the budget
                     header = (
-                        f'<evidence id="{cid}" doc_id="{chunk.document_id}" '
-                        f'title="{title}" section="{section_str}" pages="{pages_str}">\n'
+                        f'<evidence id="{cid}" doc_id="{safe_doc_id}" '
+                        f'title="{title}" section="{safe_section}" pages="{pages_str}">\n'
                     )
                     footer = "\n</evidence>"
                     overhead = self._count_tokens(header + footer)
@@ -83,7 +102,7 @@ class ContextBuilder:
                         :remaining
                     ]
                     text = self._encoding.decode(truncated_tokens).strip()
-                    block = f"{header}{text}{footer}"
+                    block = f"{header}{_escape_evidence_body(text)}{footer}"
                 else:
                     continue
 

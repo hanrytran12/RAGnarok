@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 
 import pytest
@@ -161,3 +164,41 @@ def test_reranker_handles_empty_candidates():
     out, latency_ms = reranker.rerank("query", [], top_k=5)
     assert out == []
     assert latency_ms == 0.0
+
+
+def test_reranker_ensure_loaded_initializes_once_under_concurrency(monkeypatch):
+    import transformers
+
+    load_calls = 0
+    call_lock = threading.Lock()
+    barrier = threading.Barrier(4)
+
+    class _SlowTok:
+        @staticmethod
+        def from_pretrained(name):
+            time.sleep(0.05)
+            return _RecordingTokenizer()
+
+    class _SlowModel:
+        @staticmethod
+        def from_pretrained(name, **kwargs):
+            nonlocal load_calls
+            time.sleep(0.05)
+            with call_lock:
+                load_calls += 1
+            return _RecordingCrossEncoderModel([])
+
+    monkeypatch.setattr(transformers, "AutoTokenizer", _SlowTok)
+    monkeypatch.setattr(transformers, "AutoModelForSequenceClassification", _SlowModel)
+
+    reranker = CrossEncoderReranker(model_name="fake-concurrent", device="cpu", use_fp16=False)
+
+    def _worker():
+        barrier.wait()
+        return reranker.ensure_loaded()
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = [fut.result() for fut in [pool.submit(_worker) for _ in range(4)]]
+
+    assert load_calls == 1
+    assert all(res[1] is results[0][1] for res in results)

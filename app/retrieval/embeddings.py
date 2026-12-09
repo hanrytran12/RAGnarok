@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import gc
+import threading
 import time
 from typing import Any, Protocol
 
@@ -60,6 +61,7 @@ class SentenceTransformerEmbeddingProvider:
         self.use_fp16 = use_fp16 and self.device == "cuda"
         self.normalize_embeddings = normalize_embeddings
         self.load_time_ms: float = 0.0
+        self._load_lock = threading.Lock()
         self._model: Any = None
         self._dimension: int | None = _KNOWN_EMBEDDING_DIMS.get(self.model_name)
 
@@ -72,43 +74,48 @@ class SentenceTransformerEmbeddingProvider:
         if self._model is not None:
             return self._model
 
-        from sentence_transformers import SentenceTransformer
+        with self._load_lock:
+            if self._model is not None:
+                return self._model
 
-        t0 = time.perf_counter()
-        model_kwargs: dict[str, Any] = {}
-        if self.use_fp16:
-            model_kwargs["dtype"] = torch.float16
+            from sentence_transformers import SentenceTransformer
 
-        logger.info(
-            "Loading embedding model %s (device=%s, fp16=%s, batch_size=%d)",
-            self.model_name,
-            self.device,
-            self.use_fp16,
-            self.batch_size,
-        )
-        try:
-            self._model = SentenceTransformer(
+            t0 = time.perf_counter()
+            model_kwargs: dict[str, Any] = {}
+            if self.use_fp16:
+                model_kwargs["dtype"] = torch.float16
+
+            logger.info(
+                "Loading embedding model %s (device=%s, fp16=%s, batch_size=%d)",
                 self.model_name,
-                device=self.device,
-                model_kwargs=model_kwargs or None,
+                self.device,
+                self.use_fp16,
+                self.batch_size,
             )
-        except TypeError:
-            # Older transformers/backends may expect torch_dtype instead of dtype
-            fallback_kwargs = {"torch_dtype": torch.float16} if self.use_fp16 else None
-            self._model = SentenceTransformer(
-                self.model_name,
-                device=self.device,
-                model_kwargs=fallback_kwargs,
-            )
+            try:
+                loaded_model = SentenceTransformer(
+                    self.model_name,
+                    device=self.device,
+                    model_kwargs=model_kwargs or None,
+                )
+            except TypeError:
+                # Older transformers/backends may expect torch_dtype instead of dtype
+                fallback_kwargs = {"torch_dtype": torch.float16} if self.use_fp16 else None
+                loaded_model = SentenceTransformer(
+                    self.model_name,
+                    device=self.device,
+                    model_kwargs=fallback_kwargs,
+                )
 
-        self.load_time_ms = (time.perf_counter() - t0) * 1000.0
-        dim_fn = getattr(self._model, "get_embedding_dimension", None) or getattr(
-            self._model, "get_sentence_embedding_dimension", None
-        )
-        dim = dim_fn() if callable(dim_fn) else None
-        if dim is not None:
-            self._dimension = int(dim)
-        return self._model
+            self.load_time_ms = (time.perf_counter() - t0) * 1000.0
+            dim_fn = getattr(loaded_model, "get_embedding_dimension", None) or getattr(
+                loaded_model, "get_sentence_embedding_dimension", None
+            )
+            dim = dim_fn() if callable(dim_fn) else None
+            if dim is not None:
+                self._dimension = int(dim)
+            self._model = loaded_model
+            return self._model
 
     @property
     def dimension(self) -> int:
@@ -147,9 +154,10 @@ class SentenceTransformerEmbeddingProvider:
 
     def unload(self) -> None:
         """Release model weights and clear CUDA cache."""
-        if self._model is not None:
-            del self._model
-            self._model = None
-        gc.collect()
-        if torch.cuda.is_available():
-            torch.cuda.empty_cache()
+        with self._load_lock:
+            if self._model is not None:
+                del self._model
+                self._model = None
+            gc.collect()
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()

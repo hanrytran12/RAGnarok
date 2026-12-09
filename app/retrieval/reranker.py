@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import gc
+import threading
 import time
 from typing import Any, Protocol
 
@@ -69,6 +70,7 @@ class CrossEncoderReranker:
         self.max_length = max(32, max_length)
         self.use_fp16 = use_fp16 and self.device == "cuda"
         self.load_time_ms: float = 0.0
+        self._load_lock = threading.Lock()
         self._tokenizer = tokenizer
         self._model = model
 
@@ -81,37 +83,43 @@ class CrossEncoderReranker:
         if self._tokenizer is not None and self._model is not None:
             return self._tokenizer, self._model
 
-        from transformers import AutoModelForSequenceClassification, AutoTokenizer
+        with self._load_lock:
+            if self._tokenizer is not None and self._model is not None:
+                return self._tokenizer, self._model
 
-        t0 = time.perf_counter()
-        logger.info(
-            "Loading cross-encoder reranker %s (device=%s, fp16=%s, max_length=%d)",
-            self.model_name,
-            self.device,
-            self.use_fp16,
-            self.max_length,
-        )
-        self._tokenizer = AutoTokenizer.from_pretrained(self.model_name)
-        load_kwargs: dict[str, Any] = {}
-        if self.use_fp16:
-            load_kwargs["dtype"] = torch.float16
-        try:
-            self._model = AutoModelForSequenceClassification.from_pretrained(
-                self.model_name, **load_kwargs
+            from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+            t0 = time.perf_counter()
+            logger.info(
+                "Loading cross-encoder reranker %s (device=%s, fp16=%s, max_length=%d)",
+                self.model_name,
+                self.device,
+                self.use_fp16,
+                self.max_length,
             )
-        except TypeError:
+            loaded_tokenizer = AutoTokenizer.from_pretrained(self.model_name)
+            load_kwargs: dict[str, Any] = {}
             if self.use_fp16:
-                self._model = AutoModelForSequenceClassification.from_pretrained(
-                    self.model_name, torch_dtype=torch.float16
+                load_kwargs["dtype"] = torch.float16
+            try:
+                loaded_model = AutoModelForSequenceClassification.from_pretrained(
+                    self.model_name, **load_kwargs
                 )
-            else:
-                self._model = AutoModelForSequenceClassification.from_pretrained(
-                    self.model_name
-                )
-        self._model.eval()
-        self._model.to(self.device)
-        self.load_time_ms = (time.perf_counter() - t0) * 1000.0
-        return self._tokenizer, self._model
+            except TypeError:
+                if self.use_fp16:
+                    loaded_model = AutoModelForSequenceClassification.from_pretrained(
+                        self.model_name, torch_dtype=torch.float16
+                    )
+                else:
+                    loaded_model = AutoModelForSequenceClassification.from_pretrained(
+                        self.model_name
+                    )
+            loaded_model.eval()
+            loaded_model.to(self.device)
+            self.load_time_ms = (time.perf_counter() - t0) * 1000.0
+            self._tokenizer = loaded_tokenizer
+            self._model = loaded_model
+            return self._tokenizer, self._model
 
     def rerank(
         self, query: str, candidates: list[RetrievedChunk], top_k: int
@@ -178,12 +186,13 @@ class CrossEncoderReranker:
 
     def unload(self) -> None:
         """Release model/tokenizer weights and clear CUDA cache."""
-        if self._model is not None:
-            del self._model
-            self._model = None
-        if self._tokenizer is not None:
-            del self._tokenizer
-            self._tokenizer = None
-        gc.collect()
-        if torch.cuda.is_available():
-            torch.cuda.empty_cache()
+        with self._load_lock:
+            if self._model is not None:
+                del self._model
+                self._model = None
+            if self._tokenizer is not None:
+                del self._tokenizer
+                self._tokenizer = None
+            gc.collect()
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
