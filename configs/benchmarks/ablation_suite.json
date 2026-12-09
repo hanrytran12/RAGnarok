@@ -1,0 +1,59 @@
+{
+  "run_id": "qasper_ablation_v1",
+  "dev_split_path": "data/qasper/splits/dev.json",
+  "test_split_path": "data/qasper/splits/test.json",
+  "final_top_k": 5,
+  "run_chunking_study": true,
+  "ablation_configs": [
+    {
+      "name": "A_minilm_dense_baseline",
+      "retrieval_mode": "dense",
+      "embedding_model": "all-MiniLM-L6-v2",
+      "reranker_enabled": false,
+      "batch_size": 16,
+      "use_fp16": false,
+      "run_stage2_qa": true
+    },
+    {
+      "name": "B_bgem3_dense",
+      "retrieval_mode": "dense",
+      "embedding_model": "BAAI/bge-m3",
+      "reranker_enabled": false,
+      "batch_size": 8,
+      "use_fp16": true,
+      "run_stage2_qa": false
+    },
+    {
+      "name": "C_bm25_sparse",
+      "retrieval_mode": "sparse",
+      "embedding_model": null,
+      "reranker_enabled": false,
+      "run_stage2_qa": false
+    },
+    {
+      "name": "D_bgem3_hybrid_rrf",
+      "retrieval_mode": "hybrid",
+      "embedding_model": "BAAI/bge-m3",
+      "reranker_enabled": false,
+      "rrf_k": 60,
+      "dense_top_k": 20,
+      "sparse_top_k": 20,
+      "batch_size": 8,
+      "use_fp16": true,
+      "run_stage2_qa": true
+    },
+    {
+      "name": "E_bgem3_hybrid_rerank",
+      "retrieval_mode": "hybrid",
+      "embedding_model": "BAAI/bge-m3",
+      "reranker_enabled": true,
+      "reranker_model": "BAAI/bge-reranker-v2-m3",
+      "rrf_k": 60,
+      "dense_top_k": 20,
+      "sparse_top_k": 20,
+      "batch_size": 8,
+      "use_fp16": true,
+      "run_stage2_qa": true
+    }
+  ]
+}

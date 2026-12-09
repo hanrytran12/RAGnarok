@@ -14,6 +14,8 @@ bm25_index/
 data/qasper/
 data/registry.sqlite3
 data/sample_pdfs/
+data/benchmark_indexes/
+reports/benchmarks/*_candidates.json
 *.egg-info/
 dist/
 build/
