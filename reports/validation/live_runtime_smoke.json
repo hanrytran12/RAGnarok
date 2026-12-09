@@ -1,0 +1,96 @@
+{
+  "generated_at": "2026-12-09T16:48:25.816105+00:00",
+  "status": "PASSED",
+  "sample_pdf": "data\\sample_pdfs\\vaswani2017_attention.pdf",
+  "phase1_ingest_chat_dedup_reindex": {
+    "health_before": {
+      "status": "ok",
+      "app_version": "0.2.0",
+      "parser_backend": "docling",
+      "chunking_strategy": "structure_aware",
+      "embedding_model_name": "BAAI/bge-m3",
+      "retrieval_mode": "hybrid",
+      "reranker_enabled": true,
+      "reranker_model_name": "BAAI/bge-reranker-v2-m3",
+      "llm_provider": "openai_compatible",
+      "device": "cuda",
+      "indexed_documents": 0,
+      "collection_name": "rag_baai_bge_m3_1024_structure_aware_6f1eb0c778",
+      "index_fingerprint": "6f1eb0c77802b6f6e6352b28be7b225cbca44dfb503e1d4b3ee83d525fab2963",
+      "retrieval_profile": "custom"
+    },
+    "upload_first": {
+      "document_id": "doc_bdfaa68d8984f0dc",
+      "num_chunks": 52,
+      "parser_type": "docling",
+      "duplicate": false
+    },
+    "chat_phase1": {
+      "type": "rag",
+      "abstained": false,
+      "num_citations": 2,
+      "citation_ids": [
+        "C1",
+        "C2"
+      ],
+      "answer_preview": "Based on the provided evidence, scaled dot-product attention computes weights by taking the dot products of the query with all keys, dividing each by $\\sqrt{d_k}$, and then applying a softmax function to obtain the weights on the values [C1",
+      "response_classification": "validly_cited",
+      "abstention_profile_id": "bge_m3_hybrid_rerank_structure_512",
+      "abstention_calibrated": true,
+      "citation_repair_attempted": false,
+      "latencies_ms": {
+        "retrieval_ms": 49.43,
+        "rerank_ms": 681.11,
+        "generation_ms": 6040.33,
+        "total_ms": 16484.49
+      }
+    },
+    "upload_duplicate": {
+      "duplicate": true,
+      "document_id": "doc_bdfaa68d8984f0dc",
+      "num_chunks": 52
+    },
+    "upload_force_reindex": {
+      "duplicate": false,
+      "document_id": "doc_bdfaa68d8984f0dc",
+      "num_chunks": 52,
+      "indexed_documents_after": 1
+    }
+  },
+  "phase2_cold_restart_recovery": {
+    "health_after_restart": {
+      "status": "ok",
+      "app_version": "0.2.0",
+      "parser_backend": "docling",
+      "chunking_strategy": "structure_aware",
+      "embedding_model_name": "BAAI/bge-m3",
+      "retrieval_mode": "hybrid",
+      "reranker_enabled": true,
+      "reranker_model_name": "BAAI/bge-reranker-v2-m3",
+      "llm_provider": "openai_compatible",
+      "device": "cuda",
+      "indexed_documents": 1,
+      "collection_name": "rag_baai_bge_m3_1024_structure_aware_6f1eb0c778",
+      "index_fingerprint": "6f1eb0c77802b6f6e6352b28be7b225cbca44dfb503e1d4b3ee83d525fab2963",
+      "retrieval_profile": "custom"
+    },
+    "chat_after_restart": {
+      "type": "rag",
+      "abstained": false,
+      "num_citations": 1,
+      "citation_ids": [
+        "C1"
+      ],
+      "answer_preview": "Based on the provided evidence, both the encoder and the decoder stacks are composed of $N = 6$ identical layers [C1].",
+      "response_classification": "validly_cited",
+      "abstention_profile_id": "bge_m3_hybrid_rerank_structure_512",
+      "abstention_calibrated": true,
+      "latencies_ms": {
+        "retrieval_ms": 18080.95,
+        "rerank_ms": 803.23,
+        "generation_ms": 11091.81,
+        "total_ms": 39612.13
+      }
+    }
+  }
+}

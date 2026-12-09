@@ -1,3 +1,8 @@
+# Windows x64 + CUDA 12.4 reference environment lockfile (Python 3.11).
+# Install PyTorch CUDA wheels from https://download.pytorch.org/whl/cu124 before installing this lockfile.
+# For cross-platform / CPU-only installation (including Linux CI), use pyproject.toml instead:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+#   pip install -e ".[dev]"
 accelerate==1.16.0
 aiohappyeyeballs==2.7.1
 aiohttp==3.14.5
@@ -119,9 +124,8 @@ python-dotenv==1.2.4
 python-multipart==0.0.34
 python-oxmsg==0.0.2
 python-pptx==1.0.2
-pywin32==312
+pywin32==312; sys_platform == "win32"
 PyYAML==6.0.4
--e git+https://github.com/hanrytran12/RAGnarok@82a728d2a429445e58747c12d75a47f26409af14#egg=ragnarok
 rank-bm25==0.2.2
 rapidocr==3.10.1
 referencing==0.37.0

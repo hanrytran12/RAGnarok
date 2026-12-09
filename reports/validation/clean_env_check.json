@@ -1,0 +1,99 @@
+{
+  "generated_at": "2026-12-09T16:45:29.732979+00:00",
+  "status": "PASSED",
+  "base_python": "C:\\Users\\Huy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+  "clean_venv_removed": true,
+  "steps": [
+    {
+      "step": "create_venv",
+      "cmd": [
+        "C:\\Users\\Huy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "venv",
+        "D:\\Clone\\RAGnarok\\.venv_clean_check"
+      ],
+      "returncode": 0,
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "step": "upgrade_pip",
+      "cmd": [
+        "D:\\Clone\\RAGnarok\\.venv_clean_check\\Scripts\\python.exe",
+        "-m",
+        "pip",
+        "install",
+        "--upgrade",
+        "pip"
+      ],
+      "returncode": 0,
+      "stdout_tail": "Requirement already satisfied: pip in d:\\clone\\ragnarok\\.venv_clean_check\\lib\\site-packages (24.0)\nCollecting pip\n  Using cached pip-26.3-py3-none-any.whl.metadata (4.6 kB)\nUsing cached pip-26.3-py3-none-any.whl (2.0 MB)\nInstalling collected packages: pip\n  Attempting uninstall: pip\n    Found existing installation: pip 24.0\n    Uninstalling pip-24.0:\n      Successfully uninstalled pip-24.0\nSuccessfully installed pip-26.3\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "install_cpu_torch",
+      "cmd": [
+        "D:\\Clone\\RAGnarok\\.venv_clean_check\\Scripts\\python.exe",
+        "-m",
+        "pip",
+        "install",
+        "torch",
+        "--index-url",
+        "https://download.pytorch.org/whl/cpu"
+      ],
+      "returncode": 0,
+      "stdout_tail": ".0 (from sympy>=1.13.3->torch)\n  Using cached mpmath-1.3.0-py3-none-any.whl.metadata (8.6 kB)\nCollecting MarkupSafe>=2.0 (from jinja2->torch)\n  Using cached markupsafe-3.0.3-cp311-cp311-win_amd64.whl.metadata (2.8 kB)\nDownloading torch-2.15.0%2Bcpu-cp311-cp311-win_amd64.whl (126.6 MB)\n   ---------------------------------------- 126.6/126.6 MB 11.4 MB/s  0:00:11\nUsing cached fsspec-2026.9.0-py3-none-any.whl (221 kB)\nUsing cached networkx-3.6.1-py3-none-any.whl (2.1 MB)\nDownloading setuptools-78.1.0-py3-none-any.whl (1.3 MB)\n   ---------------------------------------- 1.3/1.3 MB 12.7 MB/s  0:00:00\nDownloading sympy-1.14.0-py3-none-any.whl (6.3 MB)\n   ---------------------------------------- 6.3/6.3 MB 6.8 MB/s  0:00:01\nUsing cached mpmath-1.3.0-py3-none-any.whl (536 kB)\nUsing cached typing_extensions-4.16.0-py3-none-any.whl (45 kB)\nUsing cached filelock-4.2.4-py3-none-any.whl (162 kB)\nUsing cached jinja2-3.1.6-py3-none-any.whl (134 kB)\nUsing cached markupsafe-3.0.3-cp311-cp311-win_amd64.whl (15 kB)\nInstalling collected packages: mpmath, typing-extensions, sympy, setuptools, networkx, MarkupSafe, fsspec, filelock, jinja2, torch\n  Attempting uninstall: setuptools\n    Found existing installation: setuptools 65.5.0\n    Uninstalling setuptools-65.5.0:\n      Successfully uninstalled setuptools-65.5.0\n\nSuccessfully installed MarkupSafe-3.0.3 filelock-4.2.4 fsspec-2026.9.0 jinja2-3.1.6 mpmath-1.3.0 networkx-3.6.1 setuptools-78.1.0 sympy-1.14.0 torch-2.15.0+cpu typing-extensions-4.16.0\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "install_editable_dev",
+      "cmd": [
+        "D:\\Clone\\RAGnarok\\.venv_clean_check\\Scripts\\python.exe",
+        "-m",
+        "pip",
+        "install",
+        "-e",
+        ".[dev]"
+      ],
+      "returncode": 0,
+      "stdout_tail": "ecifications-2025.9.1 kernels-0.19.1 kubernetes-37.0.3 langchain-core-1.9.2 langchain-protocol-0.0.22 langchain-text-splitters-1.2.0 langsmith-0.16.10 markdown-it-py-4.3.0 mdurl-0.1.2 mmh3-5.3.2 multidict-7.2.1 narwhals-2.31.0 numpy-2.4.6 oauthlib-4.0.1 onnxruntime-1.32.0 opentelemetry-api-1.46.1 opentelemetry-exporter-otlp-common-0.67b1 opentelemetry-exporter-otlp-proto-common-1.46.1 opentelemetry-exporter-otlp-proto-grpc-1.46.1 opentelemetry-proto-1.46.1 opentelemetry-sdk-1.46.1 opentelemetry-semantic-conventions-0.67b1 orjson-3.13.0 overrides-7.7.0 packaging-26.4 pluggy-1.7.0 propcache-0.5.4 protobuf-7.37.0 pybase64-1.5.2 pydantic-2.14.4 pydantic-core-2.50.5 pydantic-settings-2.16.4 pygments-2.21.0 pypdf-7.3.1 pypika-0.51.1 pyproject_hooks-1.3.3 pytest-9.2.0 pytest-asyncio-1.5.0 python-dateutil-4.0.0 python-dotenv-1.2.4 python-multipart-0.0.34 pyyaml-6.0.4 ragnarok-0.2.0 rank-bm25-0.2.2 referencing-0.37.0 regex-2026.12.8 requests-2.34.2 requests-oauthlib-2.0.0 requests-toolbelt-1.0.0 rich-15.0.0 rpds-py-2026.9.1 ruff-0.17.6 safetensors-0.8.0 scikit-learn-1.9.1 scipy-1.17.1 sentence-transformers-6.3.0 shellingham-1.5.4 sniffio-1.3.1 starlette-1.10.0 tenacity-9.2.1 threadpoolctl-3.8.0 tiktoken-0.14.0 tokenizers-0.23.3 tomlkit-0.15.3 tqdm-4.70.1 transformers-5.27.0 truststore-0.10.5 typer-0.29.3 typing-inspection-0.4.5 tzdata-2026.6 urllib3-2.8.0 uuid-utils-0.20.0 uvicorn-0.56.0 watchfiles-1.3.0 websocket-client-1.9.2 websockets-17.4 xxhash-4.1.0 yarl-1.25.1 zstandard-0.26.0\n",
+      "stderr_tail": "  C:\\Users\\Huy\\AppData\\Local\\Temp\\pip-build-env-e1aos9n9\\overlay\\Lib\\site-packages\\setuptools\\command\\editable_wheel.py:354: BuildBackendWarning: Editable installation.\n  !!\n  \n          ********************************************************************************\n          Please be careful with folders in your working directory with the same\n          name as your package as they may take precedence during imports.\n          ********************************************************************************\n  \n  !!\n    with strategy, WheelFile(wheel_path, \"w\") as wheel_obj:\n"
+    },
+    {
+      "step": "check_versions_and_health",
+      "cmd": [
+        "D:\\Clone\\RAGnarok\\.venv_clean_check\\Scripts\\python.exe",
+        "-c",
+        "import json, torch, fastapi, chromadb, sentence_transformers; from fastapi.testclient import TestClient; from app.main import app; r=TestClient(app).get('/health'); print(json.dumps({'torch': torch.__version__, 'cuda': torch.cuda.is_available(), 'fastapi': fastapi.__version__, 'chromadb': chromadb.__version__, 'sentence_transformers': sentence_transformers.__version__, 'health_status': r.status_code, 'health': r.json()}))"
+      ],
+      "returncode": 0,
+      "stdout_tail": "2026-12-09 23:45:06 | INFO     | httpx2 | HTTP Request: GET http://testserver/health \"HTTP/1.1 200 OK\"\n{\"torch\": \"2.15.0+cpu\", \"cuda\": false, \"fastapi\": \"0.166.0\", \"chromadb\": \"1.5.9\", \"sentence_transformers\": \"6.3.0\", \"health_status\": 200, \"health\": {\"status\": \"ok\", \"app_version\": \"0.2.0\", \"parser_backend\": \"docling\", \"chunking_strategy\": \"structure_aware\", \"embedding_model_name\": \"BAAI/bge-m3\", \"retrieval_mode\": \"hybrid\", \"reranker_enabled\": true, \"reranker_model_name\": \"BAAI/bge-reranker-v2-m3\", \"llm_provider\": \"openai_compatible\", \"device\": \"cpu\", \"indexed_documents\": 0, \"collection_name\": \"rag_baai_bge_m3_1024_structure_aware_ef0354ba00\", \"index_fingerprint\": \"ef0354ba0061a49d764355f107b8e2f32248893a8f980e8bc7888ec53f610a8b\", \"retrieval_profile\": \"custom\"}}\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "ruff_check",
+      "cmd": [
+        "D:\\Clone\\RAGnarok\\.venv_clean_check\\Scripts\\ruff.exe",
+        "check",
+        "app/",
+        "scripts/",
+        "tests/"
+      ],
+      "returncode": 0,
+      "stdout_tail": "All checks passed!\n",
+      "stderr_tail": ""
+    },
+    {
+      "step": "pytest_fast",
+      "cmd": [
+        "D:\\Clone\\RAGnarok\\.venv_clean_check\\Scripts\\pytest.exe",
+        "-m",
+        "not slow",
+        "-q"
+      ],
+      "returncode": 0,
+      "stdout_tail": "........................................................................ [ 93%]\n.....                                                                    [100%]\n77 passed, 2 deselected in 7.08s\n",
+      "stderr_tail": ""
+    }
+  ]
+}
