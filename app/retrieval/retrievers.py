@@ -163,3 +163,34 @@ class HybridRRFRetriever:
             sparse_weight=self.sparse_weight,
             top_k=k,
         )
+
+    def retrieve_with_queries(
+        self,
+        *,
+        dense_query: str,
+        sparse_query: str,
+        k: int,
+        document_id: str | None = None,
+    ) -> list[RetrievedChunk]:
+        """Run dense retrieval on original query and sparse BM25 on translated English query."""
+        if self.mode == "dense":
+            return self.dense_retriever.retrieve(dense_query, k, document_id=document_id)
+        if self.mode == "sparse":
+            return self.sparse_retriever.retrieve(sparse_query, k, document_id=document_id)
+
+        dense_cand_k = max(k, self.dense_top_k)
+        sparse_cand_k = max(k, self.sparse_top_k)
+        dense_results = self.dense_retriever.retrieve(
+            dense_query, dense_cand_k, document_id=document_id
+        )
+        sparse_results = self.sparse_retriever.retrieve(
+            sparse_query, sparse_cand_k, document_id=document_id
+        )
+        return reciprocal_rank_fusion(
+            dense_results,
+            sparse_results,
+            rrf_k=self.rrf_k,
+            dense_weight=self.dense_weight,
+            sparse_weight=self.sparse_weight,
+            top_k=k,
+        )

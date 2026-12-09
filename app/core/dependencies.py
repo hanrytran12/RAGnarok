@@ -5,10 +5,12 @@ from app.core.config import Settings, get_settings
 from app.generation.abstention import AbstentionPolicy
 from app.generation.citation_validator import CitationValidator
 from app.generation.context_builder import ContextBuilder
+from app.generation.query_rewriter import QueryRewriter
 from app.parsers.factory import create_pdf_parser
 from app.repositories.bm25_store import BM25IndexRepository
 from app.repositories.document_registry import DocumentRegistry
 from app.repositories.vector_store import VectorStoreRepository, collection_name_for
+from app.retrieval.query_translation import QueryTranslator
 from app.retrieval.reranker import BaseReranker, CrossEncoderReranker, NoOpReranker
 from app.retrieval.retrievers import (
     DenseRetriever,
@@ -168,9 +170,10 @@ def get_chat_service() -> ChatService:
             dense_weight=settings.rrf_dense_weight,
             sparse_weight=settings.rrf_sparse_weight,
         )
+        llm_provider = get_llm_provider()
         _chat_service = ChatService(
             retriever=retriever,
-            llm_provider=get_llm_provider(),
+            llm_provider=llm_provider,
             intent_service=get_intent_service(),
             reranker=get_reranker(),
             context_builder=ContextBuilder(),
@@ -178,6 +181,8 @@ def get_chat_service() -> ChatService:
             abstention_policy=AbstentionPolicy(
                 min_evidence_score=settings.min_evidence_score
             ),
+            query_translator=QueryTranslator(llm_provider),
+            query_rewriter=QueryRewriter(llm_provider),
             settings=settings,
         )
     return _chat_service
