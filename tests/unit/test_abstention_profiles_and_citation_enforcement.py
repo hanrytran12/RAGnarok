@@ -44,6 +44,16 @@ def test_abstention_profile_calibration_objectives_and_compatibility():
     assert "unanswerable_f1" in eval_table
     assert "selective_risk_coverage" in eval_table
     assert eval_table["unanswerable_f1"]["threshold"] > 0.25
+    assert eval_table["selective_risk_coverage"]["threshold"] > 0.25
+    assert eval_table["selective_risk_coverage"]["false_answer_rate"] == 0.0
+    assert eval_table["selective_risk_coverage"]["selective_risk"] == 0.0
+
+    # Partially overlapping scores: selective_risk_coverage must not degenerate to never abstaining
+    overlap_scores = [0.10, 0.15, 0.20, 0.55, 0.45, 0.75, 0.85, 0.90]
+    overlap_ans = [False, False, False, False, True, True, True, True]
+    overlap_table = evaluate_calibration_objectives(overlap_scores, overlap_ans)
+    assert overlap_table["selective_risk_coverage"]["threshold"] > 0.20
+    assert overlap_table["selective_risk_coverage"]["coverage"] < 1.0
 
     prof_rerank = AbstentionProfile(
         profile_id="prof_e_rerank",

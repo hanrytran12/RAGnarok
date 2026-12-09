@@ -1,0 +1,256 @@
+{
+  "dataset_name": "qasper_vi_en_dev",
+  "source_split": "data/qasper/splits/dev.json",
+  "seed": 42,
+  "total_questions": 15,
+  "verification_note": "AI-authored Vietnamese translations exclusively from QASPER dev papers (zero overlap with inspected test.json or fresh_test.json); marked ai_authored_pending_human_review.",
+  "questions": [
+    {
+      "question_id": "193ee49ae0f8827a6e67388a10da59e137e7769f",
+      "paper_id": "2004.01853",
+      "paper_title": "STEP: Sequence-to-Sequence Transformer Pre-training for Document Summarization",
+      "question_en": "What is masked document generation?",
+      "question_vi": "Masked document generation là gì?",
+      "reference_answers": [
+        "A task for seq2seq model pra-training that recovers a masked document to its original form.",
+        "recovers a masked document to its original form"
+      ],
+      "annotated_evidence": [
+        "Based on the above observations, we propose Step (as shorthand for Sequence-to-Sequence TransformEr Pre-training), which can be pre-trained on large scale unlabeled documents. Specifically, we design three tasks for seq2seq model pre-training, namely Sentence Reordering (SR), Next Sentence Generation (NSG), and Masked Document Generation (MDG). SR learns to recover a document with randomly shuffled sentences. NSG generates the next segment of a document based on its preceding segment. MDG recovers a masked document to its original form. After pre-trianing Step using the three tasks on unlabeled documents, we fine-tune it on supervised summarization datasets.",
+        "Specifically, we design three tasks for seq2seq model pre-training, namely Sentence Reordering (SR), Next Sentence Generation (NSG), and Masked Document Generation (MDG).",
+        "MDG recovers a masked document to its original form."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "ed2eb4e54b641b7670ab5a7060c7b16c628699ab",
+      "paper_id": "2004.01853",
+      "paper_title": "STEP: Sequence-to-Sequence Transformer Pre-training for Document Summarization",
+      "question_en": "Which of the three pretraining tasks is the most helpful?",
+      "question_vi": "Trong ba tác vụ pretraining, tác vụ nào hữu ích nhất?",
+      "reference_answers": [
+        "SR"
+      ],
+      "annotated_evidence": [
+        "Among all three pre-training tasks, SR works slightly better than the other two tasks (i.e., NSG and MDG). We also tried to randomly use all the three tasks during training with 1/3 probability each (indicated as ALL). Interesting, we observed that, in general, All outperforms all three tasks when employing unlabeled documents of training splits of CNNDM or NYT, which might be due to limited number of unlabeled documents of the training splits. After adding more data (i.e., GIAG-CM) to pre-training, SR consistently achieves highest ROUGE-2 on both CNNDM and NYT. We conclude that SR is the most effective task for pre-training since sentence reordering task requires comprehensively understanding a document in a wide coverage, going beyond individual words and sentences, which is highly close to the essense of abstractive document summarization.",
+        "Among all three pre-training tasks, SR works slightly better than the other two tasks (i.e., NSG and MDG)."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "8bf7f1f93d0a2816234d36395ab40c481be9a0e0",
+      "paper_id": "1806.04330",
+      "paper_title": "Neural Network Models for Paraphrase Identification, Semantic Textual Similarity, Natural Language Inference, and Question Answering",
+      "question_en": "Do the authors also analyze transformer-based architectures?",
+      "question_vi": "Các tác giả có phân tích các kiến trúc dựa trên transformer không?",
+      "reference_answers": [
+        "No"
+      ],
+      "annotated_evidence": [
+        "FLOAT SELECTED: Table 1: Summary of representative neural models for sentence pair modeling. The upper half contains sentence encoding models, and the lower half contains sentence pair interaction models."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "3415762847ed13acc3c90de60e3ef42612bc49af",
+      "paper_id": "1910.12795",
+      "paper_title": "Learning Data Manipulation for Augmentation and Weighting",
+      "question_en": "How much is classification performance improved in experiments for low data regime and class-imbalance problems?",
+      "question_vi": "Hiệu năng phân loại được cải thiện bao nhiêu trong các thực nghiệm cho bài toán ít dữ liệu (low data regime) và mất cân bằng lớp (class-imbalance)?",
+      "reference_answers": [
+        "Low data: SST-5, TREC, IMDB around 1-2 accuracy points better than baseline\nImbalanced labels: the improvement over the base model increases as the data gets more imbalanced, ranging from around 6 accuracy points on 100:1000 to over 20 accuracy points on 20:1000"
+      ],
+      "annotated_evidence": [
+        "FLOAT SELECTED: Table 1: Accuracy of Data Manipulation on Text Classification. All results are averaged over 15 runs ± one standard deviation. The numbers in parentheses next to the dataset names indicate the size of the datasets. For example, (40+2) denotes 40 training instances and 2 validation instances per class.",
+        "Table TABREF26 shows the manipulation results on text classification. For data augmentation, our approach significantly improves over the base model on all the three datasets. Besides, compared to both the conventional synonym substitution and the approach that keeps the augmentation network fixed, our adaptive method that fine-tunes the augmentation network jointly with model training achieves superior results. Indeed, the heuristic-based synonym approach can sometimes harm the model performance (e.g., SST-5 and IMDB), as also observed in previous work BIBREF19, BIBREF18. This can be because the heuristic rules do not fit the task or datasets well. In contrast, learning-based augmentation has the advantage of adaptively generating useful samples to improve model training.",
+        "Table TABREF29 shows the classification results on SST-2 with varying imbalance ratios. We can see our data weighting performs best across all settings. In particular, the improvement over the base model increases as the data gets more imbalanced, ranging from around 6 accuracy points on 100:1000 to over 20 accuracy points on 20:1000. Our method is again consistently better than BIBREF4, validating that the parametric treatment is beneficial. The proportion-based data weighting provides only limited improvement, showing the advantage of adaptive data weighting. The base model trained on the joint training-validation data for fixed steps fails to perform well, partly due to the lack of a proper mechanism for selecting steps.",
+        "Table TABREF26 shows the manipulation results on text classification. For data augmentation, our approach significantly improves over the base model on all the three datasets.",
+        "Table TABREF29 shows the classification results on SST-2 with varying imbalance ratios. We can see our data weighting performs best across all settings. In particular, the improvement over the base model increases as the data gets more imbalanced, ranging from around 6 accuracy points on 100:1000 to over 20 accuracy points on 20:1000."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "223dc2b9ea34addc0f502003c2e1c1141f6b36a7",
+      "paper_id": "1910.12795",
+      "paper_title": "Learning Data Manipulation for Augmentation and Weighting",
+      "question_en": "What off-the-shelf reward learning algorithm from RL for joint data manipulation learning and model training is adapted?",
+      "question_vi": "Thuật toán học phần thưởng có sẵn nào từ RL được điều chỉnh cho việc học thao tác dữ liệu và huấn luyện mô hình đồng thời?",
+      "reference_answers": [
+        "BIBREF7",
+        "reward learning algorithm BIBREF7"
+      ],
+      "annotated_evidence": [
+        "In this work, we propose a new approach that enables learning for different manipulation schemes with the same single algorithm. Our approach draws inspiration from the recent work BIBREF6 that shows equivalence between the data in supervised learning and the reward function in reinforcement learning. We thus adapt an off-the-shelf reward learning algorithm BIBREF7 to the supervised setting for automated data manipulation. The marriage of the two paradigms results in a simple yet general algorithm, where various manipulation schemes are reduced to different parameterization of the data reward. Free parameters of manipulation are learned jointly with the target model through efficient gradient descent on validation examples. We demonstrate instantiations of the approach for automatically fine-tuning an augmentation network and learning data weights, respectively.",
+        "We thus adapt an off-the-shelf reward learning algorithm BIBREF7 to the supervised setting for automated data manipulation."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "7cd22ca9e107d2b13a7cc94252aaa9007976b338",
+      "paper_id": "1802.07862",
+      "paper_title": "Multimodal Named Entity Recognition for Short Social Media Posts",
+      "question_en": "Do they inspect their model to see if their model learned to associate image parts with words related to entities?",
+      "question_vi": "Họ có kiểm tra mô hình để xem nó có học được cách liên kết các phần hình ảnh với các từ liên quan đến thực thể không?",
+      "reference_answers": [
+        "Yes"
+      ],
+      "annotated_evidence": [
+        "For the image-aided model (W+C+V; upper row in Figure FIGREF19 ), we confirm that the modality attention successfully attenuates irrelevant signals (selfies, etc.) and amplifies relevant modality-based contexts in prediction of a given token. In the example of “disney word essential = coffee\" with visual tags selfie, phone, person, the modality attention successfully attenuates distracting visual signals and focuses on textual modalities, consequently making correct predictions. The named entities in the examples of “Beautiful night atop The Space Needle\" and “Splash Mountain\" are challenging to predict because they are composed of common nouns (space, needle, splash, mountain), and thus they often need additional contexts to correctly predict. In the training data, visual contexts make stronger indicators for these named entities (space needle, splash mountain), and the modality attention module successfully attends more to stronger signals.",
+        "For the image-aided model (W+C+V; upper row in Figure FIGREF19 ), we confirm that the modality attention successfully attenuates irrelevant signals (selfies, etc.) and amplifies relevant modality-based contexts in prediction of a given token.",
+        "Error Analysis: Table TABREF17 shows example cases where incorporation of visual contexts affects prediction of named entities. For example, the token `curry' in the caption “The curry's \" is polysemous and may refer to either a type of food or a famous basketball player `Stephen Curry', and the surrounding textual contexts do not provide enough information to disambiguate it. On the other hand, visual contexts (visual tags: `parade', `urban area', ...) provide similarities to the token's distributional semantics from other training examples (snaps from “NBA Championship Parade Story\"), and thus the model successfully predicts the token as a named entity. Similarly, while the text-only model erroneously predicts `Apple' in the caption “Grandma w dat lit Apple Crisp\" as an organization (Apple Inc.), the visual contexts (describing objects related to food) help disambiguate the token, making the model predict it correctly as a non-named entity (a fruit). Trending entities (musicians or DJs such as `CID', `Duke Dumont', `Marshmello', etc.) are also recognized correctly with strengthened contexts from visual information (describing concert scenes) despite lack of surrounding textual contexts. A few cases where visual contexts harmed the performance mostly include visual tags that are unrelated to a token or its surrounding textual contexts.",
+        "On the other hand, visual contexts (visual tags: `parade', `urban area', ...) provide similarities to the token's distributional semantics from other training examples (snaps from “NBA Championship Parade Story\"), and thus the model successfully predicts the token as a named entity."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "adbf33c6144b2f5c40d0c6a328a92687a476f371",
+      "paper_id": "1802.07862",
+      "paper_title": "Multimodal Named Entity Recognition for Short Social Media Posts",
+      "question_en": "Does their NER model learn NER from both text and images?",
+      "question_vi": "Mô hình NER của họ có học NER từ cả văn bản và hình ảnh không?",
+      "reference_answers": [
+        "Yes"
+      ],
+      "annotated_evidence": [
+        "(proposed) Bi-LSTM/CRF + Bi-CharLSTM with modality attention (W+C): uses the modality attention to merge word and character embeddings.",
+        "(proposed) Bi-LSTM/CRF + Bi-CharLSTM + Inception (W+C+V): takes as input visual contexts extracted from InceptionNet as well, concatenated with word and char vectors.",
+        "(proposed) Bi-LSTM/CRF + Bi-CharLSTM + Inception with modality attention (W+C+V): uses the modality attention to merge word, character, and visual embeddings as input to entity LSTM.",
+        "(proposed) Bi-LSTM/CRF + Bi-CharLSTM with modality attention (W+C): uses the modality attention to merge word and character embeddings.\n\n(proposed) Bi-LSTM/CRF + Bi-CharLSTM + Inception (W+C+V): takes as input visual contexts extracted from InceptionNet as well, concatenated with word and char vectors.\n\n(proposed) Bi-LSTM/CRF + Bi-CharLSTM + Inception with modality attention (W+C+V): uses the modality attention to merge word, character, and visual embeddings as input to entity LSTM.",
+        "Our contributions are three-fold: we propose (1) an LSTM-CNN hybrid multimodal NER network that takes as input both image and text for recognition of a named entity in text input. To the best of our knowledge, our approach is the first work to incorporate visual contexts for named entity recognition tasks. (2) We propose a general modality attention module that selectively chooses modalities to extract primary context from, maximizing information gain and suppressing irrelevant contexts from each modality (we treat words, characters, and images as separate modalities). (3) We show that the proposed approaches outperform the state-of-the-art NER models (both with and without using additional visual contexts) on our new MNER dataset SnapCaptions, a large collection of informal and extremely short social media posts paired with unique images.",
+        "Our contributions are three-fold: we propose (1) an LSTM-CNN hybrid multimodal NER network that takes as input both image and text for recognition of a named entity in text input."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "559920ebe19e99e43418c2f0455a0ffdc8edaaa2",
+      "paper_id": "1901.10133",
+      "paper_title": "Structuring an unordered text document",
+      "question_en": "What is an unordered text document, do these arise in real-world corpora?",
+      "question_vi": "Tài liệu văn bản không có thứ tự (unordered text document) là gì, và chúng có xuất hiện trong các kho văn bản thực tế không?",
+      "reference_answers": [
+        "A unordered text document is one where sentences in the document are disordered or jumbled. It doesn't appear that unordered text documents appear in corpora, but rather are introduced as part of processing pipeline."
+      ],
+      "annotated_evidence": [
+        "To structure an unordered document is an essential task in many applications. It is a post-requisite for applications like multiple document extractive text summarization where we have to present a summary of multiple documents. It is a prerequisite for applications like question answering from multiple documents where we have to present an answer by processing multiple documents. In this paper, we address the task of segmenting an unordered text document into different sections. The input document/summary that may have unordered sentences is processed so that it will have sentences clustered together. Clustering is based on the similarity with the respective keyword as well as with the sentences belonging to the same cluster. Keywords are identified and clusters are formed for each keyword.",
+        "To test our approach, we jumble the ordering of sentences in a document, process the unordered document and compare the similarity of the output document with the original document.",
+        "The input document/summary that may have unordered sentences is processed so that it will have sentences clustered together.",
+        "To structure an unordered document is an essential task in many applications. It is a post-requisite for applications like multiple document extractive text summarization where we have to present a summary of multiple documents. It is a prerequisite for applications like question answering from multiple documents where we have to present an answer by processing multiple documents."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "43f56301c5d2f50b6449b582652f2351cbe90e70",
+      "paper_id": "1901.10133",
+      "paper_title": "Structuring an unordered text document",
+      "question_en": "What kind of model do they use?",
+      "question_vi": "Họ sử dụng loại mô hình nào?",
+      "reference_answers": [
+        "Our methodology is described in the Figure 1"
+      ],
+      "annotated_evidence": [
+        "FLOAT SELECTED: Fig. 1. Proposed methodology"
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "d087539e6a38c42f0a521ff2173ef42c0733878e",
+      "paper_id": "1909.11687",
+      "paper_title": "Extreme Language Model Compression with Optimal Subwords and Shared Projections",
+      "question_en": "Why are prior knowledge distillation techniques models are ineffective in producing student models with vocabularies different from the original teacher models?",
+      "question_vi": "Tại sao các kỹ thuật knowledge distillation trước đây kém hiệu quả trong việc tạo ra các mô hình student có bộ từ vựng khác với mô hình teacher gốc?",
+      "reference_answers": [
+        "While there has been existing work on reducing NLP model vocabulary sizes BIBREF15, distillation techniques cannot utilize these, since they require the student and teacher models to share the same vocabulary and output space. This profoundly limits their potential to further reduce model sizes.",
+        "distillation techniques cannot utilize these, since they require the student and teacher models to share the same vocabulary and output space. This profoundly limits their potential to further reduce model sizes."
+      ],
+      "annotated_evidence": [
+        "However, a significant bottleneck that has been overlooked by previous efforts is the input vocabulary size and its corresponding word embedding matrix, often accounting for a significant proportion of all model parameters. For instance, the embedding table of the BERTBASE model, comprising over 30K WordPiece tokens BIBREF14, accounts for over $21\\%$ of the model size. While there has been existing work on reducing NLP model vocabulary sizes BIBREF15, distillation techniques cannot utilize these, since they require the student and teacher models to share the same vocabulary and output space. This profoundly limits their potential to further reduce model sizes.",
+        "While there has been existing work on reducing NLP model vocabulary sizes BIBREF15, distillation techniques cannot utilize these, since they require the student and teacher models to share the same vocabulary and output space. This profoundly limits their potential to further reduce model sizes."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "efe9bad55107a6be7704ed97ecce948a8ca7b1d2",
+      "paper_id": "1909.11687",
+      "paper_title": "Extreme Language Model Compression with Optimal Subwords and Shared Projections",
+      "question_en": "What state-of-the-art compression techniques were used in the comparison?",
+      "question_vi": "Những kỹ thuật nén mô hình tiên tiến nào đã được sử dụng trong phép so sánh?",
+      "reference_answers": [
+        "baseline without knowledge distillation (termed NoKD) Patient Knowledge Distillation (PKD)",
+        "NoKD PKD BERTBASE teacher model"
+      ],
+      "annotated_evidence": [
+        "For the language modeling evaluation, we also evaluate a baseline without knowledge distillation (termed NoKD), with a model parameterized identically to the distilled student models but trained directly on the teacher model objective from scratch. For downstream tasks, we compare with NoKD as well as Patient Knowledge Distillation (PKD) from BIBREF34, who distill the 12-layer BERTBASE model into 3 and 6-layer BERT models by using the teacher model's hidden states.",
+        "FLOAT SELECTED: Table 3: Results of the distilled models, the teacher model and baselines on the downstream language understanding task test sets, obtained from the GLUE server, along with the size parameters and compression ratios of the respective models compared to the teacher BERTBASE. MNLI-m and MNLI-mm refer to the genre-matched and genre-mismatched test sets for MNLI.",
+        "Table TABREF21 shows results on the downstream language understanding tasks, as well as model sizes, for our approaches, the BERTBASE teacher model, and the PKD and NoKD baselines. We note that models trained with our proposed approaches perform strongly and consistently improve upon the identically parametrized NoKD baselines, indicating that the dual training and shared projection techniques are effective, without incurring significant losses against the BERTBASE teacher model. Comparing with the PKD baseline, our 192-dimensional models, achieving a higher compression rate than either of the PKD models, perform better than the 3-layer PKD baseline and are competitive with the larger 6-layer baseline on task accuracy while being nearly 5 times as small.",
+        "Table TABREF21 shows results on the downstream language understanding tasks, as well as model sizes, for our approaches, the BERTBASE teacher model, and the PKD and NoKD baselines"
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "a778b8204a415b295f73b93623d09599f242f202",
+      "paper_id": "2001.03131",
+      "paper_title": "Offensive Language Detection: A Comparative Analysis",
+      "question_en": "What is the Random Kitchen Sink approach?",
+      "question_vi": "Phương pháp Random Kitchen Sink là gì?",
+      "reference_answers": [
+        "Random Kitchen Sink method uses a kernel function to map data vectors to a space where linear separation is possible.",
+        "explicitly maps data vectors to a space where linear separation is possible RKS method provides an approximate kernel function via explicit mapping"
+      ],
+      "annotated_evidence": [
+        "RKS approach proposed in BIBREF21, BIBREF22, explicitly maps data vectors to a space where linear separation is possible. It has been explored for natural language processing tasks BIBREF23, BIBREF24. The RKS method provides an approximate kernel function via explicit mapping.",
+        "RKS approach proposed in BIBREF21, BIBREF22, explicitly maps data vectors to a space where linear separation is possible.",
+        "The RKS method provides an approximate kernel function via explicit mapping.",
+        "Here, $\\phi (.)$ denotes the implicit mapping function (used to compute kernel matrix), $Z(.)$ denotes the explicit mapping function using RKS and ${\\Omega _k}$ denotes random variable .",
+        "RKS approach proposed in BIBREF21, BIBREF22, explicitly maps data vectors to a space where linear separation is possible. It has been explored for natural language processing tasks BIBREF23, BIBREF24. The RKS method provides an approximate kernel function via explicit mapping.\n\nHere, $\\phi (.)$ denotes the implicit mapping function (used to compute kernel matrix), $Z(.)$ denotes the explicit mapping function using RKS and ${\\Omega _k}$ denotes random variable ."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "6a219d7c58451842aa5d6819a7cdf51c55e9fc0f",
+      "paper_id": "2002.01320",
+      "paper_title": "CoVoST: A Diverse Multilingual Speech-To-Text Translation Corpus",
+      "question_en": "What domains are covered in the corpus?",
+      "question_vi": "Những lĩnh vực nào được bao phủ trong kho ngữ liệu (corpus)?",
+      "reference_answers": [
+        "No specific domain is covered in the corpus."
+      ],
+      "annotated_evidence": [
+        "Common Voice BIBREF10 is a crowdsourcing speech recognition corpus with an open CC0 license. Contributors record voice clips by reading from a bank of donated sentences. Each voice clip was validated by at least two other users. Most of the sentences are covered by multiple speakers, with potentially different genders, age groups or accents.",
+        "Contributors record voice clips by reading from a bank of donated sentences."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "cee8cfaf26e49d98e7d34fa1b414f8f31d6502ad",
+      "paper_id": "2002.01320",
+      "paper_title": "CoVoST: A Diverse Multilingual Speech-To-Text Translation Corpus",
+      "question_en": "What is the architecture of their model?",
+      "question_vi": "Kiến trúc mô hình của họ là gì?",
+      "reference_answers": [
+        "follow the architecture in berard2018end, but have 3 decoder layers like that in pino2019harnessing"
+      ],
+      "annotated_evidence": [
+        "Our ASR and ST models follow the architecture in berard2018end, but have 3 decoder layers like that in pino2019harnessing. For MT, we use a Transformer base architecture BIBREF15, but with 3 encoder layers, 3 decoder layers and 0.3 dropout. We use a batch size of 10,000 frames for ASR and ST, and a batch size of 4,000 tokens for MT. We train all models using Fairseq BIBREF20 for up to 200,000 updates. We use SpecAugment BIBREF21 for ASR and ST to alleviate overfitting.",
+        "Our ASR and ST models follow the architecture in berard2018end, but have 3 decoder layers like that in pino2019harnessing."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "887c6727e9f25ade61b4853a869fe712fe0b703d",
+      "paper_id": "1808.09111",
+      "paper_title": "Unsupervised Learning of Syntactic Structure with Invertible Neural Projections",
+      "question_en": "What is the invertibility condition?",
+      "question_vi": "Điều kiện khả nghịch (invertibility condition) là gì?",
+      "reference_answers": [
+        "The neural projector must be invertible.",
+        "we constrain our neural projector with two requirements: (1) INLINEFORM0 and (2) INLINEFORM1 exists"
+      ],
+      "annotated_evidence": [
+        "In this section, we introduce an invertibility condition for our neural projector to tackle the optimization challenge. Specifically, we constrain our neural projector with two requirements: (1) INLINEFORM0 and (2) INLINEFORM1 exists. Invertible transformations have been explored before in independent components analysis BIBREF14 , gaussianization BIBREF15 , and deep density models BIBREF16 , BIBREF17 , BIBREF18 , for unstructured data. Here, we generalize this style of approach to structured learning, and augment it with discrete latent variables ( INLINEFORM2 ). Under the invertibility condition, we derive a learning algorithm and give another view of our approach revealed by the objective function. Then, we present the architecture of a neural projector we use in experiments: a volume-preserving invertible neural network proposed by BIBREF16 for independent components estimation.",
+        "In this section, we introduce an invertibility condition for our neural projector to tackle the optimization challenge. Specifically, we constrain our neural projector with two requirements: (1) INLINEFORM0 and (2) INLINEFORM1 exists.",
+        "Specifically, we constrain our neural projector with two requirements: (1) INLINEFORM0 and (2) INLINEFORM1 exists."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    }
+  ]
+}

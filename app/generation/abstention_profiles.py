@@ -153,7 +153,9 @@ def _eval_threshold(
     answered = ans_tp + ans_fp
     coverage = answered / total if total > 0 else 0.0
     selective_acc = ans_tp / answered if answered > 0 else 0.0
-    risk_coverage_utility = coverage * selective_acc
+    selective_risk = 1.0 - selective_acc if answered > 0 else 0.0
+    # Risk-penalized selective utility avoids algebraic cancellation of coverage * accuracy (= ans_tp / total).
+    risk_coverage_utility = (ans_tp - ans_fp) / total if total > 0 else 0.0
 
     return {
         "threshold": float(thresh),
@@ -165,6 +167,7 @@ def _eval_threshold(
         "false_answer_rate": round(false_answer_rate, 4),
         "coverage": round(coverage, 4),
         "selective_accuracy": round(selective_acc, 4),
+        "selective_risk": round(selective_risk, 4),
         "selective_utility": round(risk_coverage_utility, 4),
     }
 
@@ -185,6 +188,7 @@ def evaluate_calibration_objectives(
             "false_answer_rate": 1.0,
             "coverage": 1.0,
             "selective_accuracy": 0.0,
+            "selective_risk": 1.0,
             "selective_utility": 0.0,
         }
         return {

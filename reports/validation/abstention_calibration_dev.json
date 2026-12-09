@@ -1,0 +1,449 @@
+{
+  "generated_at": "2026-12-09T16:26:10.476648+00:00",
+  "dataset": "data/qasper/splits/dev.json",
+  "dev_papers": 31,
+  "dev_questions": 75,
+  "selected_objective": "min_false_abstention",
+  "details": {
+    "A_minilm_dense_baseline": {
+      "profile_id": "all_minilm_l6_v2_dense_norerank_structure_512",
+      "selected_objective": "min_false_abstention",
+      "selected_threshold": 0.17231643199920654,
+      "score_distribution_answerable": {
+        "min": 0.118461,
+        "p25": 0.263755,
+        "median": 0.398893,
+        "p75": 0.555433,
+        "max": 0.721119,
+        "mean": 0.418396
+      },
+      "score_distribution_unanswerable": {
+        "min": 0.124777,
+        "p25": 0.233495,
+        "median": 0.323316,
+        "p75": 0.453636,
+        "max": 0.701627,
+        "mean": 0.373604
+      },
+      "objectives": {
+        "answerable_f1": {
+          "threshold": 0.17231643199920654,
+          "answerable_f1": 0.8939,
+          "unanswerable_f1": 0.2222,
+          "unanswerable_precision": 0.6667,
+          "unanswerable_recall": 0.1333,
+          "false_abstention_rate": 0.0167,
+          "false_answer_rate": 0.8667,
+          "coverage": 0.96,
+          "selective_accuracy": 0.8194,
+          "selective_risk": 0.1806,
+          "selective_utility": 0.6133
+        },
+        "unanswerable_f1": {
+          "threshold": 0.23835158348083496,
+          "answerable_f1": 0.8264,
+          "unanswerable_f1": 0.2759,
+          "unanswerable_precision": 0.2857,
+          "unanswerable_recall": 0.2667,
+          "false_abstention_rate": 0.1667,
+          "false_answer_rate": 0.7333,
+          "coverage": 0.8133,
+          "selective_accuracy": 0.8197,
+          "selective_risk": 0.1803,
+          "selective_utility": 0.52
+        },
+        "min_false_abstention": {
+          "threshold": 0.17231643199920654,
+          "answerable_f1": 0.8939,
+          "unanswerable_f1": 0.2222,
+          "unanswerable_precision": 0.6667,
+          "unanswerable_recall": 0.1333,
+          "false_abstention_rate": 0.0167,
+          "false_answer_rate": 0.8667,
+          "coverage": 0.96,
+          "selective_accuracy": 0.8194,
+          "selective_risk": 0.1806,
+          "selective_utility": 0.6133
+        },
+        "min_false_answer": {
+          "threshold": 0.5836835503578186,
+          "answerable_f1": 0.3243,
+          "unanswerable_f1": 0.3421,
+          "unanswerable_precision": 0.2131,
+          "unanswerable_recall": 0.8667,
+          "false_abstention_rate": 0.8,
+          "false_answer_rate": 0.1333,
+          "coverage": 0.1867,
+          "selective_accuracy": 0.8571,
+          "selective_risk": 0.1429,
+          "selective_utility": 0.1333
+        },
+        "selective_risk_coverage": {
+          "threshold": 0.17231643199920654,
+          "answerable_f1": 0.8939,
+          "unanswerable_f1": 0.2222,
+          "unanswerable_precision": 0.6667,
+          "unanswerable_recall": 0.1333,
+          "false_abstention_rate": 0.0167,
+          "false_answer_rate": 0.8667,
+          "coverage": 0.96,
+          "selective_accuracy": 0.8194,
+          "selective_risk": 0.1806,
+          "selective_utility": 0.6133
+        }
+      }
+    },
+    "B_bgem3_dense": {
+      "profile_id": "bge_m3_dense_norerank_structure_512",
+      "selected_objective": "min_false_abstention",
+      "selected_threshold": 0.44731587171554565,
+      "score_distribution_answerable": {
+        "min": 0.408726,
+        "p25": 0.488683,
+        "median": 0.560382,
+        "p75": 0.627737,
+        "max": 0.753057,
+        "mean": 0.564711
+      },
+      "score_distribution_unanswerable": {
+        "min": 0.433837,
+        "p25": 0.485976,
+        "median": 0.526923,
+        "p75": 0.591947,
+        "max": 0.675275,
+        "mean": 0.536213
+      },
+      "objectives": {
+        "answerable_f1": {
+          "threshold": 0.4087253345718384,
+          "answerable_f1": 0.8889,
+          "unanswerable_f1": 0.0,
+          "unanswerable_precision": 0.0,
+          "unanswerable_recall": 0.0,
+          "false_abstention_rate": 0.0,
+          "false_answer_rate": 1.0,
+          "coverage": 1.0,
+          "selective_accuracy": 0.8,
+          "selective_risk": 0.2,
+          "selective_utility": 0.6
+        },
+        "unanswerable_f1": {
+          "threshold": 0.48930633068084717,
+          "answerable_f1": 0.7826,
+          "unanswerable_f1": 0.2857,
+          "unanswerable_precision": 0.25,
+          "unanswerable_recall": 0.3333,
+          "false_abstention_rate": 0.25,
+          "false_answer_rate": 0.6667,
+          "coverage": 0.7333,
+          "selective_accuracy": 0.8182,
+          "selective_risk": 0.1818,
+          "selective_utility": 0.4667
+        },
+        "min_false_abstention": {
+          "threshold": 0.44731587171554565,
+          "answerable_f1": 0.8855,
+          "unanswerable_f1": 0.2105,
+          "unanswerable_precision": 0.5,
+          "unanswerable_recall": 0.1333,
+          "false_abstention_rate": 0.0333,
+          "false_answer_rate": 0.8667,
+          "coverage": 0.9467,
+          "selective_accuracy": 0.8169,
+          "selective_risk": 0.1831,
+          "selective_utility": 0.6
+        },
+        "min_false_answer": {
+          "threshold": 0.6233322322368622,
+          "answerable_f1": 0.4304,
+          "unanswerable_f1": 0.3662,
+          "unanswerable_precision": 0.2321,
+          "unanswerable_recall": 0.8667,
+          "false_abstention_rate": 0.7167,
+          "false_answer_rate": 0.1333,
+          "coverage": 0.2533,
+          "selective_accuracy": 0.8947,
+          "selective_risk": 0.1053,
+          "selective_utility": 0.2
+        },
+        "selective_risk_coverage": {
+          "threshold": 0.44731587171554565,
+          "answerable_f1": 0.8855,
+          "unanswerable_f1": 0.2105,
+          "unanswerable_precision": 0.5,
+          "unanswerable_recall": 0.1333,
+          "false_abstention_rate": 0.0333,
+          "false_answer_rate": 0.8667,
+          "coverage": 0.9467,
+          "selective_accuracy": 0.8169,
+          "selective_risk": 0.1831,
+          "selective_utility": 0.6
+        }
+      }
+    },
+    "C_bm25_sparse": {
+      "profile_id": "sparse_sparse_norerank_structure_512",
+      "selected_objective": "min_false_abstention",
+      "selected_threshold": 2.789992634495828,
+      "score_distribution_answerable": {
+        "min": 1.219784,
+        "p25": 4.038817,
+        "median": 5.721983,
+        "p75": 9.9248,
+        "max": 21.023779,
+        "mean": 7.19022
+      },
+      "score_distribution_unanswerable": {
+        "min": 3.358633,
+        "p25": 3.842157,
+        "median": 6.34365,
+        "p75": 8.117075,
+        "max": 12.509536,
+        "mean": 6.429426
+      },
+      "objectives": {
+        "answerable_f1": {
+          "threshold": 1.2197830631825048,
+          "answerable_f1": 0.8889,
+          "unanswerable_f1": 0.0,
+          "unanswerable_precision": 0.0,
+          "unanswerable_recall": 0.0,
+          "false_abstention_rate": 0.0,
+          "false_answer_rate": 1.0,
+          "coverage": 1.0,
+          "selective_accuracy": 0.8,
+          "selective_risk": 0.2,
+          "selective_utility": 0.6
+        },
+        "unanswerable_f1": {
+          "threshold": 3.848679887222797,
+          "answerable_f1": 0.7966,
+          "unanswerable_f1": 0.25,
+          "unanswerable_precision": 0.2353,
+          "unanswerable_recall": 0.2667,
+          "false_abstention_rate": 0.2167,
+          "false_answer_rate": 0.7333,
+          "coverage": 0.7733,
+          "selective_accuracy": 0.8103,
+          "selective_risk": 0.1897,
+          "selective_utility": 0.48
+        },
+        "min_false_abstention": {
+          "threshold": 2.789992634495828,
+          "answerable_f1": 0.8636,
+          "unanswerable_f1": 0.0,
+          "unanswerable_precision": 0.0,
+          "unanswerable_recall": 0.0,
+          "false_abstention_rate": 0.05,
+          "false_answer_rate": 1.0,
+          "coverage": 0.96,
+          "selective_accuracy": 0.7917,
+          "selective_risk": 0.2083,
+          "selective_utility": 0.56
+        },
+        "min_false_answer": {
+          "threshold": 8.495066723329185,
+          "answerable_f1": 0.4691,
+          "unanswerable_f1": 0.3768,
+          "unanswerable_precision": 0.2407,
+          "unanswerable_recall": 0.8667,
+          "false_abstention_rate": 0.6833,
+          "false_answer_rate": 0.1333,
+          "coverage": 0.28,
+          "selective_accuracy": 0.9048,
+          "selective_risk": 0.0952,
+          "selective_utility": 0.2267
+        },
+        "selective_risk_coverage": {
+          "threshold": 1.2197830631825048,
+          "answerable_f1": 0.8889,
+          "unanswerable_f1": 0.0,
+          "unanswerable_precision": 0.0,
+          "unanswerable_recall": 0.0,
+          "false_abstention_rate": 0.0,
+          "false_answer_rate": 1.0,
+          "coverage": 1.0,
+          "selective_accuracy": 0.8,
+          "selective_risk": 0.2,
+          "selective_utility": 0.6
+        }
+      }
+    },
+    "D_bgem3_hybrid_rrf": {
+      "profile_id": "bge_m3_hybrid_norerank_structure_512",
+      "selected_objective": "min_false_abstention",
+      "selected_threshold": 0.03129867042445393,
+      "score_distribution_answerable": {
+        "min": 0.031099,
+        "p25": 0.032258,
+        "median": 0.032522,
+        "p75": 0.032787,
+        "max": 0.032787,
+        "mean": 0.032366
+      },
+      "score_distribution_unanswerable": {
+        "min": 0.031099,
+        "p25": 0.032018,
+        "median": 0.032266,
+        "p75": 0.032522,
+        "max": 0.032787,
+        "mean": 0.032261
+      },
+      "objectives": {
+        "answerable_f1": {
+          "threshold": 0.031098324975891996,
+          "answerable_f1": 0.8889,
+          "unanswerable_f1": 0.0,
+          "unanswerable_precision": 0.0,
+          "unanswerable_recall": 0.0,
+          "false_abstention_rate": 0.0,
+          "false_answer_rate": 1.0,
+          "coverage": 1.0,
+          "selective_accuracy": 0.8,
+          "selective_risk": 0.2,
+          "selective_utility": 0.6
+        },
+        "unanswerable_f1": {
+          "threshold": 0.03213825356953993,
+          "answerable_f1": 0.7863,
+          "unanswerable_f1": 0.2424,
+          "unanswerable_precision": 0.2222,
+          "unanswerable_recall": 0.2667,
+          "false_abstention_rate": 0.2333,
+          "false_answer_rate": 0.7333,
+          "coverage": 0.76,
+          "selective_accuracy": 0.807,
+          "selective_risk": 0.193,
+          "selective_utility": 0.4667
+        },
+        "min_false_abstention": {
+          "threshold": 0.03129867042445393,
+          "answerable_f1": 0.8872,
+          "unanswerable_f1": 0.1176,
+          "unanswerable_precision": 0.5,
+          "unanswerable_recall": 0.0667,
+          "false_abstention_rate": 0.0167,
+          "false_answer_rate": 0.9333,
+          "coverage": 0.9733,
+          "selective_accuracy": 0.8082,
+          "selective_risk": 0.1918,
+          "selective_utility": 0.6
+        },
+        "min_false_answer": {
+          "threshold": 0.03278788524590164,
+          "answerable_f1": 0.0,
+          "unanswerable_f1": 0.3333,
+          "unanswerable_precision": 0.2,
+          "unanswerable_recall": 1.0,
+          "false_abstention_rate": 1.0,
+          "false_answer_rate": 0.0,
+          "coverage": 0.0,
+          "selective_accuracy": 0.0,
+          "selective_risk": 0.0,
+          "selective_utility": 0.0
+        },
+        "selective_risk_coverage": {
+          "threshold": 0.03129867042445393,
+          "answerable_f1": 0.8872,
+          "unanswerable_f1": 0.1176,
+          "unanswerable_precision": 0.5,
+          "unanswerable_recall": 0.0667,
+          "false_abstention_rate": 0.0167,
+          "false_answer_rate": 0.9333,
+          "coverage": 0.9733,
+          "selective_accuracy": 0.8082,
+          "selective_risk": 0.1918,
+          "selective_utility": 0.6
+        }
+      }
+    },
+    "E_bgem3_hybrid_rerank": {
+      "profile_id": "bge_m3_hybrid_rerank_structure_512",
+      "selected_objective": "min_false_abstention",
+      "selected_threshold": 0.007337710587307811,
+      "score_distribution_answerable": {
+        "min": 7.1e-05,
+        "p25": 0.255901,
+        "median": 0.830522,
+        "p75": 0.947284,
+        "max": 0.99946,
+        "mean": 0.632382
+      },
+      "score_distribution_unanswerable": {
+        "min": 8.9e-05,
+        "p25": 0.026964,
+        "median": 0.304869,
+        "p75": 0.716715,
+        "max": 0.995785,
+        "mean": 0.389392
+      },
+      "objectives": {
+        "answerable_f1": {
+          "threshold": 6.986326513672248e-05,
+          "answerable_f1": 0.8889,
+          "unanswerable_f1": 0.0,
+          "unanswerable_precision": 0.0,
+          "unanswerable_recall": 0.0,
+          "false_abstention_rate": 0.0,
+          "false_answer_rate": 1.0,
+          "coverage": 1.0,
+          "selective_accuracy": 0.8,
+          "selective_risk": 0.2,
+          "selective_utility": 0.6
+        },
+        "unanswerable_f1": {
+          "threshold": 0.23770376294851303,
+          "answerable_f1": 0.8174,
+          "unanswerable_f1": 0.4,
+          "unanswerable_precision": 0.35,
+          "unanswerable_recall": 0.4667,
+          "false_abstention_rate": 0.2167,
+          "false_answer_rate": 0.5333,
+          "coverage": 0.7333,
+          "selective_accuracy": 0.8545,
+          "selective_risk": 0.1455,
+          "selective_utility": 0.52
+        },
+        "min_false_abstention": {
+          "threshold": 0.007337710587307811,
+          "answerable_f1": 0.8769,
+          "unanswerable_f1": 0.2,
+          "unanswerable_precision": 0.4,
+          "unanswerable_recall": 0.1333,
+          "false_abstention_rate": 0.05,
+          "false_answer_rate": 0.8667,
+          "coverage": 0.9333,
+          "selective_accuracy": 0.8143,
+          "selective_risk": 0.1857,
+          "selective_utility": 0.5867
+        },
+        "min_false_answer": {
+          "threshold": 0.8979306519031525,
+          "answerable_f1": 0.5747,
+          "unanswerable_f1": 0.4127,
+          "unanswerable_precision": 0.2708,
+          "unanswerable_recall": 0.8667,
+          "false_abstention_rate": 0.5833,
+          "false_answer_rate": 0.1333,
+          "coverage": 0.36,
+          "selective_accuracy": 0.9259,
+          "selective_risk": 0.0741,
+          "selective_utility": 0.3067
+        },
+        "selective_risk_coverage": {
+          "threshold": 0.000645386095129652,
+          "answerable_f1": 0.8872,
+          "unanswerable_f1": 0.1176,
+          "unanswerable_precision": 0.5,
+          "unanswerable_recall": 0.0667,
+          "false_abstention_rate": 0.0167,
+          "false_answer_rate": 0.9333,
+          "coverage": 0.9733,
+          "selective_accuracy": 0.8082,
+          "selective_risk": 0.1918,
+          "selective_utility": 0.6
+        }
+      }
+    }
+  }
+}

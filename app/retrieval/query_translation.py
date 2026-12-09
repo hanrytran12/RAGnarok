@@ -29,6 +29,9 @@ class QueryTranslationResult(BaseModel):
     translated_query: str | None = None
     is_vietnamese: bool = False
     latency_ms: float = 0.0
+    prompt_tokens: int | None = None
+    completion_tokens: int | None = None
+    total_tokens: int | None = None
 
 
 class QueryTranslator:
@@ -57,11 +60,19 @@ class QueryTranslator:
             resp = await self.llm_provider.generate(system_prompt, query)
             translated = resp.content.strip().strip('"').strip("'")
             latency_ms = (time.perf_counter() - t0) * 1000.0
+            total_tok = (
+                (resp.prompt_tokens or 0) + (resp.completion_tokens or 0)
+                if (resp.prompt_tokens is not None or resp.completion_tokens is not None)
+                else None
+            )
             return QueryTranslationResult(
                 original_query=query,
                 translated_query=translated or None,
                 is_vietnamese=True,
                 latency_ms=latency_ms,
+                prompt_tokens=resp.prompt_tokens,
+                completion_tokens=resp.completion_tokens,
+                total_tokens=total_tok,
             )
         except LLMProviderError as exc:
             logger.warning("Query translation failed (%s); keeping Vietnamese query", exc)

@@ -71,6 +71,7 @@ class ChatService:
         use_reranker: bool,
         final_k: int,
         candidate_k: int,
+        retrieval_mode: str | None = None,
     ) -> tuple[AbstentionPolicy, ResolvedAbstentionProfile]:
         if self.abstention_policy is not None and self.abstention_policy.min_evidence_score is not None:
             resolved = ResolvedAbstentionProfile(
@@ -85,7 +86,7 @@ class ChatService:
         resolved = self.profile_registry.resolve(
             self.settings,
             explicit_min_score=self.settings.min_evidence_score,
-            retrieval_mode=self.settings.retrieval_mode,
+            retrieval_mode=retrieval_mode or self.settings.retrieval_mode,
             reranker_enabled=use_reranker,
             final_top_k=final_k,
             candidate_k=candidate_k if use_reranker else None,
@@ -207,6 +208,7 @@ class ChatService:
             use_reranker=use_reranker,
             final_k=final_k,
             candidate_k=candidate_k,
+            retrieval_mode=resolved_mode,
         )
 
         latencies_ms: dict[str, float] = {}
