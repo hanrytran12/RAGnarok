@@ -1,0 +1,23 @@
+{
+  "name": "A_baseline_minilm_dense",
+  "description": "Reproducible baseline configuration: MiniLM + recursive/character or constant chunking + dense cosine retrieval without reranking",
+  "chunking": {
+    "strategy": "recursive",
+    "chunk_size": 1000,
+    "chunk_overlap": 200
+  },
+  "embedding": {
+    "model_name": "all-MiniLM-L6-v2",
+    "use_fp16": false,
+    "batch_size": 16
+  },
+  "retrieval": {
+    "mode": "dense",
+    "dense_top_k": 20,
+    "sparse_top_k": 0,
+    "final_top_k": 5
+  },
+  "reranker": {
+    "enabled": false
+  }
+}
