@@ -29,11 +29,15 @@ logger = get_logger(__name__)
 
 async def _rewrite_queries(
     items: list[dict[str, Any]],
+    *,
+    request_delay: float = 4.2,
 ) -> list[dict[str, Any]]:
-    settings = get_settings()
+    settings = get_settings().model_copy(update={"llm_max_retries": 5})
     rewriter = QueryRewriter(create_llm_provider(settings))
     out = []
-    for item in items:
+    for idx, item in enumerate(items):
+        if idx > 0 and request_delay > 0:
+            await asyncio.sleep(request_delay)
         history = [ChatTurn(**h) for h in item.get("chat_history", [])]
         res = await rewriter.rewrite(item["ambiguous_query"], chat_history=history or None)
         out.append({**item, "rewrite_result": res.model_dump()})
@@ -47,6 +51,7 @@ def main() -> None:
     parser.add_argument("--test-split", type=Path, default=Path("data/qasper/splits/test.json"))
     parser.add_argument("--output-dir", type=Path, default=Path("reports/benchmarks"))
     parser.add_argument("--limit", type=int, default=15)
+    parser.add_argument("--request-delay", type=float, default=4.2)
     args = parser.parse_args()
 
     settings = get_settings()
@@ -79,7 +84,9 @@ def main() -> None:
         for q in answerable
     ]
 
-    rewritten_items = asyncio.run(_rewrite_queries(items))
+    rewritten_items = asyncio.run(
+        _rewrite_queries(items, request_delay=args.request_delay)
+    )
 
     needed_pids = sorted({it["paper_id"] for it in items})
     chunker = StructureAwareTokenChunker(chunk_tokens=512, overlap_tokens=64)

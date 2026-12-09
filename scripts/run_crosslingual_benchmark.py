@@ -34,11 +34,15 @@ def _aggregate(rows: list[dict[str, float]]) -> dict[str, float]:
     return {k: round(sum(r[k] for r in rows) / len(rows), 4) for k in keys}
 
 
-async def _translate_all(items: list[dict[str, Any]]) -> dict[str, str]:
-    settings = get_settings()
+async def _translate_all(
+    items: list[dict[str, Any]], *, request_delay: float = 4.2
+) -> dict[str, str]:
+    settings = get_settings().model_copy(update={"llm_max_retries": 5})
     translator = QueryTranslator(create_llm_provider(settings))
     translated: dict[str, str] = {}
-    for item in items:
+    for idx, item in enumerate(items):
+        if idx > 0 and request_delay > 0:
+            await asyncio.sleep(request_delay)
         res = await translator.translate_if_needed(item["question_vi"])
         if res.translated_query:
             translated[item["question_id"]] = res.translated_query
@@ -53,6 +57,7 @@ def main() -> None:
     parser.add_argument("--test-split", type=Path, default=Path("data/qasper/splits/test.json"))
     parser.add_argument("--output-dir", type=Path, default=Path("reports/benchmarks"))
     parser.add_argument("--with-translation", action="store_true")
+    parser.add_argument("--request-delay", type=float, default=4.2)
     args = parser.parse_args()
 
     settings = get_settings()
@@ -74,7 +79,9 @@ def main() -> None:
     if args.with_translation:
         if settings.llm_provider == "openai_compatible" and not settings.resolve_api_key():
             raise RuntimeError("--with-translation requires OPENAI_API_KEY or GEMINI_API_KEY")
-        translated_map = asyncio.run(_translate_all(vi_items))
+        translated_map = asyncio.run(
+            _translate_all(vi_items, request_delay=args.request_delay)
+        )
 
     work_dir = Path("data/benchmark_indexes/crosslingual_vi_en")
     bstore = BM25IndexRepository(work_dir / "bm25", collection_name="vi_en_bm25")

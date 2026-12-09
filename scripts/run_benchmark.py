@@ -25,8 +25,9 @@ async def _run_stage2(
     candidates_by_config: dict[str, dict[str, list[dict]]],
     test_split,
     configs: list[AblationExperimentConfig],
+    request_delay: float = 0.35,
 ) -> None:
-    settings = get_settings()
+    settings = get_settings().model_copy(update={"llm_max_retries": 5})
     llm_provider = create_llm_provider(settings)
 
     for cfg in configs:
@@ -51,6 +52,7 @@ async def _run_stage2(
             llm_provider=llm_provider,
             abstention_threshold=threshold,
             max_context_tokens=settings.max_context_tokens,
+            request_delay_seconds=request_delay,
         )
         report["stage2_qa_results"][cfg.name] = qa_summary
 
@@ -64,6 +66,7 @@ def main() -> None:
     )
     parser.add_argument("--stage1-only", action="store_true")
     parser.add_argument("--stage2-only", action="store_true")
+    parser.add_argument("--request-delay", type=float, default=0.35)
     parser.add_argument("--output-dir", type=Path, default=Path("reports/benchmarks"))
     args = parser.parse_args()
 
@@ -113,6 +116,7 @@ def main() -> None:
                 candidates_by_config=candidates,
                 test_split=test_split,
                 configs=configs,
+                request_delay=args.request_delay,
             )
         )
         runner.save_reports(report, json_path=json_path, md_path=md_path)

@@ -35,3 +35,11 @@
 | `C_bm25_sparse` | 0.4347 | 0.2675 | 0.6875 | 0.3931 | 0.3046 |
 | `D_bgem3_hybrid_rrf` | 0.4997 | 0.2925 | 0.7500 | 0.4279 | 0.3348 |
 | `E_bgem3_hybrid_rerank` | 0.6423 | 0.3575 | 0.8375 | 0.5988 | 0.4493 |
+
+## Stage 2 End-to-End QA & Citation Evaluation
+
+| Config | Token F1 | ROUGE-L | Cit ID Valid | Abstain Acc | Unans F1 | Failed Reqs | Gen P50 (ms) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `A_minilm_dense_baseline` | 0.1664 | 0.1404 | 1.0000 | 0.6800 | 0.4839 | 0 | 2634.9 |
+| `D_bgem3_hybrid_rrf` | 0.1719 | 0.1529 | 1.0000 | 0.7400 | 0.5357 | 0 | 2162.2 |
+| `E_bgem3_hybrid_rerank` | 0.1770 | 0.1554 | 1.0000 | 0.8000 | 0.5833 | 0 | 1724.5 |

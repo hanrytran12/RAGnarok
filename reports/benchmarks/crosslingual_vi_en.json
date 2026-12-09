@@ -3,7 +3,7 @@
     "path": "data\\eval\\qasper_vi_en.json",
     "total_questions": 35,
     "papers": 10,
-    "translation_enabled_for_bm25": false,
+    "translation_enabled_for_bm25": true,
     "verification_note": "Vietnamese translations are AI-authored from QASPER held-out test questions while preserving English technical terms; marked ai_authored_pending_human_review until independently reviewed."
   },
   "results": [
@@ -28,9 +28,9 @@
       },
       "latency": {
         "count": 35.0,
-        "mean_ms": 59.62796857306135,
-        "p50_ms": 58.38889999722596,
-        "p95_ms": 87.47593999723904
+        "mean_ms": 17.751271428174473,
+        "p50_ms": 15.910000001895241,
+        "p95_ms": 24.750340002356097
       }
     },
     {
@@ -54,9 +54,9 @@
       },
       "latency": {
         "count": 35.0,
-        "mean_ms": 7.8701000016215925,
-        "p50_ms": 7.727000003797002,
-        "p95_ms": 12.097310001263395
+        "mean_ms": 1.750874286101732,
+        "p50_ms": 1.6687000024830922,
+        "p95_ms": 2.626100000634323
       }
     },
     {
@@ -80,9 +80,9 @@
       },
       "latency": {
         "count": 35.0,
-        "mean_ms": 63.30506857110387,
-        "p50_ms": 61.056999998982064,
-        "p95_ms": 97.61142999341243
+        "mean_ms": 54.0681571416956,
+        "p50_ms": 51.5084999933606,
+        "p95_ms": 80.95576999476178
       }
     },
     {
@@ -106,9 +106,35 @@
       },
       "latency": {
         "count": 35.0,
-        "mean_ms": 53.30430857180285,
-        "p50_ms": 55.584000001545064,
-        "p95_ms": 67.25418999558313
+        "mean_ms": 44.81014285743835,
+        "p50_ms": 45.29439999896567,
+        "p95_ms": 57.26325999567052
+      }
+    },
+    {
+      "name": "VI_D_translated_bm25_hybrid",
+      "metrics": {
+        "recall@1": 0.4399,
+        "precision@1": 0.6,
+        "hit_rate@1": 0.6,
+        "mrr@1": 0.6,
+        "ndcg@1": 0.6,
+        "recall@3": 0.6455,
+        "precision@3": 0.4476,
+        "hit_rate@3": 0.8571,
+        "mrr@3": 0.719,
+        "ndcg@3": 0.501,
+        "recall@5": 0.7666,
+        "precision@5": 0.4171,
+        "hit_rate@5": 0.9429,
+        "mrr@5": 0.7362,
+        "ndcg@5": 0.5183
+      },
+      "latency": {
+        "count": 35.0,
+        "mean_ms": 57.326077142663834,
+        "p50_ms": 54.319900009431876,
+        "p95_ms": 76.30253000970697
       }
     },
     {
@@ -132,9 +158,9 @@
       },
       "latency": {
         "count": 35.0,
-        "mean_ms": 1070.152228571325,
-        "p50_ms": 738.4649000014178,
-        "p95_ms": 943.2121599966193
+        "mean_ms": 929.0357314283028,
+        "p50_ms": 612.0958999963477,
+        "p95_ms": 743.4648099981132
       }
     }
   ]

@@ -118,13 +118,21 @@ class OpenAICompatibleLLMProvider:
 
             if resp.status_code in _RETRYABLE_STATUS_CODES:
                 if attempt < self.max_retries:
+                    retry_after_raw = resp.headers.get("Retry-After")
+                    delay = self.backoff_base_seconds * (2**attempt)
+                    if retry_after_raw:
+                        try:
+                            delay = max(delay, min(float(retry_after_raw), 60.0))
+                        except ValueError:
+                            pass
                     logger.warning(
-                        "LLM HTTP %d on attempt %d/%d; retrying",
+                        "LLM HTTP %d on attempt %d/%d; retrying in %.2fs",
                         resp.status_code,
                         attempt + 1,
                         self.max_retries + 1,
+                        delay,
                     )
-                    await asyncio.sleep(self.backoff_base_seconds * (2**attempt))
+                    await asyncio.sleep(delay)
                     continue
                 raise LLMProviderError(
                     f"LLM API returned HTTP {resp.status_code} after retries: {resp.text[:300]}",

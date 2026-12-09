@@ -668,8 +668,10 @@ async def run_stage2_qa_for_config(
     llm_provider: BaseLLMProvider,
     abstention_threshold: float | None = None,
     max_context_tokens: int = 3000,
+    request_delay_seconds: float = 0.0,
 ) -> dict[str, Any]:
     """Run grounded LLM answer generation & QA/citation/abstention evaluation for one config."""
+    import asyncio
     context_builder = ContextBuilder()
     validator = CitationValidator()
     policy = AbstentionPolicy(min_evidence_score=abstention_threshold)
@@ -715,6 +717,8 @@ async def run_stage2_qa_for_config(
         attempted_llm_requests += 1
 
         try:
+            if request_delay_seconds > 0 and attempted_llm_requests > 1:
+                await asyncio.sleep(request_delay_seconds)
             resp: LLMResponse = await llm_provider.generate(sys_prompt, usr_prompt)
         except LLMProviderError as exc:
             failures.append(

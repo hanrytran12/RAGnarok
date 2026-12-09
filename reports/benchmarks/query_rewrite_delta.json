@@ -1,0 +1,192 @@
+{
+  "num_queries": 15,
+  "baseline_no_rewrite": {
+    "recall@1": 0.486,
+    "precision@1": 0.6,
+    "hit_rate@1": 0.6,
+    "mrr@1": 0.6,
+    "ndcg@1": 0.6,
+    "recall@3": 0.6195,
+    "precision@3": 0.4222,
+    "hit_rate@3": 0.8667,
+    "mrr@3": 0.7111,
+    "ndcg@3": 0.4585,
+    "recall@5": 0.7269,
+    "precision@5": 0.44,
+    "hit_rate@5": 0.9333,
+    "mrr@5": 0.7244,
+    "ndcg@5": 0.484
+  },
+  "with_query_rewrite": {
+    "recall@1": 0.1511,
+    "precision@1": 0.3333,
+    "hit_rate@1": 0.3333,
+    "mrr@1": 0.3333,
+    "ndcg@1": 0.3333,
+    "recall@3": 0.5433,
+    "precision@3": 0.4222,
+    "hit_rate@3": 0.8667,
+    "mrr@3": 0.5556,
+    "ndcg@3": 0.4149,
+    "recall@5": 0.6496,
+    "precision@5": 0.3867,
+    "hit_rate@5": 0.9333,
+    "mrr@5": 0.5689,
+    "ndcg@5": 0.4216
+  },
+  "rewrite_latency": {
+    "count": 15.0,
+    "mean_ms": 1448.4535800011752,
+    "p50_ms": 1379.0424000035273,
+    "p95_ms": 1822.277399996528
+  },
+  "token_cost": {
+    "prompt_tokens": 1896,
+    "completion_tokens": 1303
+  },
+  "examples": [
+    {
+      "question_id": "52868394eb2b3b37eb5f47f51c06ad53061f4495",
+      "paper_id": "2002.06854",
+      "paper_title": "HotelRec: a Novel Very Large-Scale Hotel Recommendation Dataset",
+      "original_question": "How did they obtain the dataset?",
+      "chat_history": [
+        {
+          "role": "user",
+          "content": "I am reading the paper 'HotelRec: a Novel Very Large-Scale Hotel Recommendation Dataset'."
+        }
+      ],
+      "ambiguous_query": "How did they obtain the dataset?",
+      "annotated_evidence": [
+        "We first crawled all areas listed on TripAdvisor's SiteIndex. Each area link leads to another page containing different information, such as a list of accommodations, or restaurants; we gathered all links corresponding to hotels. Our robot then opened each of the hotel links and filtered out hotels without any review. In total, in July 2019, there were $365\\,056$ out of $2\\,502\\,140$ hotels with at least one review.",
+        "Although the pagination of reviews for each hotel is accessible via a URL, the automatic scraping is discouraged: loading a page takes approximately one second, some pop-ups might appear randomly, and the robot will be eventually blocked because of its speed. We circumvented all these methods by mimicking a human behavior with the program Selenium, that we have linked with Python. However, each action (i.e., disabling the calendar, going to the next page of reviews) had to be separated by a time gap of one second. Moreover, each hotel employed a review pagination system displaying only five reviews at the same time, which majorly slowed down the crawling.",
+        "An example review is shown in Figure FIGREF1. For each review, we collected: the URL of the user's profile and hotel, the date, the overall rating, the summary (i.e., the title of the review), the written text, and the multiple sub-ratings when provided. These sub-ratings correspond to a fine-grained evaluation of a specific aspect, such as Service, Cleanliness, or Location. The full list of fine-grained aspects is available in Figure FIGREF1, and their correlation in Section SECREF18",
+        "We naively parallelized the crawling on approximately 100 cores for two months. After removing duplicated reviews, as in mcauley2013hidden, we finally collected $50\\,264\\,531$ hotel reviews.",
+        "For each review, we collected: the URL of the user's profile and hotel, the date, the overall rating, the summary (i.e., the title of the review), the written text, and the multiple sub-ratings when provided. These sub-ratings correspond to a fine-grained evaluation of a specific aspect, such as Service, Cleanliness, or Location",
+        "In contrast, we propose in this work HotelRec, a novel large-scale hotel recommendation dataset based on hotel reviews from TripAdvisor, and containing approximately 50 million reviews. A sample review is shown in Figure FIGREF1. To the best of our knowledge, HotelRec is the largest publicly available hotel review dataset (at least 60 times larger than previous datasets). Furthermore, we analyze various aspects of the HotelRec dataset and benchmark the performance of different models on two tasks: rating prediction and recommendation performance. Although reasonable performance is achieved by a state-of-the-art method, there is still room for improvement. We believe that HotelRec will offer opportunities to apply and develop new large recommender systems, and push furthermore the recommendation for hotels, which differs from traditional datasets.",
+        "In contrast, we propose in this work HotelRec, a novel large-scale hotel recommendation dataset based on hotel reviews from TripAdvisor, and containing approximately 50 million reviews.",
+        "Everyday a large number of people write hotel reviews on on-line platforms (e.g., Booking, TripAdvisor) to share their opinions toward multiple aspects, such as their Overall experience, the Service, or the Location. Among the most popular platforms, we selected TripAdvisor: according to their third quarterly report of November 2019, on the U.S. Securities and Exchange Commission website, TripAdvisor is the world's largest online travel site with approximately $1.4$ million hotels. Consequently, we created our dataset HotelRec based on TripAdvisor hotel reviews. The statistics of the HotelRec dataset, the 5-core, and 20-core versions are shown in Table TABREF2; each contains at least $k$ reviews for each user or item.",
+        "Everyday a large number of people write hotel reviews on on-line platforms (e.g., Booking, TripAdvisor) to share their opinions toward multiple aspects, such as their Overall experience, the Service, or the Location. Among the most popular platforms, we selected TripAdvisor: according to their third quarterly report of November 2019, on the U.S. Securities and Exchange Commission website, TripAdvisor is the world's largest online travel site with approximately $1.4$ million hotels. Consequently, we created our dataset HotelRec based on TripAdvisor hotel reviews."
+      ],
+      "rewrite_result": {
+        "original_query": "How did they obtain the dataset?",
+        "rewritten_query": "How was the dataset obtained in the paper 'HotelRec: a Novel Very Large-Scale Hotel Recommendation Dataset'?",
+        "reason": "The user is asking about the data collection methodology for the specific paper mentioned in the conversation context.",
+        "latency_ms": 1577.8332999907434,
+        "prompt_tokens": 129,
+        "completion_tokens": 65
+      }
+    },
+    {
+      "question_id": "713e1c7b0ab17759ba85d7cd2041e387831661df",
+      "paper_id": "2002.06854",
+      "paper_title": "HotelRec: a Novel Very Large-Scale Hotel Recommendation Dataset",
+      "original_question": "Did they experiment on this dataset?",
+      "chat_history": [
+        {
+          "role": "user",
+          "content": "I am reading the paper 'HotelRec: a Novel Very Large-Scale Hotel Recommendation Dataset'."
+        }
+      ],
+      "ambiguous_query": "Did they experiment on this dataset?",
+      "annotated_evidence": [
+        "In contrast, we propose in this work HotelRec, a novel large-scale hotel recommendation dataset based on hotel reviews from TripAdvisor, and containing approximately 50 million reviews. A sample review is shown in Figure FIGREF1. To the best of our knowledge, HotelRec is the largest publicly available hotel review dataset (at least 60 times larger than previous datasets). Furthermore, we analyze various aspects of the HotelRec dataset and benchmark the performance of different models on two tasks: rating prediction and recommendation performance. Although reasonable performance is achieved by a state-of-the-art method, there is still room for improvement. We believe that HotelRec will offer opportunities to apply and develop new large recommender systems, and push furthermore the recommendation for hotels, which differs from traditional datasets.",
+        "Furthermore, we analyze various aspects of the HotelRec dataset and benchmark the performance of different models on two tasks: rating prediction and recommendation performance.",
+        "In this section, we first describe two different $k$-core subsets of the HotelRec dataset that we used to evaluate multiple baselines on two tasks: rating prediction and recommendation performance. We then detail the models we employed, and discuss their results.",
+        "Furthermore, we analyze various aspects of the HotelRec dataset and benchmark the performance of different models on two tasks: rating prediction and recommendation performance. Although reasonable performance is achieved by a state-of-the-art method, there is still room for improvement."
+      ],
+      "rewrite_result": {
+        "original_query": "Did they experiment on this dataset?",
+        "rewritten_query": "Did the authors conduct experiments using the HotelRec dataset in the paper 'HotelRec: a Novel Very Large-Scale Hotel Recommendation Dataset'?",
+        "reason": "Clarified 'this dataset' to explicitly refer to the 'HotelRec' dataset mentioned in the paper title from the conversational context while preserving the user's exact intent and terminology.",
+        "latency_ms": 1625.0003000022843,
+        "prompt_tokens": 129,
+        "completion_tokens": 87
+      }
+    },
+    {
+      "question_id": "91e361e85c6d3884694f3c747d61bfcef171bab0",
+      "paper_id": "1909.12079",
+      "paper_title": "Improving Fine-grained Entity Typing with Entity Linking",
+      "original_question": "How do they obtain the entity linking results in their model?",
+      "chat_history": [
+        {
+          "role": "user",
+          "content": "I am reading the paper 'Improving Fine-grained Entity Typing with Entity Linking'."
+        }
+      ],
+      "ambiguous_query": "How do they obtain the entity linking results in their model?",
+      "annotated_evidence": [
+        "Given a piece of text and the span of an entity mention in this text, fine-grained entity typing (FET) is the task of assigning fine-grained type labels to the mention BIBREF0. The assigned labels should be context dependent BIBREF1. For example, in the sentence “Trump threatens to pull US out of World Trade Organization,” the mention “Trump” should be labeled as /person and /person/politician, although Donald Trump also had other occupations such as businessman, TV personality, etc.",
+        "Thus, the use of extra information to help with the classification process becomes very important. In this paper, we improve FET with entity linking (EL). EL is helpful for a model to make typing decisions because if a mention is correctly linked to its target entity, we can directly obtain the type information about this entity in the knowledge base (KB). For example, in the sentence “There were some great discussions on a variety of issues facing Federal Way,” the mention “Federal Way” may be incorrectly labeled as a company by some FET models. Such a mistake can be avoided after linking it to the city Federal Way, Washington. For cases that require the understanding of the context, using entity linking results is also beneficial. In the aforementioned example where “Trump” is the mention, obtaining all the types of Donald Trump in the knowledge base (e.g., politician, businessman, TV personality, etc.) is still informative for inferring the correct type (i.e., politician) that fits the context, since they narrows the possible labels down.",
+        "In this paper, we use a simple EL algorithm that directly links the mention to the entity with the greatest commonness score. Commonness BIBREF17, BIBREF18 is calculated base on the anchor links in Wikipedia. It estimates the probability of an entity given only the mention string. In our FET approach, the commonness score is also used as the confidence on the linking result (i.e., the $\\mathbf {g}$ used in the prediction part of Subsection SECREF5). Within a same document, we also use the same heuristic used in BIBREF19 to find coreferences of generic mentions of persons (e.g., “Matt”) to more specific mentions (e.g., “Matt Damon”).",
+        "Given a piece of text and the span of an entity mention in this text, fine-grained entity typing (FET) is the task of assigning fine-grained type labels to the mention BIBREF0.",
+        "In this paper, we improve FET with entity linking (EL).",
+        "In this paper, we use a simple EL algorithm that directly links the mention to the entity with the greatest commonness score."
+      ],
+      "rewrite_result": {
+        "original_query": "How do they obtain the entity linking results in their model?",
+        "rewritten_query": "How are the entity linking results obtained in the paper 'Improving Fine-grained Entity Typing with Entity Linking'?",
+        "reason": "The user is asking about the specific methodology or source used to obtain entity linking results within the context of the mentioned research paper. The rewritten query resolves the conversational reference while preserving the exact paper title and intent.",
+        "latency_ms": 1662.6299999916228,
+        "prompt_tokens": 131,
+        "completion_tokens": 86
+      }
+    },
+    {
+      "question_id": "6295951fda0cfa2eb4259d544b00bc7dade7c01e",
+      "paper_id": "1909.12079",
+      "paper_title": "Improving Fine-grained Entity Typing with Entity Linking",
+      "original_question": "Which model architecture do they use?",
+      "chat_history": [
+        {
+          "role": "user",
+          "content": "I am reading the paper 'Improving Fine-grained Entity Typing with Entity Linking'."
+        }
+      ],
+      "ambiguous_query": "Which model architecture do they use?",
+      "annotated_evidence": [
+        "Our FET approach is illustrated in Figure FIGREF4. It first constructs three representations: context representation, mention string representation, and KB type representation. Note that the KB type representation is obtained from a knowledge base through entity linking and is independent of the context of the mention.",
+        "FLOAT SELECTED: Figure 1: Our approach. The example sentence is “Earlier on Tuesday, Donald Trump pledged to help hard-hit U.S. farmers caught in the middle of the escalating trade war.” Here, the correct label for the mention Donald Trump should be /person, /person/politician. “[Mention]” is a special token that we use to represent the mention.",
+        "To obtain the context representation, we first use a special token $w_m$ to represent the mention (the token “[Mention]” in Figure FIGREF4). Then, the word sequence of the sentence becomes $w_1,...,w_{p_l-1},w_m,w_{p_l+1},...,w_n$. Their corresponding word embeddings are fed into two layers of BiLSTMs. Let $\\mathbf {h}_m^1$ and $\\mathbf {h}_m^2$ be the output of the first and the second layer of BiLSTMs for $w_m$, respectively. We use $\\mathbf {f}_c=\\mathbf {h}_m^1+\\mathbf {h}_m^2$ as the context representation vector.",
+        "Apart from the three representations, we also obtain the score returned by our entity linking algorithm, which indicates its confidence on the linking result. We denote it as a one dimensional vector $\\mathbf {g}$. Then, we get $\\mathbf {f}=\\mathbf {f}_c\\oplus \\mathbf {f}_s\\oplus \\mathbf {f}_e\\oplus \\mathbf {g}$, where $\\oplus $ means concatenation. $\\mathbf {f}$ is then fed into an MLP that contains three dense layers to obtain $\\mathbf {u}_m$, out final representation for the current mention sample $m$. Let $t_1,t_2,...,t_k$ be all the types in $T$, where $k=|T|$. We embed them into the same space as $\\mathbf {u}_m$ by assigning each of them a dense vector BIBREF15. These vectors are denoted as $\\mathbf {t}_1,...,\\mathbf {t}_k$. Then the score of the mention $m$ having the type $t_i\\in T$ is calculated as the dot product of $\\mathbf {u}_m$ and $\\mathbf {t}_i$:",
+        "Apart from the three representations, we also obtain the score returned by our entity linking algorithm, which indicates its confidence on the linking result. We denote it as a one dimensional vector $\\mathbf {g}$. Then, we get $\\mathbf {f}=\\mathbf {f}_c\\oplus \\mathbf {f}_s\\oplus \\mathbf {f}_e\\oplus \\mathbf {g}$, where $\\oplus $ means concatenation. $\\mathbf {f}$ is then fed into an MLP that contains three dense layers to obtain $\\mathbf {u}_m$, out final representation for the current mention sample $m$. Let $t_1,t_2,...,t_k$ be all the types in $T$, where $k=|T|$. We embed them into the same space as $\\mathbf {u}_m$ by assigning each of them a dense vector BIBREF15.",
+        "To obtain the context representation, we first use a special token $w_m$ to represent the mention (the token “[Mention]” in Figure FIGREF4).",
+        "Their corresponding word embeddings are fed into two layers of BiLSTMs."
+      ],
+      "rewrite_result": {
+        "original_query": "Which model architecture do they use?",
+        "rewritten_query": "What model architecture is used in the paper 'Improving Fine-grained Entity Typing with Entity Linking'?",
+        "reason": "The question is conversational and relies on context ('they use'). The rewritten query makes it self-contained by specifying the exact paper title and retaining the core information request about the model architecture.",
+        "latency_ms": 1121.8755000008969,
+        "prompt_tokens": 126,
+        "completion_tokens": 80
+      }
+    },
+    {
+      "question_id": "3f717e6eceab0a066af65ddf782c1ebc502c28c0",
+      "paper_id": "1909.12079",
+      "paper_title": "Improving Fine-grained Entity Typing with Entity Linking",
+      "original_question": "Which datasets do they evaluate on?",
+      "chat_history": [
+        {
+          "role": "user",
+          "content": "I am reading the paper 'Improving Fine-grained Entity Typing with Entity Linking'."
+        }
+      ],
+      "ambiguous_query": "Which datasets do they evaluate on?",
+      "annotated_evidence": [
+        "We use two datasets: FIGER (GOLD) BIBREF0 and BBN BIBREF5. The sizes of their tag sets are 113 and 47, respectively. FIGER (GOLD) allows mentions to have multiple type paths, but BBN does not. Another commonly used dataset, OntoNotes BIBREF1, is not used since it contains many pronoun and common noun phrase mentions such as “it,” “he,” “a thrift institution,” which are not suitable to directly apply entity linking on.",
+        "We use two datasets: FIGER (GOLD) BIBREF0 and BBN BIBREF5."
+      ],
+      "rewrite_result": {
+        "original_query": "Which datasets do they evaluate on?",
+        "rewritten_query": "What datasets are used for evaluation in the paper 'Improving Fine-grained Entity Typing with Entity Linking'?",
+        "reason": "The original question asks about the evaluation datasets for a specific paper. The rewritten query makes this self-contained by including the paper title while preserving the exact intent and terminology.",
+        "latency_ms": 1496.9727999996394,
+        "prompt_tokens": 126,
+        "completion_tokens": 78
+      }
+    }
+  ]
+}
