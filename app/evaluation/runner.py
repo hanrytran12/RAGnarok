@@ -20,16 +20,20 @@ from app.core.config import Settings, get_settings
 from app.core.exceptions import LLMProviderError
 from app.core.logging import get_logger
 from app.domain.models import DocumentChunk, RetrievedChunk
-from app.evaluation.matching import chunk_matches_evidence, evaluate_evidence_coverage
+from app.evaluation.matching import (
+    evaluate_indexing_coverage,
+    match_chunk_to_evidence,
+)
 from app.evaluation.metrics import (
-    compute_abstention_metrics,
     compute_answer_metrics,
     compute_latency_summary,
     compute_retrieval_metrics,
+    compute_strict_qa_metrics,
 )
 from app.evaluation.qasper import (
     QasperDatasetSplit,
     QasperQuestion,
+    map_evidence_to_block_ids,
     qasper_paper_to_parsed_document,
 )
 from app.generation.abstention import AbstentionPolicy, calibrate_threshold
@@ -170,34 +174,96 @@ def _aggregate_retrieval_metrics(
 def _evaluate_candidates_against_qasper(
     questions: list[QasperQuestion],
     candidates_by_qid: dict[str, list[RetrievedChunk]],
-    ks: tuple[int, ...] = (1, 3, 5, 10),
+    ks: tuple[int, ...] = (1, 3, 5),
+    *,
+    split: QasperDatasetSplit | None = None,
+    paper_id_map: dict[str, str] | None = None,
+    indexed_chunks_by_paper: dict[str, list[DocumentChunk]] | None = None,
+    max_audit_samples: int = 40,
 ) -> tuple[dict[str, float], dict[str, Any]]:
     answerable_rows: list[dict[str, float]] = []
     total_gold = 0
     total_matched_in_top_k = 0
-    max_k = max(ks)
+    total_indexed_matched = 0
+    wrong_paper_filtered = 0
+    ambiguous_match_count = 0
+    method_counts: dict[str, int] = {}
+    fuzzy_audit_samples: list[dict[str, Any]] = []
+    max_k = max(ks) if ks else 5
+    parsed_docs_cache: dict[str, Any] = {}
 
     for q in questions:
         if q.unanswerable or not q.annotated_evidence:
             continue
+
+        evidence_block_map: dict[int, set[str]] | None = None
+        if split is not None and q.paper_id in split.papers:
+            if q.paper_id not in parsed_docs_cache:
+                parsed_docs_cache[q.paper_id] = qasper_paper_to_parsed_document(
+                    split.papers[q.paper_id], paper_id=q.paper_id
+                )
+            evidence_block_map = map_evidence_to_block_ids(
+                parsed_docs_cache[q.paper_id], q.annotated_evidence
+            )
+
         cands = candidates_by_qid.get(q.question_id, [])
-        ranked_matches = [
-            chunk_matches_evidence(c.chunk.text, q.annotated_evidence)
-            for c in cands
-        ]
+        ranked_matches: list[set[int]] = []
+        unique_covered: set[int] = set()
+
+        for cand in cands:
+            detail = match_chunk_to_evidence(
+                cand.chunk,
+                q.paper_id,
+                q.annotated_evidence,
+                paper_id_map=paper_id_map,
+                evidence_block_map=evidence_block_map,
+            )
+            if detail.wrong_paper:
+                wrong_paper_filtered += 1
+                ranked_matches.append(set())
+                continue
+            ranked_matches.append(detail.matched_indices)
+            unique_covered.update(detail.matched_indices)
+            ambiguous_match_count += len(detail.ambiguous_indices)
+            for ev_idx, method in detail.match_methods.items():
+                method_counts[method] = method_counts.get(method, 0) + 1
+                if method in {"substring", "token_recall"} and len(fuzzy_audit_samples) < max_audit_samples:
+                    fuzzy_audit_samples.append(
+                        {
+                            "question_id": q.question_id,
+                            "paper_id": q.paper_id,
+                            "method": method,
+                            "ambiguous": ev_idx in detail.ambiguous_indices,
+                            "evidence": q.annotated_evidence[ev_idx],
+                            "chunk_preview": cand.chunk.text[:220],
+                        }
+                    )
+
         row = compute_retrieval_metrics(
-            ranked_matches, total_relevant=len(q.annotated_evidence), ks=ks
+            ranked_matches[:max_k], total_relevant=len(q.annotated_evidence), ks=ks
         )
         answerable_rows.append(row)
 
-        cov = evaluate_evidence_coverage(
-            [c.chunk.text for c in cands[:max_k]], q.annotated_evidence
-        )
-        total_gold += cov.total_gold
-        total_matched_in_top_k += len(cov.matched_indices)
+        top_unique_covered: set[int] = set()
+        for m in ranked_matches[:max_k]:
+            top_unique_covered.update(m)
+
+        total_gold += len(q.annotated_evidence)
+        total_matched_in_top_k += len(top_unique_covered)
+
+        if indexed_chunks_by_paper is not None:
+            paper_chunks = indexed_chunks_by_paper.get(q.paper_id, [])
+            idx_cov = evaluate_indexing_coverage(
+                paper_chunks,
+                q.paper_id,
+                q.annotated_evidence,
+                paper_id_map=paper_id_map,
+                evidence_block_map=evidence_block_map,
+            )
+            total_indexed_matched += len(idx_cov.matched_indices)
 
     summary = _aggregate_retrieval_metrics(answerable_rows)
-    coverage_stats = {
+    coverage_stats: dict[str, Any] = {
         "answerable_questions_evaluated": len(answerable_rows),
         "total_gold_evidence_passages": total_gold,
         "matched_gold_evidence_in_top_k": total_matched_in_top_k,
@@ -205,7 +271,16 @@ def _evaluate_candidates_against_qasper(
         "gold_evidence_coverage_rate": (
             round(total_matched_in_top_k / total_gold, 4) if total_gold > 0 else 0.0
         ),
+        "wrong_paper_candidates_filtered": wrong_paper_filtered,
+        "ambiguous_evidence_matches": ambiguous_match_count,
+        "match_method_counts": method_counts,
+        "fuzzy_audit_samples": fuzzy_audit_samples,
     }
+    if indexed_chunks_by_paper is not None:
+        coverage_stats["indexing_matched_gold_evidence"] = total_indexed_matched
+        coverage_stats["indexing_gold_evidence_coverage_rate"] = (
+            round(total_indexed_matched / total_gold, 4) if total_gold > 0 else 0.0
+        )
     return summary, coverage_stats
 
 
@@ -379,7 +454,7 @@ class BenchmarkRunner:
 
         try:
             for spec in specs:
-                chunks, _ = _chunk_split(dev_split, spec)
+                chunks, by_paper = _chunk_split(dev_split, spec)
                 vstore, _, idx_stats = self._build_indexes(
                     split_label="dev_chunking",
                     chunks=chunks,
@@ -398,8 +473,13 @@ class BenchmarkRunner:
                     final_top_k=final_top_k,
                     paper_scoped=True,
                 )
+                eval_ks = tuple(k for k in (1, 3, 5, 10) if k <= final_top_k) or (final_top_k,)
                 metrics, cov = _evaluate_candidates_against_qasper(
-                    dev_split.questions, cands, ks=(1, 3, 5)
+                    dev_split.questions,
+                    cands,
+                    ks=eval_ks,
+                    split=dev_split,
+                    indexed_chunks_by_paper=by_paper,
                 )
                 entry = {
                     "chunking_name": spec.name,
@@ -446,7 +526,7 @@ class BenchmarkRunner:
             )
 
         dev_chunks, _ = _chunk_split(dev_split, selected_chunking)
-        test_chunks, _ = _chunk_split(test_split, selected_chunking)
+        test_chunks, test_chunks_by_paper = _chunk_split(test_split, selected_chunking)
 
         # Group configs by embedding_model to share indexes and avoid VRAM thrashing
         embedder_cache: dict[str, Any] = {}
@@ -543,6 +623,7 @@ class BenchmarkRunner:
                 calibrated_thresh = calibrate_threshold(dev_scores, dev_labels)
 
                 # 2. Evaluate TEST split (paper-scoped primary + corpus-wide secondary)
+                eval_ks = tuple(k for k in (1, 3, 5, 10) if k <= final_top_k) or (final_top_k,)
                 test_ret = _build_retriever(cfg, embedder, test_vstore, test_bstore)
                 test_cands_scoped, lat_scoped = self._run_queries(
                     questions=test_split.questions,
@@ -553,7 +634,11 @@ class BenchmarkRunner:
                     paper_scoped=True,
                 )
                 scoped_metrics, scoped_cov = _evaluate_candidates_against_qasper(
-                    test_split.questions, test_cands_scoped, ks=(1, 3, 5, 10)
+                    test_split.questions,
+                    test_cands_scoped,
+                    ks=eval_ks,
+                    split=test_split,
+                    indexed_chunks_by_paper=test_chunks_by_paper,
                 )
 
                 test_cands_corpus, lat_corpus = self._run_queries(
@@ -565,7 +650,11 @@ class BenchmarkRunner:
                     paper_scoped=False,
                 )
                 corpus_metrics, corpus_cov = _evaluate_candidates_against_qasper(
-                    test_split.questions, test_cands_corpus, ks=(1, 3, 5, 10)
+                    test_split.questions,
+                    test_cands_corpus,
+                    ks=eval_ks,
+                    split=test_split,
+                    indexed_chunks_by_paper=test_chunks_by_paper,
                 )
 
                 peak_vram_mb = (
@@ -670,17 +759,23 @@ async def run_stage2_qa_for_config(
     abstention_threshold: float | None = None,
     max_context_tokens: int = 3000,
     request_delay_seconds: float = 0.0,
+    checkpoint_path: str | Path | None = None,
 ) -> dict[str, Any]:
-    """Run grounded LLM answer generation & QA/citation/abstention evaluation for one config."""
+    """Run grounded LLM answer generation & strict R01 QA/citation/abstention evaluation."""
     import asyncio
+
     context_builder = ContextBuilder()
     validator = CitationValidator()
     policy = AbstentionPolicy(min_evidence_score=abstention_threshold)
 
-    answer_metric_rows: list[dict[str, float]] = []
-    pred_abstained: list[bool] = []
-    gold_unanswerable: list[bool] = []
-    citation_validity_rates: list[float] = []
+    ckpt_file = Path(checkpoint_path) if checkpoint_path is not None else None
+    cached_by_qid: dict[str, dict[str, Any]] = {}
+    if ckpt_file is not None and ckpt_file.exists():
+        loaded_ckpt = json.loads(ckpt_file.read_text(encoding="utf-8"))
+        for item in loaded_ckpt.get("records", []):
+            if not item.get("failed"):
+                cached_by_qid[item["question_id"]] = item
+
     gen_latencies: list[float] = []
     prompt_tokens_total = 0
     completion_tokens_total = 0
@@ -688,12 +783,30 @@ async def run_stage2_qa_for_config(
     failures: list[dict[str, str]] = []
     records: list[dict[str, Any]] = []
 
+    def _flush_checkpoint() -> None:
+        if ckpt_file is None:
+            return
+        ckpt_file.parent.mkdir(parents=True, exist_ok=True)
+        ckpt_file.write_text(
+            json.dumps({"config_name": config_name, "records": records}, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+
     for q in questions:
+        if q.question_id in cached_by_qid:
+            rec = dict(cached_by_qid[q.question_id])
+            records.append(rec)
+            if not rec.get("pre_generation_abstained"):
+                attempted_llm_requests += 1
+                if rec.get("latency_ms"):
+                    gen_latencies.append(float(rec["latency_ms"]))
+                prompt_tokens_total += int(rec.get("prompt_tokens") or 0)
+                completion_tokens_total += int(rec.get("completion_tokens") or 0)
+            continue
+
         cands = candidates_by_qid.get(q.question_id, [])
         pre_abstain, reason = policy.should_abstain_pre_generation(cands)
         if pre_abstain:
-            pred_abstained.append(True)
-            gold_unanswerable.append(q.unanswerable)
             records.append(
                 {
                     "question_id": q.question_id,
@@ -702,11 +815,15 @@ async def run_stage2_qa_for_config(
                     "unanswerable_gold": q.unanswerable,
                     "abstained_pred": True,
                     "pre_generation_abstained": True,
+                    "response_classification": "explicit_abstention",
                     "answer": f"INSUFFICIENT_EVIDENCE: {reason}",
+                    "reference_answers": q.reference_answers,
                     "valid_citations": [],
                     "invalid_citations": [],
+                    "failed": False,
                 }
             )
+            _flush_checkpoint()
             continue
 
         context_str, cit_map = context_builder.build(
@@ -739,6 +856,7 @@ async def run_stage2_qa_for_config(
                     "error": str(exc),
                 }
             )
+            _flush_checkpoint()
             continue
 
         gen_latencies.append(resp.latency_ms)
@@ -748,22 +866,26 @@ async def run_stage2_qa_for_config(
             completion_tokens_total += resp.completion_tokens
 
         validation = validator.validate(resp.content, cit_map)
+        is_empty = not resp.content.strip()
         is_abstained = policy.is_llm_abstention(resp.content)
-
-        pred_abstained.append(is_abstained)
-        gold_unanswerable.append(q.unanswerable)
-
-        if not is_abstained and (validation.valid_ids or validation.invalid_ids):
-            citation_validity_rates.append(validation.validity_rate)
+        if is_empty:
+            resp_class = "empty_response"
+        elif is_abstained:
+            resp_class = "explicit_abstention"
+        elif validation.invalid_ids:
+            resp_class = "invalid_citation"
+        elif not validation.valid_ids:
+            resp_class = "missing_citation"
+        else:
+            resp_class = "validly_cited"
 
         ans_metrics: dict[str, float] | None = None
-        if not q.unanswerable and q.reference_answers:
-            ans_metrics = (
-                {"token_f1": 0.0, "rouge_l": 0.0, "exact_match": 0.0}
-                if is_abstained
-                else compute_answer_metrics(resp.content, q.reference_answers)
-            )
-            answer_metric_rows.append(ans_metrics)
+        if (
+            not q.unanswerable
+            and q.reference_answers
+            and resp_class == "validly_cited"
+        ):
+            ans_metrics = compute_answer_metrics(resp.content, q.reference_answers)
 
         records.append(
             {
@@ -772,24 +894,23 @@ async def run_stage2_qa_for_config(
                 "question": q.question,
                 "unanswerable_gold": q.unanswerable,
                 "abstained_pred": is_abstained,
+                "invalid_response": is_empty,
+                "response_classification": resp_class,
                 "answer": resp.content,
                 "reference_answers": q.reference_answers,
                 "valid_citations": validation.valid_ids,
                 "invalid_citations": validation.invalid_ids,
                 "answer_metrics": ans_metrics,
                 "latency_ms": round(resp.latency_ms, 2),
+                "prompt_tokens": resp.prompt_tokens or 0,
+                "completion_tokens": resp.completion_tokens or 0,
                 "failed": False,
             }
         )
+        _flush_checkpoint()
 
-    agg_ans = _aggregate_retrieval_metrics(answer_metric_rows)
-    abst_metrics = compute_abstention_metrics(pred_abstained, gold_unanswerable)
+    strict = compute_strict_qa_metrics(records, questions)
     lat_summary = compute_latency_summary(gen_latencies)
-    cit_valid_rate = (
-        round(sum(citation_validity_rates) / len(citation_validity_rates), 4)
-        if citation_validity_rates
-        else 0.0
-    )
 
     return {
         "config_name": config_name,
@@ -798,11 +919,26 @@ async def run_stage2_qa_for_config(
         "failed_requests": len(failures),
         "failures": failures,
         "abstention_threshold": abstention_threshold,
-        "answerable_token_f1": agg_ans.get("token_f1", 0.0),
-        "answerable_rouge_l": agg_ans.get("rouge_l", 0.0),
-        "answerable_exact_match": agg_ans.get("exact_match", 0.0),
-        "citation_id_validity_rate": cit_valid_rate,
-        "abstention_metrics": {k: round(v, 4) for k, v in abst_metrics.items()},
+        # Strict primary metrics (backward-compatible answerable_* aliases now point cleanly to strict)
+        "answerable_token_f1": strict["strict_token_f1"],
+        "answerable_rouge_l": strict["strict_rouge_l"],
+        "answerable_exact_match": strict["strict_exact_match"],
+        "strict_token_f1": strict["strict_token_f1"],
+        "strict_rouge_l": strict["strict_rouge_l"],
+        "strict_exact_match": strict["strict_exact_match"],
+        "conditional_token_f1": strict["conditional_token_f1"],
+        "conditional_rouge_l": strict["conditional_rouge_l"],
+        "conditional_exact_match": strict["conditional_exact_match"],
+        "conditional_answerable_count": strict["conditional_answerable_count"],
+        "answerable_response_rate": strict["answerable_response_rate"],
+        "request_success_rate": strict["request_success_rate"],
+        "generation_failure_rate": strict["generation_failure_rate"],
+        "citation_id_validity_rate": strict["citation_metrics"]["citation_id_validity"],
+        "citation_metrics": strict["citation_metrics"],
+        "abstention_metrics": strict["abstention_metrics"],
+        "outcome_counts": strict["outcome_counts"],
+        "denominators": strict["denominators"],
+        "by_answer_type": strict["by_answer_type"],
         "generation_latency": {k: round(v, 2) for k, v in lat_summary.items()},
         "token_usage": {
             "prompt_tokens": prompt_tokens_total,

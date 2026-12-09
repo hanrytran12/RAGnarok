@@ -73,6 +73,7 @@ class DocumentChunk(BaseModel):
     document_title: str | None = None
     text: str
     section_path: list[str] = Field(default_factory=list)
+    source_block_ids: list[str] = Field(default_factory=list)
     page_start: int | None = None
     page_end: int | None = None
     block_type: str = "paragraph"
@@ -114,6 +115,7 @@ class RetrievalTrace(BaseModel):
     """Diagnostic trace returned alongside RAG responses."""
 
     retrieval_mode: str
+    retrieval_profile: str | None = None
     reranker_enabled: bool
     original_query: str
     translated_query: str | None = None
@@ -122,8 +124,16 @@ class RetrievalTrace(BaseModel):
     returned_count: int = 0
     valid_citation_ids: list[str] = Field(default_factory=list)
     invalid_citation_ids: list[str] = Field(default_factory=list)
+    response_classification: str | None = None
+    citation_repair_attempted: bool = False
+    citation_repair_succeeded: bool = False
+    citation_repair_latency_ms: float = 0.0
+    citation_repair_tokens: int = 0
     top_score: float | None = None
     abstention_threshold: float | None = None
+    abstention_profile_id: str | None = None
+    abstention_calibrated: bool = False
+    abstention_warning: str | None = None
     latencies_ms: dict[str, float] = Field(default_factory=dict)
 
 

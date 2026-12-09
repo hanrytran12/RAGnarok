@@ -50,6 +50,7 @@ class RecursiveCharacterChunker:
                         document_title=document.title,
                         text=cleaned,
                         section_path=list(block.section_path),
+                        source_block_ids=[block.block_id],
                         page_start=block.location.page_start,
                         page_end=block.location.page_end,
                         block_type=block.block_type,

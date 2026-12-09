@@ -67,6 +67,7 @@ class StructureAwareTokenChunker:
         document: ParsedDocument,
         text: str,
         section_path: list[str],
+        source_block_ids: list[str],
         page_start: int | None,
         page_end: int | None,
         block_type: str,
@@ -85,6 +86,7 @@ class StructureAwareTokenChunker:
                 document_title=document.title,
                 text=cleaned,
                 section_path=list(section_path),
+                source_block_ids=list(source_block_ids),
                 page_start=page_start,
                 page_end=page_end,
                 block_type=block_type,
@@ -108,11 +110,13 @@ class StructureAwareTokenChunker:
             page_start, page_end = _merge_page_span(buffer_blocks)
             types = {b.block_type for b in buffer_blocks}
             dominant_type = buffer_blocks[0].block_type if len(types) == 1 else "paragraph"
+            block_ids = [b.block_id for b in buffer_blocks]
             self._emit_chunk(
                 chunks=chunks,
                 document=document,
                 text=combined_text,
                 section_path=list(buffer_section or []),
+                source_block_ids=block_ids,
                 page_start=page_start,
                 page_end=page_end,
                 block_type=dominant_type,
@@ -146,6 +150,7 @@ class StructureAwareTokenChunker:
                         document=document,
                         text=part,
                         section_path=list(sec_key),
+                        source_block_ids=[block.block_id],
                         page_start=block.location.page_start,
                         page_end=block.location.page_end,
                         block_type=block.block_type,

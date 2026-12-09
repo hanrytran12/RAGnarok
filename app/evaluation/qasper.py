@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import random
 import tarfile
@@ -163,12 +164,17 @@ def sample_qasper_subset(
     max_answerable: int,
     max_unanswerable: int,
     seed: int = 42,
+    excluded_paper_ids: set[str] | None = None,
+    excluded_question_ids: set[str] | None = None,
 ) -> QasperDatasetSplit:
     """Deterministically sample answerable and unanswerable QAs at the paper level."""
     raw_text = Path(json_path).read_text(encoding="utf-8")
     raw_papers: dict[str, dict[str, Any]] = json.loads(raw_text)
 
-    ordered_pids = sorted(raw_papers.keys())
+    blocked_papers = excluded_paper_ids or set()
+    blocked_qids = excluded_question_ids or set()
+
+    ordered_pids = [pid for pid in sorted(raw_papers.keys()) if pid not in blocked_papers]
     rng = random.Random(seed)
     rng.shuffle(ordered_pids)
 
@@ -190,7 +196,7 @@ def sample_qasper_subset(
         for qa in paper.get("qas") or []:
             qid = str(qa.get("question_id") or "")
             q_text = (qa.get("question") or "").strip()
-            if not qid or not q_text:
+            if not qid or not q_text or qid in blocked_qids:
                 continue
 
             is_unans, refs, evidences, a_types = _extract_answer_payload(qa)
@@ -257,6 +263,107 @@ def save_qasper_split(split: QasperDatasetSplit, output_path: str | Path) -> Pat
 def load_qasper_split(split_path: str | Path) -> QasperDatasetSplit:
     raw = Path(split_path).read_text(encoding="utf-8")
     return QasperDatasetSplit.model_validate_json(raw)
+
+
+def map_evidence_to_block_ids(
+    paper_doc: ParsedDocument,
+    evidence_list: list[str],
+    *,
+    min_substring_chars: int = 40,
+) -> dict[int, set[str]]:
+    """Map annotated evidence passages to source block_ids inside the same ParsedDocument."""
+    from app.evaluation.matching import normalize_text
+
+    normalized_blocks = [
+        (block.block_id, normalize_text(block.text))
+        for block in paper_doc.blocks
+        if block.text and block.text.strip()
+    ]
+    mapping: dict[int, set[str]] = {}
+    for ev_idx, ev_text in enumerate(evidence_list):
+        norm_ev = normalize_text(ev_text)
+        if not norm_ev:
+            continue
+        matched_ids: set[str] = set()
+        for block_id, norm_blk in normalized_blocks:
+            if not norm_blk:
+                continue
+            if (
+                norm_ev == norm_blk
+                or (len(norm_ev) >= min_substring_chars and norm_ev in norm_blk)
+                or (len(norm_blk) >= min_substring_chars and norm_blk in norm_ev)
+            ):
+                matched_ids.add(block_id)
+        if matched_ids:
+            mapping[ev_idx] = matched_ids
+    return mapping
+
+
+def _answer_type_distribution(split: QasperDatasetSplit) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for q in split.questions:
+        for t in q.answer_types:
+            counts[t] = counts.get(t, 0) + 1
+    return dict(sorted(counts.items()))
+
+
+def build_split_manifest(
+    splits: dict[str, tuple[Path, str, str]],
+) -> dict[str, Any]:
+    """Verify strict paper & question-ID isolation across splits and emit manifest metadata."""
+    loaded: dict[str, tuple[QasperDatasetSplit, Path, str, str]] = {}
+    seen_papers: dict[str, str] = {}
+    seen_qids: dict[str, str] = {}
+
+    for label, (path, role, note) in splits.items():
+        sp = load_qasper_split(path)
+        for pid in sp.paper_ids:
+            if pid in seen_papers:
+                raise RuntimeError(
+                    f"Paper overlap detected between '{seen_papers[pid]}' and '{label}': {pid}"
+                )
+            seen_papers[pid] = label
+        for q in sp.questions:
+            if q.question_id in seen_qids:
+                raise RuntimeError(
+                    f"Question ID overlap between '{seen_qids[q.question_id]}' and '{label}': {q.question_id}"
+                )
+            seen_qids[q.question_id] = label
+        loaded[label] = (sp, path, role, note)
+
+    entries: dict[str, Any] = {}
+    for label, (sp, path, role, note) in loaded.items():
+        sha256 = hashlib.sha256(path.read_bytes()).hexdigest()
+        entries[label] = {
+            "path": str(path).replace("\\", "/"),
+            "role": role,
+            "note": note,
+            "dataset_version": sp.dataset_version,
+            "license": sp.license,
+            "seed": sp.seed,
+            "sha256": sha256,
+            "total_papers": sp.total_papers,
+            "total_questions": sp.total_questions,
+            "answerable_count": sp.answerable_count,
+            "unanswerable_count": sp.unanswerable_count,
+            "answer_type_distribution": _answer_type_distribution(sp),
+        }
+
+    return {
+        "dataset_name": "allenai/qasper",
+        "dataset_version": QASPER_VERSION,
+        "license": QASPER_LICENSE,
+        "paper_overlap_verified_zero": True,
+        "question_id_overlap_verified_zero": True,
+        "inclusion_criteria": (
+            "Questions with unanimous annotator answerability and at least one reference answer + evidence "
+            "for answerable entries, or unanimous unanswerable=True."
+        ),
+        "exclusion_criteria": (
+            "Mixed annotator disagreement on answerability or answerable entries missing reference/evidence."
+        ),
+        "splits": entries,
+    }
 
 
 def qasper_paper_to_parsed_document(

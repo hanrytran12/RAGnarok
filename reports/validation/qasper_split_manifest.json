@@ -1,0 +1,68 @@
+{
+  "dataset_name": "allenai/qasper",
+  "dataset_version": "0.3.0",
+  "license": "CC BY 4.0",
+  "paper_overlap_verified_zero": true,
+  "question_id_overlap_verified_zero": true,
+  "inclusion_criteria": "Questions with unanimous annotator answerability and at least one reference answer + evidence for answerable entries, or unanimous unanswerable=True.",
+  "exclusion_criteria": "Mixed annotator disagreement on answerability or answerable entries missing reference/evidence.",
+  "splits": {
+    "dev": {
+      "path": "data/qasper/splits/dev.json",
+      "role": "development",
+      "note": "Used for chunking study and abstention threshold calibration.",
+      "dataset_version": "0.3.0",
+      "license": "CC BY 4.0",
+      "seed": 42,
+      "sha256": "5515883ee73239820ca1a018dd7dc4aa1e3c305254ca706a6477c214baba0a34",
+      "total_papers": 31,
+      "total_questions": 75,
+      "answerable_count": 60,
+      "unanswerable_count": 15,
+      "answer_type_distribution": {
+        "abstractive": 25,
+        "boolean": 7,
+        "extractive": 45,
+        "unanswerable": 15
+      }
+    },
+    "inspected_regression": {
+      "path": "data/qasper/splits/test.json",
+      "role": "inspected_regression",
+      "note": "Historical V1 evaluation split; inspected during manual faithfulness audit (no longer untouched held-out).",
+      "dataset_version": "0.3.0",
+      "license": "CC BY 4.0",
+      "seed": 42,
+      "sha256": "db6d414328e4a177f68ace184f74485bedfe1d5c253f3abd05698b2ce219a3db",
+      "total_papers": 34,
+      "total_questions": 100,
+      "answerable_count": 80,
+      "unanswerable_count": 20,
+      "answer_type_distribution": {
+        "abstractive": 42,
+        "boolean": 19,
+        "extractive": 53,
+        "unanswerable": 20
+      }
+    },
+    "fresh_held_out": {
+      "path": "data/qasper/splits/fresh_test.json",
+      "role": "fresh_held_out",
+      "note": "Untouched QASPER test papers/questions sampled strictly disjointly from dev and inspected_regression.",
+      "dataset_version": "0.3.0",
+      "license": "CC BY 4.0",
+      "seed": 2026,
+      "sha256": "c5e3e2f2a873c292dda6ebae5558c6c9ebea6f4b7161bb007017626f952f6f62",
+      "total_papers": 36,
+      "total_questions": 100,
+      "answerable_count": 80,
+      "unanswerable_count": 20,
+      "answer_type_distribution": {
+        "abstractive": 31,
+        "boolean": 8,
+        "extractive": 66,
+        "unanswerable": 20
+      }
+    }
+  }
+}

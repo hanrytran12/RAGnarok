@@ -37,6 +37,7 @@ def _serialize_metadata(chunk: DocumentChunk) -> dict[str, Any]:
         "document_id": chunk.document_id,
         "document_title": chunk.document_title or "",
         "section_path_json": json.dumps(chunk.section_path, ensure_ascii=False),
+        "source_block_ids_json": json.dumps(chunk.source_block_ids, ensure_ascii=False),
         "page_start": chunk.page_start if chunk.page_start is not None else -1,
         "page_end": chunk.page_end if chunk.page_end is not None else -1,
         "block_type": chunk.block_type,
@@ -52,6 +53,8 @@ def _deserialize_chunk(
 ) -> DocumentChunk:
     raw_section = metadata.get("section_path_json")
     section_path = json.loads(raw_section) if raw_section else []
+    raw_blocks = metadata.get("source_block_ids_json")
+    source_block_ids = json.loads(raw_blocks) if raw_blocks else []
     page_start = int(metadata.get("page_start", -1))
     page_end = int(metadata.get("page_end", -1))
     title = str(metadata.get("document_title") or "").strip() or None
@@ -62,6 +65,7 @@ def _deserialize_chunk(
         document_title=title,
         text=text,
         section_path=section_path,
+        source_block_ids=source_block_ids,
         page_start=page_start if page_start >= 0 else None,
         page_end=page_end if page_end >= 0 else None,
         block_type=str(metadata.get("block_type", "paragraph")),
