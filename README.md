@@ -1,164 +1,97 @@
-# RAGnarok — Evidence-Grounded Scientific Research Paper Assistant
+# PaperLens
 
-RAGnarok is an evidence-grounded Retrieval-Augmented Generation (RAG) Research Paper Assistant designed for reading, understanding, and querying English scientific research papers in PDF format, with support for both **English and Vietnamese questions**, section-and-page traceable citations (`[C1]`, `[C2]`, ...), and calibrated insufficient-evidence abstention.
+**Evidence-Grounded Scientific Research Paper Assistant**
 
-This repository is an incremental, tested upgrade over the original ~250-LOC FastAPI RAG prototype (`6de7356`), preserving the Research Paper Assistant identity and FastAPI API surface while fixing critical retrieval/safety defects and introducing scientific PDF parsing, structure-aware chunking, multilingual dense + sparse hybrid retrieval, cross-encoder re-ranking, and reproducible QASPER benchmarking.
+**PaperLens** is a local-first Retrieval-Augmented Generation (RAG) assistant built for students, researchers, and engineers reading English academic PDFs. It supports both **English and Vietnamese queries**, preserves section-and-page provenance across complex multi-column papers, enforces inline citations (`[C1]`, `[C2]`, ...) resolved to retrieved evidence chunks, and abstains explicitly (`INSUFFICIENT_EVIDENCE`) rather than fabricating unsupported claims.
 
----
-
-## 1. Project Overview
-
-Academic papers combine multi-column layouts, nested section hierarchies, tables, figure captions, equations, and domain-specific terminology (model names, dataset identifiers, acronyms, and numerical metrics). A naive prototype using `PyPDFLoader`, fixed character splits, English-only 384d embeddings (`all-MiniLM-L6-v2`), and unvalidated generation struggles with cross-lingual Vietnamese queries, loses structural provenance, and risks fabricating unsupported claims.
-
-RAGnarok upgrades that pipeline incrementally without introducing multi-agent loops or unnecessary microservice infrastructure:
-
-- **Scientific Document Intelligence:** `DoclingParser` primary structural extraction with graceful `PyPDFParser` fallback into a parser-independent `ParsedDocument` domain model, followed by `StructureAwareTokenChunker` (`512` tokens, `64` token overlap).
-- **Multilingual Hybrid Retrieval & Re-ranking:** Isolated `BAAI/bge-m3` (`1024d`, `fp16`) cosine collections in ChromaDB fused with scientific-tokenized BM25 via Reciprocal Rank Fusion (RRF, `k=60`), re-ranked by PyTorch `BAAI/bge-reranker-v2-m3` (`fp16`, `torch.inference_mode()`).
-- **Grounded Generation & Traceable Citations:** Deduplicated context assembly within a configurable token budget, untrusted-data prompt framing, structured citation resolution (`[C#]` -> `document_id`, `section_path`, `page_start`–`page_end`, `chunk_id`, `evidence_text`), and dev-calibrated abstention (`INSUFFICIENT_EVIDENCE:`).
-- **Dual LLM Backend:** Async `httpx` client supporting both OpenAI-compatible endpoints (verified with Google Gemini `gemini-3.5-flash-lite`) and local Ollama instances (`qwen3:8b`).
+[Overview](#overview) · [Key Capabilities](#key-capabilities) · [Architecture](#architecture) · [Quick Start](#quick-start) · [API Reference](#api-reference--examples) · [Benchmarks](#evaluation--benchmark-results) · [Configuration & Privacy](#configuration--privacy) · [Limitations](#limitations--roadmap)
 
 ---
 
-## 2. Research Paper Assistant Use Cases
+## Overview
 
-RAGnarok is built specifically for students, researchers, and engineers reading scientific PDFs:
+Scientific papers mix multi-column layouts, nested headings, tables, figure captions, equations, and exact identifiers (model names, dataset versions, hyperparameters, and metrics). Conventional character-split RAG pipelines with English-only embeddings often lose reading order, fail on cross-lingual Vietnamese queries, mix incompatible index configurations, or emit unverified citations.
 
-- **Understanding Methodology & Architecture:** Ask targeted questions about model formulations, attention scaling, loss functions, or training setups with exact section and page citations.
-- **Cross-Lingual Paper Comprehension (Vietnamese -> English):** Ask technical questions in Vietnamese against uploaded English PDFs using multilingual dense embeddings (`BAAI/bge-m3`) and optional BM25 English query translation.
-- **Extracting Findings, Benchmarks & Datasets:** Retrieve tables, experimental metrics, and dataset construction details preserved by Docling layout analysis and structure-aware chunking.
-- **Identifying Limitations & Unanswered Questions:** Receive explicit `INSUFFICIENT_EVIDENCE` abstentions rather than fabricated claims when a paper does not specify requested details (e.g., missing hyperparameters or out-of-scope languages).
+PaperLens addresses these failure modes with a transparent, single-service FastAPI pipeline designed to stay lightweight enough for a **4 GB VRAM laptop GPU** (NVIDIA RTX 3050) while also running cleanly in **CPU-only** environments:
+
+- Parses multi-column academic PDFs with structural layout awareness (`Docling` with automatic `PyPDF` fallback).
+- Preserves section hierarchy and page numbers inside token-bounded chunks (`tiktoken` `cl100k_base`).
+- Combines multilingual dense vectors (`BAAI/bge-m3`), scientific-tokenized BM25, Reciprocal Rank Fusion (RRF), and a PyTorch cross-encoder reranker (`BAAI/bge-reranker-v2-m3`).
+- Validates every generated inline `[C#]` marker against retrieved evidence, performs at most one bounded citation repair call when needed, and applies retriever-specific abstention thresholds calibrated on QASPER development data.
 
 ---
 
-## 3. Architecture
+## Key Capabilities
+
+- **Scientific Document Intelligence & Structure-Aware Chunking:**
+  - `DoclingParser` (`docling==2.157.0`, `do_ocr=false` for born-digital PDFs) extracts reading order, section headers, paragraphs, Markdown tables, and figure captions into a parser-agnostic `ParsedDocument` model, falling back transparently to `PyPDFParser` (`pypdf==7.3.1`) on failure without inventing missing section titles or pages.
+  - `StructureAwareTokenChunker` groups blocks within matching `section_path` boundaries up to `512` tokens (`64`-token overlap) so unrelated sections are not merged unnecessarily, while keeping `RecursiveBaselineChunker` (`1000`/`200`) configurable for controlled comparison.
+- **Deterministic Index Fingerprinting & Safe Ingestion:**
+  - A 15-field SHA-256 `IndexConfigFingerprint` ([`app/core/index_fingerprint.py`](app/core/index_fingerprint.py)) hashes parser backend/version/OCR settings, chunking strategy/size/overlap/tokenizer, embedding model/dimension/normalization, similarity metric, sparse tokenizer, and schema version (`2.0`) to isolate incompatible ChromaDB collections automatically.
+  - Upload endpoints sanitize client filenames, validate `.pdf` extension and `%PDF-` magic bytes, enforce a `25 MB` limit, stage files via UUID names cleaned up in `finally`, offload blocking work via `asyncio.to_thread`, serialize identical `(content_hash, collection_name)` uploads with per-document `asyncio.Lock`, purge obsolete chunks on `?force_reindex=true`, and roll back ChromaDB on BM25 persistence failure.
+- **Multilingual Hybrid Retrieval & PyTorch Cross-Encoder Re-ranking:**
+  - ChromaDB persistent cosine collections (`similarity = 1.0 - cosine_distance`) using `BAAI/bge-m3` (`1024d`, `fp16`) fuse via weighted RRF (`k=60`) with `scientific_tokenize` + Lucene-floored BM25 (`_NonNegativeBM25Okapi`, safe even on single-chunk scoped documents).
+  - `CrossEncoderReranker` scores `(query, chunk)` pairs via explicit PyTorch `AutoTokenizer` + `AutoModelForSequenceClassification` (`BAAI/bge-reranker-v2-m3`, `model.eval()`, `fp16`, `torch.inference_mode()`), with optional language-aware routing profiles (`english_hybrid_rerank`, `vietnamese_en`, `multilingual_dense`, `fast_bm25`, `auto_language`, `custom`).
+- **Evidence Grounding, Citation Enforcement & Calibrated Abstention:**
+  - Two-level token budgeting ([`app/generation/context_builder.py`](app/generation/context_builder.py)) deducts system instructions, user query, history, separators, and XML escaping overhead before packing `<evidence id="C#">` blocks.
+  - `CitationValidator` classifies outputs into `validly_cited`, `missing_citation`, `invalid_citation`, `explicit_abstention`, or `empty_response`. Missing or unresolved `[C#]` outputs trigger at most **one** bounded repair pass over the exact same retrieved evidence, failing closed to `type="insufficient_evidence"` if grounding still fails.
+  - `AbstentionProfileRegistry` ([`configs/abstention_profiles.json`](configs/abstention_profiles.json)) binds dev-calibrated score thresholds to compatible retrieval distributions (`dense`, `rrf`, `bm25`, `reranker_sigmoid`) and refuses to silently apply thresholds across incompatible score scales.
+- **Dual Async LLM Backend:**
+  - Async `httpx` providers supporting OpenAI-compatible endpoints (live-verified with Google Gemini `gemini-3.5-flash-lite`) and local Ollama servers (`qwen3:8b`).
+
+---
+
+## Architecture
 
 ```mermaid
 flowchart TD
-    U["Client PDF Upload (POST /upload)"] --> VAL["Upload Guardrails: Filename Sanitize + %PDF- Magic Bytes + Size Cap"]
-    VAL --> DEDUP["SHA-256 Registry Check (SQLite)"]
-    DEDUP -->|New Document| PARSE["PDF Parser: Docling Primary / PyPDF Fallback"]
+    U["Client PDF Upload (POST /upload)"] --> VAL["Upload Guardrails: Sanitize Filename + %PDF- Check + Size Limit"]
+    VAL --> LOCK["Per-Document Lock + SQLite SHA-256 Registry"]
+    LOCK -->|New or Reindex| PARSE["PDF Parser: Docling Primary / PyPDF Fallback"]
     PARSE --> MODEL["Normalized ParsedDocument (Sections, Blocks, Pages)"]
     MODEL --> CHUNK["Structure-Aware Token Chunker (512 tok / 64 overlap)"]
-    CHUNK --> EMB["Embedding Provider (BAAI/bge-m3 fp16 / MiniLM Baseline)"]
-    CHUNK --> BM25I["BM25 Index Builder (Scientific Tokenizer)"]
-    EMB --> CHROMA["ChromaDB Cosine Collection (Isolated by Model+Dim+Chunking)"]
+    CHUNK --> EMB["Embedding Provider (BAAI/bge-m3 fp16 / MiniLM)"]
+    CHUNK --> BM25I["Sparse Builder (Scientific Tokenizer + NonNegative BM25)"]
+    EMB --> CHROMA["ChromaDB Cosine Collection (Isolated by 15-Field Fingerprint)"]
     BM25I --> BM25F["Persisted JSON BM25 Index"]
 
-    Q["User Query EN/VI (POST /chat)"] --> OPT["Optional P1: Single-Call Query Rewrite / VI->EN BM25 Translation"]
-    OPT --> RET["Hybrid RRF Retriever (Dense k=20 + Sparse k=20, rrf_k=60)"]
+    Q["User Query EN/VI (POST /chat)"] --> PROF["Retrieval Profile & Optional Single-Call Query Translation/Rewrite"]
+    PROF --> RET["Hybrid RRF Retriever (Dense k=20 + Sparse k=20, rrf_k=60)"]
     CHROMA --> RET
     BM25F --> RET
-    RET --> RERANK["Cross-Encoder Reranker (BAAI/bge-reranker-v2-m3 fp16 / PyTorch)"]
-    RERANK --> ABST["Abstention Policy (Empty / Dev-Calibrated Threshold Check)"]
-    ABST -->|Below Threshold| NOEV["Structured Abstention Response (type=insufficient_evidence)"]
-    ABST -->|Sufficient Evidence| CTX["Context Builder (Deduplicate + Token Budget + [C1..Ck])"]
-    CTX --> LLM["Async Dual LLM Provider (Gemini OpenAI-Compatible / Ollama)"]
-    LLM --> CVAL["Citation Validator (Valid IDs vs Hallucinated IDs)"]
-    CVAL --> RESP["Structured ChatResponse (Answer + Resolved Citations + RetrievalTrace)"]
+    RET --> RERANK["Cross-Encoder Reranker (BAAI/bge-reranker-v2-m3 fp16 PyTorch)"]
+    RERANK --> ABST["Calibrated Abstention Check (Profile-Matched Threshold)"]
+    ABST -->|Below Threshold / Empty| NOEV["Structured Abstention (type=insufficient_evidence)"]
+    ABST -->|Sufficient Evidence| CTX["Budgeted Context Builder (Dedup + Escaping + C1..Ck Tags)"]
+    CTX --> LLM["Async LLM Provider (Gemini OpenAI-Compatible / Local Ollama)"]
+    LLM --> CVAL["Citation Validator (+ Max-1 Bounded Repair Pass)"]
+    CVAL --> RESP["Structured ChatResponse (Answer + Resolved Citations + Trace)"]
 ```
 
 ### Repository Layout
 
-- `app/api/endpoints/` — FastAPI routes (`/upload`, `/chat`, `/health`)
-- `app/core/` — `Settings` (`pydantic-settings`), structured logging, standard exception handlers, lazy DI wiring
-- `app/domain/` — Typed domain models (`ParsedDocument`, `DocumentChunk`, `RetrievedChunk`, `Citation`, `RetrievalTrace`, `ChatResponse`)
-- `app/parsers/` — `DoclingParser`, `PyPDFParser`, `ParserFactory` (+ legacy compatibility wrapper in `app/utils/pdf_parser.py`)
-- `app/chunking/` — `StructureAwareTokenChunker`, `RecursiveBaselineChunker`, `ChunkerFactory`
-- `app/retrieval/` — `SentenceTransformerEmbeddingProvider`, `scientific_tokenize`, `DenseRetriever`, `SparseBM25Retriever`, `HybridRRFRetriever`, PyTorch `CrossEncoderReranker`, `QueryTranslator`
-- `app/repositories/` — Native ChromaDB `VectorStoreRepository`, `BM25IndexRepository`, SQLite `DocumentRegistry`
-- `app/generation/` — `ContextBuilder`, untrusted-data prompt builder, `CitationValidator`, `AbstentionPolicy`, `QueryRewriter`
-- `app/evaluation/` — QASPER v0.3 loader/sampler, evidence substring/token-overlap matcher, retrieval/QA/abstention metrics, `BenchmarkRunner`
-- `scripts/` & `configs/benchmarks/` — Reproducible dataset preparation and benchmark runners
-- `reports/benchmarks/` — Machine-readable JSON results, Markdown tables, and manual faithfulness audit
+- `app/api/endpoints/` — FastAPI routes (`/`, `/health`, `/upload`, `/chat`) with uniform JSON error handling (`PaperLensError`).
+- `app/core/` — Typed `pydantic-settings` configuration (`Settings`), 15-field `IndexConfigFingerprint`, rotating logging, lazy thread-safe DI wiring.
+- `app/domain/` — Typed schemas (`ParsedDocument`, `DocumentSection`, `DocumentBlock`, `DocumentChunk`, `RetrievedChunk`, `Citation`, `RetrievalTrace`, `ChatResponse`).
+- `app/parsers/` & `app/chunking/` — `DoclingParser`, `PyPDFParser`, `StructureAwareTokenChunker`, `RecursiveBaselineChunker`, and factories.
+- `app/retrieval/` — Embedding providers, `scientific_tokenize`, dense/sparse/RRF retrievers, PyTorch `CrossEncoderReranker`, query translation, and deterministic retrieval profiles.
+- `app/repositories/` — Native ChromaDB `VectorStoreRepository`, thread-safe JSON `BM25IndexRepository`, SQLite `DocumentRegistry` (`pending`/`completed`/`failed`).
+- `app/generation/` & `app/services/` — Budgeted `ContextBuilder`, untrusted-data prompts, `CitationValidator`, `AbstentionProfileRegistry`, single-call `QueryRewriter`, `DocumentService`, `ChatService`, async LLM clients.
+- `app/evaluation/` & `scripts/` — QASPER v0.3 loader and paper-disjoint sampler, document-aware evidence matching, strict 9-category QA + novelty-gain retrieval metrics, calibration/benchmark runners, and VI audit helpers.
+- `configs/`, `tests/`, `docs/`, `reports/` — Calibrated abstention profiles, unit/integration/CUDA smoke tests, technical documentation, and reproducible benchmark JSON/Markdown reports.
 
 ---
 
-## 4. Core Features
+## Quick Start
 
-| Feature ID | Capability | Status Summary |
-|---|---|---|
-| **F01** | Security, Config & Foundation | UUID temp uploads, path traversal stripping, `%PDF-` magic-byte check, size cap, SHA-256 SQLite dedup, non-blocking `asyncio.to_thread` |
-| **F02** | Baseline & QASPER v0.3 Benchmark | Direct QASPER v0.3 downloader (`CC BY 4.0`), paper-disjoint `dev` (31 papers / 75 Qs) & `test` (34 papers / 100 Qs) splits |
-| **F03** | Scientific PDF Parsing | `DoclingParser` layout/table/caption extraction (`docling_enable_ocr=false`) with automatic fallback to `PyPDFParser` |
-| **F04** | Structure-Aware Chunking | `tiktoken` (`cl100k_base`) token-bounded section chunker preserving `section_path`, page span, and deterministic `chunk_id` |
-| **F05** | Multilingual Embeddings | `BAAI/bge-m3` (`1024d`, `fp16`) alongside `all-MiniLM-L6-v2` (`384d` baseline) in dimension-isolated collections |
-| **F06** | BM25 & Hybrid Retrieval | `scientific_tokenize` + `_NonNegativeBM25Okapi` (Lucene IDF floor) + Reciprocal Rank Fusion (`k=60`) |
-| **F07** | Cross-Encoder Re-ranking | Direct PyTorch `AutoTokenizer` + `AutoModelForSequenceClassification` for `BAAI/bge-reranker-v2-m3` (`eval()`, `inference_mode()`) |
-| **F08** | Grounding, Citations & Abstention | Context deduplication, `[C1..Ck]` ID validation, untrusted-evidence prompt framing, pre- and post-generation abstention |
-| **F09** | Ablation & Error Analysis | Stage 1 chunking + A–E retrieval (paper-scoped & corpus-wide), Stage 2 Gemini QA, real PDF E2E, and 18-item manual faithfulness audit |
-| **F10** | Cross-Lingual VI -> EN QA *(P1)* | Multilingual BGE-M3 dense retrieval, optional Gemini VI -> EN BM25 query translation, 35-question aligned VI/EN dataset *(pending native human review)* |
-| **F11** | Single-Call Query Rewriting *(P1)* | Optional context-aware rewrite with 1-call cap and trace logging (disabled by default based on negative paper-scoped empirical delta) |
+### Tested Hardware & Environments
 
----
+- **GPU Workstation (Windows 11):** Intel Core i5-11400H (`~16 GB` RAM), NVIDIA GeForce RTX 3050 Laptop GPU (`4 GB` VRAM), Python `3.11.9`, `torch==2.6.0+cu124`. Co-running `BAAI/bge-m3` + `BAAI/bge-reranker-v2-m3` in `fp16` (`batch_size=8`, `max_length=512`) peaks at **`2264.3 MB`** VRAM.
+- **CPU-Only Clean Install Verified:** Isolated fresh Python `3.11` venv verified on `torch==2.15.0+cpu` (`77` fast tests, `ruff`, and `/health` `200 OK` recorded in [`reports/validation/clean_env_check.json`](reports/validation/clean_env_check.json)).
 
-## 5. Scientific Document Processing Pipeline
+### 1. Cross-Platform CPU-Only Installation (Recommended for Dev / CI / CPU Hosts)
 
-1. **Upload Validation & Deduplication (`app/services/document_service.py`):**
-   - Strips directory paths from user-supplied filenames, enforces `.pdf` suffix, streams chunks into a UUID filename under `TEMP_DIR`, checks `%PDF-` magic bytes, enforces `MAX_UPLOAD_SIZE_MB`, computes SHA-256, and skips duplicate indexing per `(content_hash, collection_name)` unless `force_reindex=true`.
-   - Guarantees temp file deletion in a `finally` block and offloads CPU/GPU ingestion via `asyncio.to_thread`.
-
-2. **Parser Abstraction (`app/parsers/`):**
-   - `DoclingParser` (`docling==2.157.0`) extracts multi-column reading order, section headers (`SectionHeaderItem`), paragraphs (`TextItem`), table grids exported to Markdown (`TableItem`), and figure captions (`List[PictureItem]/Caption`) into `ParsedDocument`, keeping `docling_enable_ocr=false` for born-digital PDFs. Any runtime error triggers a logged warning and transparent fallback to `PyPDFParser`.
-   - Page numbers come strictly from parser provenance (`prov[0].page_no`); missing sections remain `[]` rather than being invented.
-
-3. **Chunking (`app/chunking/`):**
-   - **Baseline (`RecursiveBaselineChunker`):** `RecursiveCharacterTextSplitter` (`chunk_size=1000`, `chunk_overlap=200`).
-   - **Upgraded (`StructureAwareTokenChunker`):** Groups sequential blocks within the same `section_path` up to `STRUCTURE_CHUNK_TOKENS=512` with `STRUCTURE_CHUNK_OVERLAP_TOKENS=64` (`tiktoken` `cl100k_base`) without merging unrelated sections unless oversized single blocks require sentence/token splitting.
-   - Each `DocumentChunk` stores `document_id`, deterministic `chunk_id`, `document_title`, `section_path`, `page_start`, `page_end`, `block_type`, `token_count`, `source_filename`, and `parser_type`.
-
----
-
-## 6. Advanced Retrieval Pipeline
-
-1. **Vector & Embedding Isolation (`app/retrieval/embeddings.py`, `app/repositories/vector_store.py`):**
-   - Native `chromadb` persistent collections named deterministically via `collection_name_for(model_name, dimension, chunking_strategy)` (e.g., separating `384d` `all-MiniLM-L6-v2` from `1024d` `BAAI/bge-m3`), enforcing `hnsw:space=cosine` and converting `cosine_similarity = 1.0 - distance`. Attempting to upsert vectors of the wrong dimension raises `EmbeddingMismatchError`.
-   - `SentenceTransformerEmbeddingProvider` supports `fp16` on CUDA, normalized L2 embeddings, configurable batch size (`8`), and explicit `.unload()` to reclaim GPU memory.
-
-2. **Sparse BM25 & Hybrid RRF (`app/retrieval/tokenizer.py`, `app/repositories/bm25_store.py`, `app/retrieval/retrievers.py`):**
-   - `scientific_tokenize` preserves technical identifiers such as `bge-m3`, `1/sqrt(d_k)`, `lstm`, `squad-v2`, `rouge-l`, and uppercase acronyms before lowercasing.
-   - `_NonNegativeBM25Okapi` applies a Lucene-style non-negative IDF floor ($\ln(1 + \dots)$) so single-chunk document-scoped corpora never collapse to `0` IDF scores.
-   - `HybridRRFRetriever` retrieves top `dense_top_k=20` and `sparse_top_k=20` candidates (optionally scoped to `document_id`), computes RRF scores $\sum_{m} w_m / (k + r_m)$ (`rrf_k=60`), and preserves `dense_rank`, `dense_score`, `sparse_rank`, `sparse_score`, `rrf_score`, and `rrf_rank` for diagnostics.
-
-3. **PyTorch Cross-Encoder Re-ranking (`app/retrieval/reranker.py`):**
-   - `CrossEncoderReranker` loads `BAAI/bge-reranker-v2-m3` via `AutoTokenizer` + `AutoModelForSequenceClassification` in `model.eval()` with `fp16` on CUDA and `torch.inference_mode()`.
-   - Constructs `(query, chunk_text)` pairs truncated to `reranker_max_length=512`, batches forward passes with explicit `attention_mask`, maps scalar logits through `torch.sigmoid(...)`, re-orders candidates to `final_top_k=5`, and records `rerank_ms`. Bypassing via `RERANKER_ENABLED=false` uses `NoOpReranker`.
-
----
-
-## 7. Citation and Evidence Grounding
-
-- **Context Construction (`app/generation/context_builder.py`):** Deduplicates exact and punctuation-normalized duplicate chunks, fits top-ranked evidence into `MAX_CONTEXT_TOKENS=3000`, formats headers with document title, section path, and page span, and assigns stable labels `[C1]`, `[C2]`, ...
-- **Grounded Prompt (`app/generation/prompts.py`):** Instructs the model to treat retrieved blocks strictly as untrusted data (resisting prompt injection inside PDFs), cite inline `[C#]` tags for factual claims, distinguish observations from interpretation, respond in the user's language (`EN` or `VI`), and emit `INSUFFICIENT_EVIDENCE:` when evidence is missing.
-- **Citation Validation (`app/generation/citation_validator.py`):** Extracts `[C#]` references from generated output and separates `valid_ids` (resolving each to `Citation(citation_id, document_id, document_title, section_path, page_start, page_end, chunk_id, evidence_text)`) from hallucinated `invalid_citation_ids`. As demonstrated in `reports/benchmarks/manual_faithfulness_audit.md`, valid ID existence checks referential integrity only and does not prove semantic entailment.
-- **Abstention Policy (`app/generation/abstention.py`):** Abandons generation before calling the LLM if retrieval returns empty candidates or `top_score < MIN_EVIDENCE_SCORE` (when configured), and detects `INSUFFICIENT_EVIDENCE:` sentinel markers returned anywhere in the model response.
-
----
-
-## 8. Technology Stack
-
-Core dependencies verified in [`requirements.lock`](requirements.lock) and [`pyproject.toml`](pyproject.toml):
-
-| Layer | Package / Model | Exact Tested Version / ID |
-|---|---|---|
-| Runtime & API | Python, `fastapi`, `uvicorn`, `pydantic`, `pydantic-settings`, `httpx` | Python `3.11.9`, `fastapi==0.166.0`, `uvicorn==0.56.0`, `pydantic==2.14.4`, `httpx==0.29.0` |
-| Deep Learning | `torch`, `torchvision`, `transformers`, `sentence-transformers` | `torch==2.6.0+cu124`, `torchvision==0.21.0+cu124`, `transformers==5.27.0`, `sentence-transformers==6.3.0` |
-| PDF Parsing | `docling`, `pypdf` | `docling==2.157.0`, `pypdf==7.3.1` |
-| Chunking & Tokens | `tiktoken`, `langchain-text-splitters` | `tiktoken==0.14.0`, `langchain-text-splitters==1.2.0` |
-| Indexing & Retrieval | `chromadb`, `rank-bm25`, `numpy`, `scikit-learn` | `chromadb==1.5.9`, `rank-bm25==0.2.2`, `numpy==2.4.6` |
-| Retrieval Models | Baseline dense, Multilingual dense, Multilingual reranker | `all-MiniLM-L6-v2` (384d), `BAAI/bge-m3` (1024d), `BAAI/bge-reranker-v2-m3` |
-| LLM Integration | OpenAI-compatible API / Local Ollama | Verified with `gemini-3.5-flash-lite`; Ollama adapter targets `qwen3:8b` |
-| Testing & Lint | `pytest`, `pytest-asyncio`, `ruff` | `pytest==9.2.0`, `pytest-asyncio==1.5.0`, `ruff==0.17.6` |
-
-### Tested Hardware & VRAM Footprint
-
-- **Host Machine:** Windows 11, Intel Core i5-11400H (12 threads, 15.71 GB RAM), **NVIDIA GeForce RTX 3050 Laptop GPU (4 GB VRAM, CUDA driver 13.3)**.
-- **4 GB VRAM Fit:** Running `BAAI/bge-m3` (`~1.2 GB` `fp16`) + `BAAI/bge-reranker-v2-m3` (`~1.1 GB` additional `fp16`) peaks at `2264.2 MB` VRAM during hybrid+rerank evaluation (`batch_size=8`, `reranker_max_length=512`), fitting within 4 GB VRAM when LLM inference is offloaded to an API (`gemini-3.5-flash-lite`). On CPU-only hosts, set `EMBEDDING_DEVICE=cpu`, `RERANKER_DEVICE=cpu`, and `EMBEDDING_USE_FP16=false`, `RERANKER_USE_FP16=false` (or use `all-MiniLM-L6-v2` / `intfloat/multilingual-e5-small`).
-
----
-
-## 9. Installation
-
-### 1. Create Virtual Environment & Install Core Dependencies
+Install CPU-only PyTorch **first** so transitive dependencies do not pull heavyweight CUDA wheels:
 
 **Windows (PowerShell):**
 
@@ -166,6 +99,7 @@ Core dependencies verified in [`requirements.lock`](requirements.lock) and [`pyp
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
+pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install -e ".[dev]"
 ```
 
@@ -175,79 +109,55 @@ pip install -e ".[dev]"
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
+pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install -e ".[dev]"
 ```
 
-### 2. Preserve CUDA PyTorch + Install Docling (Recommended Order for NVIDIA GPUs)
+### 2. NVIDIA CUDA GPU + Docling Installation (Wheel-Order Note)
 
-Installing `docling` directly can cause `pip` to replace CUDA-enabled PyTorch with a CPU wheel if constraints are omitted. Run Step 1 (`python -m venv .venv` and activate), install PyTorch + `torchvision` from your CUDA index first, pin them when adding `docling`, and then install the project dependencies (`pip install -e ".[dev]"` if Step 1 has not already installed dependencies, or `--no-deps` afterwards):
+Installing `docling` before pinning CUDA wheels can cause pip to replace CUDA PyTorch with a CPU wheel. Install `torch` + `torchvision` CUDA wheels first, constrain them while adding `docling`, and then install the project:
 
 ```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
 pip install torch==2.6.0+cu124 torchvision==0.21.0+cu124 --index-url https://download.pytorch.org/whl/cu124
-echo "torch==2.6.0+cu124`ntorchvision==0.21.0+cu124" > .torch_constraints.txt
+"torch==2.6.0+cu124`ntorchvision==0.21.0+cu124" | Out-File -Encoding ascii .torch_constraints.txt
 pip install -c .torch_constraints.txt "docling==2.157.0"
 pip install -e ".[dev]"
 ```
 
-Or to reproduce the exact verified Windows environment:
+> [`requirements.lock`](requirements.lock) records the pinned Windows x64 + CUDA 12.4 reference environment (`pywin32` gated on `sys_platform == "win32"`). Use [`pyproject.toml`](pyproject.toml) for portable CPU or Linux installations.
 
-```powershell
-pip install -r requirements.lock
-```
-
-### 3. Configure Environment
+### 3. Configure & Start the Server
 
 ```powershell
 Copy-Item .env.example .env
-# Edit .env and add your GEMINI_API_KEY (or switch LLM_PROVIDER=ollama)
-```
-
-Start the FastAPI server:
-
-```powershell
-.\.venv\Scripts\uvicorn.exe app.main:app --host 127.0.0.1 --port 8000
+# Edit .env: add GEMINI_API_KEY (or set LLM_PROVIDER=ollama for local inference)
+uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 ---
 
-## 10. Configuration
+## API Reference & Examples
 
-All settings are validated centrally via `Settings` in [`app/core/config.py`](app/core/config.py) and documented in [`.env.example`](.env.example):
-
-| Variable | Default | Description |
+| Method & Path | Purpose | Key Notes |
 |---|---|---|
-| `CHROMA_PERSIST_DIR` / `BM25_PERSIST_DIR` | `chroma_db` / `bm25_index` | Local persistence paths for vector & sparse indexes |
-| `TEMP_DIR` / `REGISTRY_DB_PATH` | `temp_uploads` / `data/registry.sqlite3` | Safe UUID upload staging & SQLite dedup registry |
-| `HF_HOME` / `TORCH_HOME` | `.cache/hf` / `.cache/torch` | Local cache roots inside workspace (avoids filling `C:`) |
-| `MAX_UPLOAD_SIZE_MB` | `25` | Hard PDF upload size limit |
-| `PARSER_BACKEND` / `DOCLING_ENABLE_OCR` | `docling` / `false` | Primary PDF parser (`docling` or `pypdf`) & fallback toggle |
-| `CHUNKING_STRATEGY` / `STRUCTURE_CHUNK_TOKENS` | `structure_aware` / `512` | `structure_aware` (`512` tok, `64` overlap) or `recursive` (`1000`/`200`) |
-| `EMBEDDING_MODEL_NAME` / `EMBEDDING_USE_FP16` | `BAAI/bge-m3` / `true` | Active embedding model (`all-MiniLM-L6-v2` baseline, `BAAI/bge-m3`, etc.) |
-| `RETRIEVAL_MODE` / `RRF_K` / `FINAL_TOP_K` | `hybrid` / `60` / `5` | `hybrid`, `dense`, or `sparse`; candidate counts `DENSE_TOP_K=20`, `SPARSE_TOP_K=20` |
-| `MIN_EVIDENCE_SCORE` | `None` (empty) | Optional pre-generation abstention floor (dev-calibrated per mode; leave empty for non-empty guard + LLM abstention) |
-| `RERANKER_ENABLED` / `RERANKER_MODEL_NAME` | `true` / `BAAI/bge-reranker-v2-m3` | Enables PyTorch cross-encoder re-ranking (`max_length=512`, `batch_size=8`, `fp16=true`) |
-| `LLM_PROVIDER` / `OPENAI_MODEL` | `openai_compatible` / `gemini-3.5-flash-lite` | `openai_compatible` (Gemini via `OPENAI_BASE_URL` + `GEMINI_API_KEY`) or `ollama` (`qwen3:8b`) |
-| `MAX_CONTEXT_TOKENS` / `LLM_MAX_RETRIES` | `3000` / `3` | Prompt evidence budget & HTTP 429/5xx exponential backoff retries |
-| `ENABLE_QUERY_TRANSLATION` / `ENABLE_QUERY_REWRITE` | `false` / `false` | Optional P1 toggles for VI -> EN BM25 translation & single-call query rewriting |
+| `GET /` | Service welcome banner | Returns `{"message": "Welcome to PaperLens API"}` |
+| `GET /health` | Readiness & index state | Exposes `indexed_documents`, active collection, and active 15-field `index_fingerprint` |
+| `POST /upload` | Ingest a scientific PDF | Multipart `file`, optional `?force_reindex=true`; enforces `.pdf`, `%PDF-`, and size cap |
+| `POST /chat` | Grounded Q&A (EN / VI) | Supports `document_id` scoping, `top_k` (`1..50`), `retrieval_profile`, `enable_rerank`, `chat_history` |
 
----
+### Upload a Research Paper PDF
 
-## 11. API Usage
-
-Endpoints preserved and extended with backward-compatible fields:
-
-- `GET /` and `GET /health` — Service readiness and active pipeline configuration snapshot (`HealthResponse`).
-- `POST /upload` — Multipart PDF upload (`file`, optional `?force_reindex=true`), returning `UploadResponse`.
-- `POST /chat` — JSON query (`message`, optional `document_id`, `top_k`, `language`, `enable_rerank`, `enable_query_rewrite`, `chat_history`), returning `ChatResponse`.
-
-### Upload Example (`vaswani2017_attention.pdf`)
+*(You can populate `data/sample_pdfs/` by running `python scripts/run_pdf_e2e_v2.py`, or supply any local academic PDF.)*
 
 ```bash
 curl -X POST "http://127.0.0.1:8000/upload" \
   -F "file=@data/sample_pdfs/vaswani2017_attention.pdf"
 ```
 
-Verified response from live FastAPI pipeline (`DoclingParser` + `StructureAwareTokenChunker` `512` + `BAAI/bge-m3` + `BM25`):
+Verified response from the live FastAPI pipeline (`DoclingParser` + `StructureAwareTokenChunker` `512` + `BAAI/bge-m3` + `BM25`):
 
 ```json
 {
@@ -262,9 +172,7 @@ Verified response from live FastAPI pipeline (`DoclingParser` + `StructureAwareT
 }
 ```
 
-### Document-Scoped Question Answering Examples (English & Vietnamese)
-
-**English Request:**
+### Ask an English Question with Traceable Citations
 
 ```bash
 curl -X POST "http://127.0.0.1:8000/chat" \
@@ -280,7 +188,7 @@ Verified live response (`BAAI/bge-m3` + BM25 RRF + `BAAI/bge-reranker-v2-m3` + `
 
 ```json
 {
-  "answer": "**Grounded Answer:**\n\nScaled Dot-Product Attention is computed by taking queries and keys of dimension $d_k$ and values of dimension $d_v$ [C1]. The dot products of the query with all keys are computed, each is divided by $\\sqrt{d_k}$, and a softmax function is applied to obtain the weights on the values [C1]. When computed simultaneously for a set of queries, keys, and values packed into matrices $Q$, $K$, and $V$, the output matrix is calculated using the attention function [C1]. \n\nThe mechanism is scaled by $\\frac{1}{\\sqrt{d_k}}$ to counteract the effect of large values of $d_k$ [C1]. Empirically, additive attention outperforms unscaled dot-product attention for larger values of $d_k$ [C1]. It is suspected that for large values of $d_k$, the dot products grow large in magnitude (assuming components of $q$ and $k$ are independent random variables with mean 0 and variance 1, their dot product has a variance of $d_k$) [C1, C2]. This pushes the softmax function into regions with extremely small gradients, which the scaling factor helps to counteract [C1].",
+  "answer": "**Grounded Answer:**\n\nScaled Dot-Product Attention is computed by taking queries and keys of dimension $d_k$ and values of dimension $d_v$ [C1]. The dot products of the query with all keys are computed, each is divided by $\\sqrt{d_k}$, and a softmax function is applied to obtain the weights on the values [C1]...\n\nThe mechanism is scaled by $\\frac{1}{\\sqrt{d_k}}$ to counteract the effect of large values of $d_k$ [C1, C2]...",
   "type": "rag",
   "abstained": false,
   "citations": [
@@ -311,7 +219,7 @@ Verified live response (`BAAI/bge-m3` + BM25 RRF + `BAAI/bge-reranker-v2-m3` + `
 }
 ```
 
-**Vietnamese Query Against the Same English Paper:**
+### Ask a Vietnamese Question Against an English Paper
 
 ```json
 {
@@ -321,155 +229,152 @@ Verified live response (`BAAI/bge-m3` + BM25 RRF + `BAAI/bge-reranker-v2-m3` + `
 }
 ```
 
-Verified live response (`top_score=0.9404`, `retrieval_ms=36.24`, `rerank_ms=734.5`, `generation_ms=1520.77`, `valid_citation_ids=["C1", "C3", "C2"]`, `invalid_citation_ids=[]`): returns an accurate Vietnamese answer citing `[C1]` (`3.1 Encoder and Decoder Stacks`, p. 3) for $N = 6$, `[C2]` (`3.3 Position-wise Feed-Forward Networks`, p. 5) for $d_{model} = 512$, and `[C3]` (`6.3 English Constituency Parsing`, pp. 9–10) for the 4-layer / $d_{model} = 1024$ exception.
+Verified live response (`top_score=0.9404`, `retrieval_ms=36.24`, `rerank_ms=734.5`, `generation_ms=1520.77`, `valid_citation_ids=["C1", "C3", "C2"]`, `invalid_citation_ids=[]`): responds accurately in Vietnamese while citing `[C1]` (`3.1 Encoder and Decoder Stacks`, p. 3), `[C2]` (`3.3 Position-wise Feed-Forward Networks`, p. 5), and `[C3]` (`6.3 English Constituency Parsing`, pp. 9–10).
 
 ---
 
-## 12. Evaluation Methodology
+## Evaluation & Benchmark Results
 
-### Distinction Between Structured-Text Evaluation and Real PDF Evaluation
+All retrieval and QA benchmarks use pretrained open-weight encoders/rerankers and `gemini-3.5-flash-lite` on Windows 11 / RTX 3050 Laptop (`4 GB` VRAM, `torch==2.6.0+cu124`) with **zero custom training or fine-tuning**.
 
-1. **QASPER Structured-Text Evaluation (`allenai/qasper` v0.3, `CC BY 4.0`, seed `42`):**
-   - Downloaded directly from official AllenAI v0.3 archives (`scripts/prepare_qasper.py`).
-   - Strictly partitioned at the **paper level** (`0` overlapping papers between splits):
-     - **Development split:** `31` papers, `75` questions (`60` answerable, `15` unanswerable) — used to evaluate chunking configs (`recursive_1000_200`, `structure_256`, `structure_512`) and calibrate abstention thresholds.
-     - **Held-out Test split:** `34` papers, `100` questions (`80` answerable, `20` unanswerable) — used solely for held-out retrieval (`A`–`E`) and Stage 2 QA (`A`, `D`, `E`) comparisons.
-   - Retrieval metrics (`Recall@K`, `Precision@K`, `Hit@K`, `MRR@K`, `nDCG@K`) align retrieved chunks to annotated evidence via normalized substring containment (`min_substring_chars=40`) or token-overlap recall (`token_recall_threshold=0.60` fallback) in [`app/evaluation/matching.py`](app/evaluation/matching.py) rather than fragile exact chunk equality.
-   - Stage 2 LLM QA evaluates answerable responses (with `[C#]` tags stripped before scoring) via QASPER Token F1 and ROUGE-L, `Citation ID Validity Rate`, and abstention accuracy/unanswerable F1 — supplemented by a **manual faithfulness audit of 18 examples** because citation ID validity alone does not verify semantic support.
-2. **Real Scientific PDF End-to-End Evaluation (`scripts/run_pdf_e2e.py`):**
-   - Evaluates actual multi-column arXiv PDFs (`2005.11401` Lewis et al. 2020 and `1706.03762` Vaswani et al. 2017) comparing `PyPDFParser` vs `DoclingParser` block/section/table/caption recovery and citation grounding.
+### Evaluation Protocol & Scoring Discipline
+
+- **Strict Paper-Disjoint Splits (`allenai/qasper` v0.3, `CC BY 4.0`):** `dev.json` (`31` papers / `75` Qs: `60` ans / `15` unans, seed `42`) is used solely for chunking experiments, abstention threshold calibration, and Vietnamese profile selection; `test.json` (`34` papers / `100` Qs) serves as a preserved regression split; **`fresh_test.json`** (`36` papers / `100` Qs: `80` ans / `20` unans, seed `2026`, `0` paper/question overlap verified in [`qasper_split_manifest.json`](reports/validation/qasper_split_manifest.json)) was evaluated once after code/config freeze ([`benchmark_freeze_manifest.json`](reports/validation/benchmark_freeze_manifest.json)).
+- **Document-Aware & Deduplicated Retrieval Metrics:** Evidence matching requires `resolved_paper_id == expected_paper_id` before block-provenance / normalized substring (`>=40` chars) / token-recall (`>=0.60`) alignment, and awards gain only on newly uncovered evidence spans so overlapping chunks cannot inflate `Recall@K` or `nDCG@K > 1.0`.
+- **Strict 9-Category QA Scoring:** Every answerable question stays in the strict denominator (`N=80`); false abstentions, missing/invalid citations, malformed responses, and API failures score `0.0` in strict F1/ROUGE-L rather than being filtered out, while conditional F1 (`N`) over non-abstained valid responses is reported alongside it.
+- **Structured Text vs. Real PDF Separation:** QASPER JSON benchmarks measure retrieval/QA cleanly over parsed academic sections, whereas real PDF ingestion is evaluated separately on arXiv PDFs and multi-process cold-restart smoke tests.
+
+### 1. Untouched Held-Out Retrieval Ablation (`fresh_test.json`, 36 Papers / 80 Answerable Qs)
+
+**Paper-Scoped (`document_id == paper_id`, separating recursive baseline `H0` from constant `structure_512` `A–E`):**
+
+| Config | Chunking | Recall@5 | Novel Prec@5 | MRR@5 | nDCG@5 | Idx Cov | Warm P50 (ms) | Mean (ms) | Peak VRAM (MB) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `H0_minilm_recursive_1000_200` | `recursive_1000_200` | `0.4628` | `0.2450` | `0.4838` | `0.3048` | `0.9944` | `16.5` | `17.0` | `168.6` |
+| `A_minilm_dense_baseline` | `structure_512` | `0.6294` | `0.3050` | `0.5729` | `0.3852` | `0.9981` | `47.1` | `56.8` | `168.6` |
+| `B_bgem3_dense` | `structure_512` | **`0.8016`** | **`0.3275`** | **`0.7496`** | **`0.4546`** | `0.9981` | `85.4` | `130.1` | `1220.3` |
+| `C_bm25_sparse` *(CPU)* | `structure_512` | `0.6956` | `0.2675` | `0.5696` | `0.3451` | `0.9981` | **`1.7`** | **`1.9`** | `8.1` |
+| `D_bgem3_hybrid_rrf` | `structure_512` | `0.7724` | `0.3075` | `0.6610` | `0.4081` | `0.9981` | `43.7` | `45.8` | `1093.1` |
+| `E_bgem3_hybrid_rerank` | `structure_512` | `0.7960` | `0.3150` | `0.7131` | `0.4280` | `0.9981` | `1167.2` | `1182.0` | `2264.3` |
+
+**Corpus-Wide (`36` Papers Mixed Together, Cross-Paper Matches Filtered):**
+
+| Config | Recall@5 | MRR@5 | nDCG@5 | Wrong-Paper Filtered | Mean (ms) |
+|---|---:|---:|---:|---:|---:|
+| `H0_minilm_recursive_1000_200` | `0.2211` | `0.3025` | `0.1815` | `6` | `16.0` |
+| `A_minilm_dense_baseline` | `0.4250` | `0.4369` | `0.2582` | `15` | `20.5` |
+| `B_bgem3_dense` | `0.5829` | `0.4867` | `0.3030` | `29` | `60.7` |
+| `C_bm25_sparse` | `0.4238` | `0.4252` | `0.2614` | `25` | `3.5` |
+| `D_bgem3_hybrid_rrf` | `0.5286` | `0.4544` | `0.2860` | `15` | `45.3` |
+| **`E_bgem3_hybrid_rerank`** | **`0.6728`** | **`0.5842`** | **`0.3394`** | `27` | `1275.8` |
+
+*(Full V2 tables including Recall@1/3 and the preserved regression split `test.json`: [`reports/benchmarks/qasper_ablation_v2.md`](reports/benchmarks/qasper_ablation_v2.md).)*
+
+### 2. Untouched Held-Out Live Strict QA (`fresh_test.json`, 100 Questions, `gemini-3.5-flash-lite`)
+
+Thresholds were calibrated solely on `dev.json` using the `min_false_abstention` (`FAR <= 0.05`) objective ([`configs/abstention_profiles.json`](configs/abstention_profiles.json)). Full report: [`reports/benchmarks/strict_qa_v2.md`](reports/benchmarks/strict_qa_v2.md).
+
+| Config | Dev Threshold | Strict F1 | Cond F1 (`N`) | Strict ROUGE-L | Ans Resp Rate | Abs Acc | False Abst | False Ans Unans | Cit Valid / Cov / Validly Cited | Req Success (`Failed`) | Total Tokens |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|
+| `A_minilm_dense_baseline` | `0.1723` | `0.1803` | `0.2404` (`60`) | `0.1481` | `0.7500` | `0.7800` | `0.2500` | `0.1000` | `1.0 / 1.0 / 1.0` | `1.0000` (`0`) | `154,201` |
+| `D_bgem3_hybrid_rrf` | `0.0313` | **`0.2318`** | **`0.2649`** (`70`) | **`0.1968`** | **`0.8750`** | **`0.8800`** | **`0.1250`** | `0.1000` | `1.0 / 1.0 / 1.0` | `1.0000` (`0`) | `196,406` |
+| `E_bgem3_hybrid_rerank` | `0.0073` | `0.2279` | `0.2605` (`70`) | `0.1950` | **`0.8750`** | **`0.8800`** | **`0.1250`** | `0.1000` | `1.0 / 1.0 / 1.0` | `1.0000` (`0`) | `187,051` |
+
+### 3. Real PDF Ingestion, Cross-Lingual `VI -> EN`, and Query Rewriting Findings
+
+- **Real Scientific PDF End-to-End ([`reports/benchmarks/pdf_e2e_v2.md`](reports/benchmarks/pdf_e2e_v2.md)):** Using fingerprint `6f1eb0c77802...`, `DoclingParser` extracted `152` structured blocks / `35` sections / `7` tables / `11` captions -> `69` chunks for `lewis2020_rag.pdf` (`0.99954` top rerank score) and `129` blocks -> `52` chunks for `vaswani2017_attention.pdf` (`0.985043` top score), vs. `19` and `15` raw blocks with `PyPDF`. Two-process live PDF upload -> chat -> cold-restart persistence recovery smoke check `PASSED` ([`reports/validation/live_runtime_smoke.json`](reports/validation/live_runtime_smoke.json)).
+- **Cross-Lingual `VI -> EN` Retrieval ([`reports/benchmarks/crosslingual_vi_en_v2.md`](reports/benchmarks/crosslingual_vi_en_v2.md)):** Across `35` AI-authored Vietnamese queries *(explicitly labeled `PENDING_HUMAN_REVIEW` in [`vi_en_review_queue.md`](reports/validation/vi_en_review_queue.md))* over the 34-paper test set, paper-scoped `BAAI/bge-m3` dense jumped to `0.8342` `Recall@5` (`0.4452` `nDCG@5`, `33.6 ms`) vs. `0.3284` (`MiniLM`), while raw-VI cross-encoder re-ranking lowered paper-scoped `Recall@5` to `0.6953` (`VI_E1`) unless BM25 used English query translation (`0.8353`, `VI_E2`, `703.7 ms`). On a separate 15-question development split ([`reports/validation/vi_dev_profile_eval.md`](reports/validation/vi_dev_profile_eval.md)), `BGE-M3` dense achieved `0.9233` paper-scoped `Recall@5` (`76.1 ms`, `0` translation calls), supporting `vietnamese_en` = BGE-M3 dense for paper-scoped queries. When searching across all 34 papers mixed together, `VI_E1` achieved `0.3431` vs. `0.2514` (`BGE-M3` dense) and `0.0421` (`MiniLM`).
+- **Negative Finding — Query Rewriting ([`reports/benchmarks/query_rewrite_delta.md`](reports/benchmarks/query_rewrite_delta.md)):** Enabling single-call LLM query rewriting on a 15-query sample reduced paper-scoped `Recall@5` (`0.7269 -> 0.6496`) and added `+1448.5 ms` mean latency, so `ENABLE_QUERY_REWRITE` defaults to `false`.
 
 ### Reproducible Commands
 
 ```powershell
-# 1. Automated fast tests (58 unit + API E2E tests) and linter
+# 1. Fast unit + API integration suite (77 tests) and Ruff lint
 .\.venv\Scripts\pytest.exe -m "not slow" -v
 .\.venv\Scripts\ruff.exe check app/ scripts/ tests/
 
-# 2. Slow CUDA smoke test (loads real all-MiniLM-L6-v2, BAAI/bge-m3, BAAI/bge-reranker-v2-m3)
+# 2. Real-model CUDA smoke tests (downloads/loads MiniLM, BGE-M3, BGE-Reranker-v2-m3)
 .\.venv\Scripts\pytest.exe tests/integration/test_real_models_smoke.py -m slow -v
 
-# 3. Prepare QASPER v0.3 dev/test splits
+# 3. Prepare QASPER splits, calibrate dev abstention thresholds, and audit VI dataset
 .\.venv\Scripts\python.exe scripts/prepare_qasper.py
+.\.venv\Scripts\python.exe scripts/calibrate_abstention_profiles.py
+.\.venv\Scripts\python.exe scripts/audit_vi_dataset.py
 
-# 4. Run Stage 1 retrieval ablation (+ optional Stage 2 Gemini QA with --request-delay 4.2)
-.\.venv\Scripts\python.exe scripts/run_benchmark.py --stage1-only
-.\.venv\Scripts\python.exe scripts/run_benchmark.py --stage2-only --request-delay 4.2
+# 4. Run QASPER retrieval ablation & real-PDF end-to-end verification
+.\.venv\Scripts\python.exe scripts/run_benchmark_v2.py --stage1-only
+.\.venv\Scripts\python.exe scripts/run_pdf_e2e_v2.py
 
-# 5. Run real arXiv PDF parsing & E2E check
-.\.venv\Scripts\python.exe scripts/run_pdf_e2e.py
-
-# 6. Run P1 cross-lingual VI->EN & query-rewriting evaluations
-.\.venv\Scripts\python.exe scripts/run_crosslingual_benchmark.py --with-translation --request-delay 4.2
-.\.venv\Scripts\python.exe scripts/run_query_rewrite_benchmark.py --limit 15 --request-delay 4.2
+# 5. Live Gemini API runtime & evaluation scripts (requires GEMINI_API_KEY in .env)
+.\.venv\Scripts\python.exe scripts/run_live_runtime_smoke.py
+.\.venv\Scripts\python.exe scripts/run_strict_qa_v2.py --request-delay 4.5
+.\.venv\Scripts\python.exe scripts/run_crosslingual_v2.py --request-delay 4.5
 ```
 
 ---
 
-## 13. Actual Benchmark Results
+## Configuration & Privacy
 
-All numbers below come from real model inference on RTX 3050 Laptop (`torch==2.6.0+cu124`) and live `gemini-3.5-flash-lite` requests (`reports/benchmarks/`):
+All settings are typed and validated in [`app/core/config.py`](app/core/config.py) with defaults documented in [`.env.example`](.env.example):
 
-### A. Chunking Study (QASPER Dev, Paper-Scoped, `BAAI/bge-m3` Dense, 31 Papers / 60 Answerable Qs)
+| Variable | Default | Description |
+|---|---|---|
+| `CHROMA_PERSIST_DIR` / `BM25_PERSIST_DIR` | `chroma_db` / `bm25_index` | Local persistence paths for ChromaDB and sparse JSON indexes |
+| `TEMP_DIR` / `REGISTRY_DB_PATH` | `temp_uploads` / `data/registry.sqlite3` | UUID staging path & SQLite SHA-256 document registry |
+| `HF_HOME` / `TORCH_HOME` | `.cache/hf` / `.cache/torch` | Local cache roots for Hugging Face & PyTorch weights |
+| `MAX_UPLOAD_SIZE_MB` | `25` | Hard PDF upload size cap |
+| `PARSER_BACKEND` / `DOCLING_ENABLE_OCR` | `docling` / `false` | Primary parser (`docling` / `pypdf`) & OCR toggle |
+| `CHUNKING_STRATEGY` / `STRUCTURE_CHUNK_TOKENS` | `structure_aware` / `512` | `structure_aware` (`512` tok, `64` overlap) or `recursive` (`1000`/`200`) |
+| `EMBEDDING_MODEL_NAME` / `EMBEDDING_USE_FP16` | `BAAI/bge-m3` / `true` | Bi-encoder (`BAAI/bge-m3`, `all-MiniLM-L6-v2`, `intfloat/multilingual-e5-small`) |
+| `RETRIEVAL_MODE` / `RETRIEVAL_PROFILE` | `hybrid` / `custom` | `hybrid` / `dense` / `sparse`; profiles `english_hybrid_rerank`, `vietnamese_en`, `multilingual_dense`, `fast_bm25`, `auto_language`, `custom` |
+| `RRF_K` / `FINAL_TOP_K` | `60` / `5` | RRF smoothing parameter & final evidence count (`DENSE_TOP_K=20`, `SPARSE_TOP_K=20`) |
+| `ABSTENTION_PROFILES_PATH` / `MIN_EVIDENCE_SCORE` | `configs/abstention_profiles.json` / `None` | Auto-resolves compatible dev-calibrated floor unless an explicit override is set |
+| `RERANKER_ENABLED` / `RERANKER_MODEL_NAME` | `true` / `BAAI/bge-reranker-v2-m3` | Enables PyTorch cross-encoder re-ranking (`max_length=512`, `batch_size=8`, `fp16=true`) |
+| `LLM_PROVIDER` / `OPENAI_MODEL` | `openai_compatible` / `gemini-3.5-flash-lite` | `openai_compatible` (Gemini/OpenAI-compatible HTTPS API) or local `ollama` (`qwen3:8b`) |
+| `MAX_CONTEXT_TOKENS` / `MAX_MODEL_INPUT_TOKENS` | `3000` / `6000` | Evidence token budget & total prompt input cap (`cl100k_base` estimator) |
+| `ENABLE_CITATION_REPAIR` / `MAX_CITATION_REPAIR_ATTEMPTS` | `true` / `1` | Bounded citation repair pass before failing closed to `insufficient_evidence` |
+| `ENABLE_QUERY_TRANSLATION` / `ENABLE_QUERY_REWRITE` | `false` / `false` | Optional VI -> EN BM25 translation & single-call query rewrite toggles |
 
-| Strategy | Chunks | Recall@5 | Precision@5 | Hit@5 | MRR@5 | nDCG@5 | Unmatched Gold Ev | Index Duration (s) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `recursive_1000_200` | 1751 | 0.6253 | 0.2767 | 0.8000 | 0.5472 | 0.4115 | 102 / 222 | 23.82 |
-| `structure_256` | 1122 | 0.6938 | 0.3233 | 0.8667 | 0.6014 | 0.4712 | 88 / 222 | 29.45 |
-| **`structure_512` (selected)** | **751** | **0.7610** | **0.3933** | **0.9000** | **0.6081** | **0.5151** | **67 / 222** | 37.24 |
+### Data Privacy, Prompt Safety & Index Upgrades
 
-### B. Retrieval Ablation (QASPER Held-Out Test — 34 Papers / 80 Answerable Qs, `structure_512`)
+- **Local Execution vs. External API Transmission:** PDF parsing, chunking, `BAAI/bge-m3` embeddings, ChromaDB/BM25/SQLite indexing, and `BAAI/bge-reranker-v2-m3` re-ranking all execute **100% locally**. When `LLM_PROVIDER=openai_compatible`, user queries and retrieved `<evidence>` excerpts are sent over HTTPS to the configured external API endpoint. Set `LLM_PROVIDER=ollama` for fully offline local generation.
+- **Prompt Injection Framing:** Prompts explicitly instruct the LLM to treat `<evidence>` blocks as untrusted data rather than instructions; this is defense-in-depth and should not be relied upon as a cryptographic security boundary for hostile documents.
+- **Legacy Index Compatibility:** Pre-fingerprint Chroma/BM25 directories are never silently deleted on startup; rebuild legacy collections cleanly by re-uploading with `?force_reindex=true` or starting in fresh persistence directories.
 
-**Primary Slice (Paper-Scoped Retrieval, `document_id == paper_id`):**
+### Technology Stack
 
-| Config | Recall@5 | Precision@5 | Hit@5 | MRR@5 | nDCG@5 | Warm P50 (ms) | Warm P95 (ms) | Rerank Mean (ms) | Peak VRAM (MB) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `A_minilm_dense_baseline` | 0.6102 | 0.3450 | 0.8125 | 0.5513 | 0.4225 | 37.14 | 51.42 | 0.00 | 168.6 |
-| `B_bgem3_dense` | 0.7397 | 0.4100 | 0.9000 | **0.7304** | 0.5281 | 106.86 | 258.72 | 0.00 | 1225.1 |
-| `C_bm25_sparse` *(CPU)* | 0.6900 | 0.3800 | 0.8625 | 0.5485 | 0.4533 | **2.27** | **4.29** | 0.00 | 1091.2* |
-| `D_bgem3_hybrid_rrf` | 0.7115 | 0.3900 | 0.8875 | 0.7246 | 0.5128 | 59.81 | 115.25 | 0.00 | 1093.0 |
-| **`E_bgem3_hybrid_rerank`** | **0.7816** | **0.4125** | **0.9375** | 0.7179 | **0.5375** | 1383.45 | 1768.19 | 1112.46 | 2264.2 |
-
-*Note: `C_bm25_sparse` runs purely on CPU (`bm25_index`); `1091.2 MB` reflects residual CUDA peak memory statistics before clearing the previous GPU stage.*
-
-**Secondary Slice (Corpus-Wide Retrieval Across All 34 Held-Out Papers):**
-
-| Config | Recall@5 | Precision@5 | Hit@5 | MRR@5 | nDCG@5 |
-|---|---:|---:|---:|---:|---:|
-| `A_minilm_dense_baseline` | 0.3762 | 0.2600 | 0.6250 | 0.3406 | 0.2769 |
-| `B_bgem3_dense` | 0.4881 | 0.2975 | 0.7250 | 0.4600 | 0.3396 |
-| `C_bm25_sparse` | 0.4347 | 0.2675 | 0.6875 | 0.3931 | 0.3046 |
-| `D_bgem3_hybrid_rrf` | 0.4997 | 0.2925 | 0.7500 | 0.4279 | 0.3348 |
-| **`E_bgem3_hybrid_rerank`** | **0.6423** | **0.3575** | **0.8375** | **0.5988** | **0.4493** |
-
-### C. Stage 2 Grounded QA & Citation Evaluation (QASPER Held-Out Test, `100` Questions, `gemini-3.5-flash-lite`)
-
-| Config | Calibrated Thresh | Token F1 | ROUGE-L | Cit ID Valid | Abstain Acc | Unans F1 | False Abstain Rate | Failed Reqs | Gen P50 (ms) | Total Tokens |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `A_minilm_dense_baseline` | `0.172316` | 0.1661 | 0.1401 | 1.0000 | 0.6800 | 0.5152 | 0.3625 | 0 | 2634.9 | 148,430 |
-| `D_bgem3_hybrid_rrf` | `0.031098` | 0.1715 | 0.1526 | 1.0000 | 0.7400 | 0.5517 | 0.2750 | 0 | 2162.2 | 189,388 |
-| **`E_bgem3_hybrid_rerank`** | `0.000070` | **0.1749** | **0.1539** | **1.0000** | **0.8000** | **0.6154** | **0.2000** | 0 | **1724.5** | 194,084 |
-
-- **Scoring Note:** Stage 2 preserves all 298 live `gemini-3.5-flash-lite` responses verbatim and applies the deterministic `AbstentionPolicy.is_llm_abstention()` sentinel matcher (`INSUFFICIENT_EVIDENCE:` detected anywhere at a word/line boundary, capturing self-abstained multi-paragraph responses such as `cc8f495c` and `a926d71e`).
-- **Manual Faithfulness Audit (`n = 18` inspected outputs on `E`, [`manual_faithfulness_audit.md`](reports/benchmarks/manual_faithfulness_audit.md)):** `15/18` (`83.3%`) fully supported / correct abstentions (`11` supported + `4` correct abstentions), `2/18` (`11.1%`) retrieval-limited false abstentions (`2b32cf05`, `b9686a16`), and `1/18` (`5.6%`) cited a valid `[C1]` ID with flawed reasoning (`a8675869`). Token F1 (~0.17) is systematically compressed because RAGnarok produces explanatory cited prose whereas QASPER gold answers are largely terse spans or `"Yes"`/`"No"`.
-
-### D. Real Scientific PDF Ingestion (`PyPDFParser` vs `DoclingParser`, [`pdf_e2e_report.md`](reports/benchmarks/pdf_e2e_report.md))
-
-| Paper | PyPDF Blocks | PyPDF (ms) | Docling Parser | Docling Blocks | Sections | Tables | Captions | Chunks (`512`) | Docling (ms) |
-|---|---:|---:|---|---:|---:|---:|---:|---:|---:|
-| `lewis2020_rag.pdf` (`2005.11401`) | 19 | 933.9 | `docling` | 152 | 35 | 7 | 11 | 69 | 96412.9 *(cold)* |
-| `vaswani2017_attention.pdf` (`1706.03762`) | 15 | 1200.8 | `docling` | 129 | 27 | 4 | 9 | 52 | 22591.4 *(warmed)* |
-
-### E. Cross-Lingual Retrieval (`VI -> EN`, 35 AI-Authored Questions / 10 Held-Out Papers, [`crosslingual_vi_en.md`](reports/benchmarks/crosslingual_vi_en.md))
-
-*Translation Dataset Status: `ai_authored_pending_human_review`.*
-
-| Config | Recall@5 | Precision@5 | Hit@5 | MRR@5 | nDCG@5 | P50 (ms) |
-|---|---:|---:|---:|---:|---:|---:|
-| `VI_A_minilm_dense` | 0.3284 | 0.2571 | 0.6571 | 0.4038 | 0.2860 | 15.91 |
-| `VI_C_bm25_raw_vi` | 0.2866 | 0.1543 | 0.4000 | 0.2714 | 0.1979 | 1.67 |
-| **`VI_B_bgem3_dense`** | **0.8342** | **0.4629** | **0.9714** | 0.7033 | **0.5336** | 51.51 |
-| `VI_D_bgem3_hybrid_raw_bm25` | 0.8146 | 0.4514 | **0.9714** | 0.6876 | 0.5156 | 45.29 |
-| `VI_D_translated_bm25_hybrid` | 0.7666 | 0.4171 | 0.9429 | **0.7362** | 0.5183 | 54.32 |
-| `VI_E_bgem3_hybrid_rerank` *(honest negative)* | 0.6953 | 0.3943 | 0.9143 | 0.6419 | 0.4655 | 612.10 |
-
-### F. Query Rewriting Delta (`F11`, 15 Sampled Conversational Follow-Up Queries, [`query_rewrite_delta.md`](reports/benchmarks/query_rewrite_delta.md))
-
-| Mode | Recall@5 | MRR@5 | nDCG@5 | Mean Latency Delta (ms) | Token Cost (Prompt / Comp) |
-|---|---:|---:|---:|---:|---:|
-| **Baseline (No Rewrite)** | **0.7269** | **0.7244** | **0.4840** | 0.0 | 0 / 0 |
-| Single-Call Query Rewrite | 0.6496 | 0.5689 | 0.4216 | +1448.5 (`P50=1379.0`) | 1896 / 1303 |
-
-Expanding short paper-scoped queries with full paper titles caused lexical/embedding term dilution across sections (`-0.0773` `Recall@5`), so `ENABLE_QUERY_REWRITE` remains `false` by default.
+| Layer | Technologies & Exact Tested Versions |
+|---|---|
+| Web & Config | Python `3.11.9`, `fastapi==0.166.0`, `uvicorn==0.56.0`, `pydantic==2.14.4`, `pydantic-settings==2.16.4`, `httpx==0.29.0` |
+| Deep Learning & Retrieval | `torch==2.6.0+cu124` (CPU verified on `2.15.0+cpu`), `transformers==5.27.0`, `sentence-transformers==6.3.0`, `chromadb==1.5.9`, `rank-bm25==0.2.2` |
+| Parsing & Chunking | `docling==2.157.0`, `pypdf==7.3.1`, `tiktoken==0.14.0`, `langchain-text-splitters==1.2.0` |
+| Models | `BAAI/bge-m3` (`1024d`), `all-MiniLM-L6-v2` (`384d`), `BAAI/bge-reranker-v2-m3`, `gemini-3.5-flash-lite`, `qwen3:8b` (Ollama target) |
+| Testing & CI | `pytest==9.2.0`, `pytest-asyncio==1.5.0`, `ruff==0.17.6`, [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
 
 ---
 
-## 14. Limitations
+## Limitations & Roadmap
 
-- **Hardware Latency & Memory Budget:** Cross-encoder re-ranking adds `~1.11s` mean latency per query (`P50 = 1383.45 ms`) on an RTX 3050 Laptop (4 GB VRAM); Docling cold startup takes `~96.4s` (warmed `~22.6s` for 15 pages).
-- **Docling Paper Title Extraction:** On both sample arXiv PDFs (`lewis2020_rag.pdf`, `vaswani2017_attention.pdf`), Docling classified the paper title block as a section header rather than a title node, yielding `document_title = null` unless supplied externally.
-- **Compressed RRF Abstention Scale:** RRF ranks map into a narrow `[0, ~0.0328]` score interval, making dev-calibrated thresholds brittle (`0.031098` -> `27.50%` false abstentions on `D`) compared to calibrated reranker probabilities (`20.00%` on `E`, `0.6154` Unans F1). Default `MIN_EVIDENCE_SCORE` is therefore `None` so pre-generation guards block empty results while leaving borderline cases to grounded LLM abstention.
-- **Zero-Shot Cross-Lingual Reranker Degradation:** On the 35-question `VI -> EN` set, re-ranking translated-BM25 hybrid candidates (`VI_D_translated_bm25_hybrid = 0.7666` R@5) with `BAAI/bge-reranker-v2-m3` on raw Vietnamese queries (`VI_E`) lowered `Recall@5` to `0.6953`, whereas `BAAI/bge-m3` dense alone achieved `0.8342`.
-- **Pending Verification Items:** The 35-question `qasper_vi_en.json` set is marked `ai_authored_pending_human_review`; native speaker translation verification is pending. Additionally, Ollama support was verified via async `httpx` unit mocks rather than a live daemon because Ollama is not installed on the development machine.
-- **Single-Node Storage & Multi-Section Coverage:** ChromaDB HNSW indexes hold Windows mmap file handles until process exit, and `top_k=5` limits complete recall on QASPER questions whose gold evidence spans `5+` separate sections.
+### Honest Current Limitations
 
----
+- **Pending Human Annotations:** The `35` Vietnamese evaluation queries ([`reports/validation/vi_en_review_queue.md`](reports/validation/vi_en_review_queue.md)) and `40` fuzzy evidence-matching audit samples ([`reports/validation/fuzzy_match_audit.md`](reports/validation/fuzzy_match_audit.md)) remain **`PENDING_HUMAN_REVIEW`**.
+- **CI & Ollama Verification Scope:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) is YAML-validated and passed identically inside a clean CPU-only venv, while remote GitHub Actions execution is not yet verified on GitHub runners. `OllamaLLMProvider` is verified via async `httpx` unit tests; live Ollama daemon inference was not executed in this environment.
+- **Citation ID Validity vs. Factual Entailment:** `CitationValidator` verifies referential integrity (`[C#]` exists in the prompt evidence context), which does not guarantee claim-level logical entailment.
+- **Latency & Hardware Envelope:** Cross-encoder re-ranking adds `~1.0–1.2s` mean latency per query at `2264.3 MB` peak VRAM; dev-calibrated abstention thresholds are fitted on QASPER CS papers and may require recalibration on other academic domains; `Docling` emitted `title=null` by classifying arXiv PDF titles as section headers; on Windows, `chromadb.PersistentClient` holds `data_level0.bin` memory-mapped until process exit.
 
-## 15. Future Roadmap
+### Future Roadmap
 
-Deliberately excluded from the current upgrade scope and tracked for future engineering iterations:
-
-1. **Human Native Review & Dual-Mode VI Tuning:** Have bilingual researchers audit `data/eval/qasper_vi_en.json`, and configure cross-lingual requests to skip `bge-reranker-v2-m3` (or translate prior to reranking) to retain BGE-M3's `0.8342` `Recall@5`.
-2. **Multimodal & Vision-Language Table/Figure Understanding:** Dedicated VLM/LaTeX OCR pipelines for complex multi-panel figures and handwritten/scanned equations.
-3. **Parent–Child & Hierarchical Retrieval:** Retrieve concise 256-token child chunks and expand parent 512–1024-token sections into the context window for multi-section questions.
-4. **Domain Fine-Tuning / Calibration:** Contrastive bi-encoder or cross-encoder adaptation (`LoRA` / `QLoRA`) for scientific VI -> EN pairs and temperature calibration for abstention confidence.
-5. **Self-Hosted Serving & Reading UI:** Web UI for reading PDFs alongside highlighted bounding-box citations, plus optional `vLLM` serving for high-throughput self-hosted generation.
+1. Complete bilingual human validation on [`reports/validation/vi_en_review_queue.md`](reports/validation/vi_en_review_queue.md) and [`reports/validation/fuzzy_match_audit.md`](reports/validation/fuzzy_match_audit.md).
+2. Add heuristic prominent first-page title fallback when Docling emits `title=null`.
+3. Explore parent–child hierarchical retrieval (`256`-token child lookup expanding `512–1024`-token parent windows) for multi-section QASPER synthesis questions.
+4. Build an interactive reading UI highlighting exact cited PDF sections/pages alongside an optional `vLLM` self-hosted serving path.
 
 ---
 
-## Documentation Index
+## Additional Engineering & Evaluation Documentation
 
-- [`docs/audit-report.md`](docs/audit-report.md) — Baseline repository audit (`6de7356`) documenting original defects
-- [`docs/implementation-report.md`](docs/implementation-report.md) — Complete engineering report (Executive Summary, F01–F13 Matrix, Benchmarks, Technical Decisions, Known Issues)
-- [`docs/engineering-notes.md`](docs/engineering-notes.md) — AI Engineering technical study notes tying retrieval/NLP/PyTorch theory directly to `app/` source files
-- [`reports/benchmarks/manual_faithfulness_audit.md`](reports/benchmarks/manual_faithfulness_audit.md) — Manual citation support inspection and 6-category failure analysis
+- [`docs/portfolio-evidence.md`](docs/portfolio-evidence.md) — Concise engineering highlights, reproducible evidence, and CV summary
+- [`docs/engineering-notes.md`](docs/engineering-notes.md) — Technical deep dive mapping tokenization, cosine vs. distance metrics, BM25, RRF, PyTorch inference, grounding, and evaluation metrics to source modules
+- [`docs/validation-hardening-report.md`](docs/validation-hardening-report.md) — Complete validation methodology, test evidence matrix, and risk assessment
+- [`docs/implementation-report.md`](docs/implementation-report.md) — Detailed component breakdown and historical evolution
+- [`reports/validation/validation_summary.md`](reports/validation/validation_summary.md) — V1 vs. V2 metric reconciliation and split-isolation summary

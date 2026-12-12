@@ -953,7 +953,7 @@ def _render_markdown_report(report: dict[str, Any]) -> str:
     env = report.get("environment", {})
     ds = report.get("dataset", {})
     lines = [
-        "# RAGnarok QASPER Ablation Benchmark Report",
+        "# PaperLens QASPER Ablation Benchmark Report",
         "",
         "## Environment & Dataset",
         f"- Timestamp (UTC): `{env.get('timestamp_utc', '')}`",

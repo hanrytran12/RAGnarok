@@ -58,7 +58,7 @@ async def _run_stage2(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run RAGnarok two-stage QASPER ablation study.")
+    parser = argparse.ArgumentParser(description="Run PaperLens two-stage QASPER ablation study.")
     parser.add_argument(
         "--suite",
         type=Path,

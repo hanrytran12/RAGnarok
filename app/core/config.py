@@ -18,7 +18,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    app_name: str = "RAGnarok API"
+    app_name: str = "PaperLens API"
     app_version: str = "0.2.0"
 
     # Storage & cache paths (default inside workspace/D: to avoid filling C:)

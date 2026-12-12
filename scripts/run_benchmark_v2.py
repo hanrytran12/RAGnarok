@@ -234,7 +234,7 @@ def _run_split_stage1(
 def _render_md(report: dict[str, Any]) -> str:
     manifest = report["freeze_manifest"]
     lines = [
-        "# RAGnarok V2 — Corrected QASPER Stage 1 Retrieval Ablation Report",
+        "# PaperLens V2 — Corrected QASPER Stage 1 Retrieval Ablation Report",
         "",
         "> [!IMPORTANT]",
         "> V2 enforces R02 document-aware matching (`resolved_paper_id == expected_paper_id`), provenance block IDs where matched, novelty-gain deduplication (overlapping duplicate hits cannot inflate recall or nDCG > 1.0), and separate reporting of `H0` (`recursive_1000_200`) vs constant `structure_512` `A`–`E`.",

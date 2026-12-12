@@ -3,9 +3,9 @@ requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "ragnarok"
+name = "paperlens"
 version = "0.2.0"
-description = "RAGnarok - Evidence-Grounded Advanced Scientific RAG Research Paper Assistant"
+description = "PaperLens - Evidence-Grounded Advanced Scientific RAG Research Paper Assistant"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

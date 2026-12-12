@@ -102,7 +102,7 @@ class _StubLLM:
         if self.fail:
             raise LLMProviderError("Upstream LLM timeout")
         return LLMResponse(
-            content="RAGnarok uses hybrid retrieval and RRF fusion [C1].",
+            content="PaperLens uses hybrid retrieval and RRF fusion [C1].",
             model="stub-llm",
             provider="stub",
             prompt_tokens=80,
@@ -164,14 +164,14 @@ def test_full_upload_retrieve_chat_and_error_contracts(tmp_path: Path):
     app.dependency_overrides[get_chat_service] = lambda: chat_service
 
     pdf_bytes = _make_pdf_bytes(
-        "RAGnarok combines BGE-M3 dense search with BM25 and Reciprocal Rank Fusion."
+        "PaperLens combines BGE-M3 dense search with BM25 and Reciprocal Rank Fusion."
     )
 
     with TestClient(app, raise_server_exceptions=False) as client:
         # 1. Upload real PDF
         up1 = client.post(
             "/upload",
-            files={"file": ("ragnarok_paper.pdf", BytesIO(pdf_bytes), "application/pdf")},
+            files={"file": ("paperlens_paper.pdf", BytesIO(pdf_bytes), "application/pdf")},
         )
         assert up1.status_code == 200
         up_data = up1.json()
@@ -182,7 +182,7 @@ def test_full_upload_retrieve_chat_and_error_contracts(tmp_path: Path):
         # 2. Duplicate upload skipped
         up2 = client.post(
             "/upload",
-            files={"file": ("ragnarok_paper.pdf", BytesIO(pdf_bytes), "application/pdf")},
+            files={"file": ("paperlens_paper.pdf", BytesIO(pdf_bytes), "application/pdf")},
         )
         assert up2.status_code == 200
         assert up2.json()["duplicate"] is True
@@ -195,7 +195,7 @@ def test_full_upload_retrieve_chat_and_error_contracts(tmp_path: Path):
         # 4. Scoped chat resolves citations cleanly
         chat_ok = client.post(
             "/chat",
-            json={"message": "What retrieval fusion does RAGnarok use?", "document_id": doc_id},
+            json={"message": "What retrieval fusion does PaperLens use?", "document_id": doc_id},
         )
         assert chat_ok.status_code == 200
         c_data = chat_ok.json()
