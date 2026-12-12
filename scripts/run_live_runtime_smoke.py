@@ -189,7 +189,7 @@ def main() -> None:
     if not args.pdf.exists():
         raise FileNotFoundError(f"Sample PDF missing: {args.pdf}")
 
-    work_dir = Path(tempfile.mkdtemp(prefix="ragnarok_live_smoke_", dir=".cache"))
+    work_dir = Path(tempfile.mkdtemp(prefix="paperlens_live_smoke_", dir=".cache"))
     env = os.environ.copy()
     env["PYTHONUTF8"] = "1"
     env["CHROMA_PERSIST_DIR"] = str(work_dir / "chroma")

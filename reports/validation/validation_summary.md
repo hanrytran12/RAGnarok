@@ -1,4 +1,4 @@
-# RAGnarok V1 vs V2 Validation & Methodology Delta Summary
+# PaperLens V1 vs V2 Validation & Methodology Delta Summary
 
 **Validation Freeze SHA:** `9d20019e6e61aaa37508566ad2504d3a389dadd6`  
 **Audit Baseline Commit:** `e8f14a1` (19 commits ahead of `main` `6de7356` prior to sprint hardening)
@@ -84,7 +84,7 @@ Zero new LLM calls were run; all `300` preserved V1 records in [`reports/benchma
 - Under R02 document-aware matching over **all 34 `test.json` papers indexed together** (`crosslingual_vi_en_v2.md`), V2 confirms why paper scoping (`document_id`) and profile selection matter:
   - **Paper-Scoped Recall@5 (`nDCG@5`):** `VI_A_minilm = 0.3284 (0.2297)` vs **`VI_B_bgem3_dense = 0.8342 (0.4452)`** (`33.6 ms`, `0` translation tokens) vs `VI_E1_hybrid_rerank_raw_vi = 0.6953 (0.4142)` vs `VI_E2_hybrid_rerank_translated_en = 0.8353 (0.4368)` (`703.7 ms` + translation).
   - **Corpus-Wide 34 Papers Recall@5:** Filtering `120–157` wrong-paper distractors revealed `VI_A_minilm = 0.0421`, `VI_B_bgem3_dense = 0.2514`, `VI_D2_translated_bm25_hybrid = 0.2905`, and **`VI_E1_hybrid_rerank_raw_vi = 0.3431`**.
-  - On independent 15-Q dev data (`data/eval/qasper_vi_en_dev.json`, [`vi_dev_profile_eval.md`](vi_dev_profile_eval.md)), `1_bgem3_dense_raw_vi` reached `0.9233` paper-scoped `Recall@5` (`76.1 ms`, `0` translation calls), validating `vietnamese_en` = BGE-M3 dense for RAGnarok's primary paper-scoped assistant workflow.
+  - On independent 15-Q dev data (`data/eval/qasper_vi_en_dev.json`, [`vi_dev_profile_eval.md`](vi_dev_profile_eval.md)), `1_bgem3_dense_raw_vi` reached `0.9233` paper-scoped `Recall@5` (`76.1 ms`, `0` translation calls), validating `vietnamese_en` = BGE-M3 dense for PaperLens's primary paper-scoped assistant workflow.
 
 ---
 

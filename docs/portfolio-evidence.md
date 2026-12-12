@@ -1,8 +1,8 @@
-# RAGnarok — AI Engineering Portfolio Evidence Brief
+# PaperLens — AI Engineering Portfolio Evidence Brief
 
 ## 1. Concise Project Summary
 
-**RAGnarok** is an evidence-grounded Retrieval-Augmented Generation (RAG) Research Paper Assistant for reading and querying English academic PDFs using **English or Vietnamese questions**, returning answers with section-and-page traceable citations (`[C1]`, `[C2]`, ...) and explicit insufficient-evidence abstentions. Starting from a broken ~250-LOC prototype (`6de7356`), the codebase was incrementally upgraded, benchmarked on `allenai/qasper` v0.3 (`CC BY 4.0`) and arXiv PDFs, and independently validated through a strict hardening sprint (`R01–R10`) under a frozen `4 GB` VRAM budget (RTX 3050 Laptop GPU) using pretrained open-weight retrieval/reranking models and API/local LLM inference (no custom model training or fine-tuning).
+**PaperLens** is an evidence-grounded Retrieval-Augmented Generation (RAG) Research Paper Assistant for reading and querying English academic PDFs using **English or Vietnamese questions**, returning answers with section-and-page traceable citations (`[C1]`, `[C2]`, ...) and explicit insufficient-evidence abstentions. Starting from a broken ~250-LOC prototype (`6de7356`), the codebase was incrementally upgraded, benchmarked on `allenai/qasper` v0.3 (`CC BY 4.0`) and arXiv PDFs, and independently validated through a strict hardening sprint (`R01–R10`) under a frozen `4 GB` VRAM budget (RTX 3050 Laptop GPU) using pretrained open-weight retrieval/reranking models and API/local LLM inference (no custom model training or fine-tuning).
 
 ---
 

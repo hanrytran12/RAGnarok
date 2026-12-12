@@ -1,12 +1,12 @@
-# Engineering Notes & Interview Preparation — RAGnarok
+# Engineering Notes & Interview Preparation — PaperLens
 
-This document maps core Retrieval-Augmented Generation (RAG), Information Retrieval, and PyTorch engineering concepts directly to their implementation in the RAGnarok codebase.
+This document maps core Retrieval-Augmented Generation (RAG), Information Retrieval, and PyTorch engineering concepts directly to their implementation in the PaperLens codebase.
 
 ---
 
 ## 1. Tokenization (NLP, Subword BPE vs. Scientific Lexical Tokenization)
 
-RAGnarok uses **three distinct tokenization layers**, each matched to its downstream task:
+PaperLens uses **three distinct tokenization layers**, each matched to its downstream task:
 
 - **Token-budgeted chunking & context accounting (`tiktoken` `cl100k_base`)**:
   - `StructureAwareTokenChunker._encode()` in `app/chunking/structure_chunker.py` and `ContextBuilder._count_tokens()` in `app/generation/context_builder.py` use byte-pair encoding (`cl100k_base`) with `disallowed_special=()`. Passing `disallowed_special=()` prevents crashes when scientific papers discuss special token literals like `<|endoftext|>`.
@@ -44,7 +44,7 @@ RAGnarok uses **three distinct tokenization layers**, each matched to its downst
 | Representation | Learned semantic vectors ($\mathbb{R}^{384}$ / $\mathbb{R}^{1024}$) | High-dimensional bag-of-words term weights |
 | Strengths | Paraphrases, synonyms, cross-lingual VI→EN queries | Exact acronyms, model names (`Qwen3-8B`), numbers, rare terms |
 | Weaknesses | Can blur exact identifiers or rare out-of-domain tokens | Zero recall when vocabulary does not overlap (e.g., VI→EN without translation) |
-| RAGnarok Code | `app/retrieval/retrievers.py`, `app/repositories/vector_store.py` | `app/retrieval/retrievers.py`, `app/repositories/bm25_store.py` |
+| PaperLens Code | `app/retrieval/retrievers.py`, `app/repositories/vector_store.py` | `app/retrieval/retrievers.py`, `app/repositories/bm25_store.py` |
 
 ---
 
@@ -127,7 +127,7 @@ Implemented in `app/evaluation/metrics.py` and `app/evaluation/matching.py`:
 
 ## 13. Hallucination Mitigation & Citation Limitations
 
-RAGnarok defends at three checkpoints (`app/generation/` & `app/services/chat_service.py`):
+PaperLens defends at three checkpoints (`app/generation/` & `app/services/chat_service.py`):
 1. **Pre-generation Abstention (`AbstentionPolicy`)**: Empty retrieval or top scores below the QASPER-dev-calibrated threshold trigger `abstained=True` (`type="insufficient_evidence"`) without invoking the LLM.
 2. **Post-generation Abstention Detection**: Recognizes `INSUFFICIENT_EVIDENCE:` responses from the LLM.
 3. **Citation ID Validation (`CitationValidator`)**: Extracts inline `[C#]` markers and partitions them into `valid_ids` (resolved to `Citation` provenance) vs. `invalid_ids` (hallucinated markers not supplied in context).

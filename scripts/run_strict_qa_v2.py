@@ -54,7 +54,7 @@ def _collect_qualitative_examples(records: list[dict[str, Any]]) -> list[dict[st
 
 def _render_markdown(report: dict[str, Any]) -> str:
     lines = [
-        "# RAGnarok V2 — Live Grounded QA Evaluation on Untouched Held-Out Split (`fresh_test.json`)",
+        "# PaperLens V2 — Live Grounded QA Evaluation on Untouched Held-Out Split (`fresh_test.json`)",
         "",
         f"- **Generated At:** {report['generated_at']}",
         f"- **Split Evaluated:** `{report['split_path']}` (`{report['total_papers']}` papers, `{report['total_questions']}` Qs = `{report['answerable_count']}` answerable, `{report['unanswerable_count']}` unanswerable, ZERO overlap with `dev.json` or inspected `test.json`)",

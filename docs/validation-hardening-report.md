@@ -1,9 +1,10 @@
-# RAGnarok — Validation & Hardening Sprint Report (`R01–R10`)
+# PaperLens — Validation & Hardening Sprint Report (`R01–R10`)
 
 **Target Branch:** `feat/scientific-rag-upgrade`  
 **Audit Baseline Commit:** `e8f14a1` (`19` commits ahead of `main` `6de7356`)  
 **Frozen Evaluation Commit:** `9d20019e6e61aaa37508566ad2504d3a389dadd6` ([`reports/validation/benchmark_freeze_manifest.json`](../reports/validation/benchmark_freeze_manifest.json))  
-**Environment:** Windows 11, Python `3.11.9`, Intel Core i5-11400H (`~16 GB` RAM), NVIDIA GeForce RTX 3050 Laptop GPU (`4 GB` VRAM, `torch==2.6.0+cu124`), plus verified clean CPU-only venv (`torch==2.15.0+cpu`), Google Gemini `gemini-3.5-flash-lite` (`openai_compatible`)
+**Environment:** Windows 11, Python `3.11.9`, Intel Core i5-11400H (`~16 GB` RAM), NVIDIA GeForce RTX 3050 Laptop GPU (`4 GB` VRAM, `torch==2.6.0+cu124`), plus verified clean CPU-only venv (`torch==2.15.0+cpu`), Google Gemini `gemini-3.5-flash-lite` (`openai_compatible`)  
+**Project Name Note:** Renamed from `RAGnarok` to `PaperLens` post-verification; preserved historical benchmark/audit artifacts retain the original name.
 
 ---
 

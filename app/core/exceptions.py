@@ -7,10 +7,10 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 
-class RAGnarokError(Exception):
+class PaperLensError(Exception):
     """Base application exception rendered into a uniform JSON error envelope."""
 
-    default_code = "RAGNAROK_ERROR"
+    default_code = "PAPERLENS_ERROR"
     default_status_code = 500
 
     def __init__(
@@ -28,27 +28,27 @@ class RAGnarokError(Exception):
         self.details = details
 
 
-class InvalidUploadError(RAGnarokError):
+class InvalidUploadError(PaperLensError):
     default_code = "INVALID_UPLOAD"
     default_status_code = 400
 
 
-class FileTooLargeError(RAGnarokError):
+class FileTooLargeError(PaperLensError):
     default_code = "FILE_TOO_LARGE"
     default_status_code = 413
 
 
-class DocumentParsingError(RAGnarokError):
+class DocumentParsingError(PaperLensError):
     default_code = "DOCUMENT_PARSING_ERROR"
     default_status_code = 422
 
 
-class EmbeddingMismatchError(RAGnarokError):
+class EmbeddingMismatchError(PaperLensError):
     default_code = "EMBEDDING_MISMATCH"
     default_status_code = 409
 
 
-class LLMProviderError(RAGnarokError):
+class LLMProviderError(PaperLensError):
     default_code = "LLM_PROVIDER_ERROR"
     default_status_code = 502
 
@@ -70,8 +70,8 @@ def _error_payload(
 def register_exception_handlers(app: FastAPI) -> None:
     """Attach consistent JSON exception handlers to the FastAPI instance."""
 
-    @app.exception_handler(RAGnarokError)
-    async def handle_ragnarok_error(_: Request, exc: RAGnarokError) -> JSONResponse:
+    @app.exception_handler(PaperLensError)
+    async def handle_paperlens_error(_: Request, exc: PaperLensError) -> JSONResponse:
         return JSONResponse(
             status_code=exc.status_code,
             content=_error_payload(exc.code, exc.message, exc.details),

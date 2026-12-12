@@ -20,7 +20,7 @@ def create_app() -> FastAPI:
 
     @application.get("/")
     def root() -> dict[str, str]:
-        return {"message": "Welcome to RAGnarok API"}
+        return {"message": "Welcome to PaperLens API"}
 
     return application
 

@@ -9,11 +9,13 @@ from app.core.exceptions import (
     FileTooLargeError,
     InvalidUploadError,
     LLMProviderError,
+    PaperLensError,
     register_exception_handlers,
 )
 
 
 def test_settings_defaults_and_env_override(monkeypatch, tmp_path):
+    assert Settings(_env_file=None).app_name == "PaperLens API"
     monkeypatch.setenv("CHROMA_PERSIST_DIR", str(tmp_path / "chroma"))
     monkeypatch.setenv("MAX_UPLOAD_SIZE_MB", "10")
     monkeypatch.setenv("EMBEDDING_MODEL_NAME", "all-MiniLM-L6-v2")
@@ -45,8 +47,16 @@ def test_settings_api_key_falls_back_to_gemini_key(monkeypatch):
 
 
 def test_exception_handler_returns_standard_envelope():
+    base_exc = PaperLensError("base failure")
+    assert base_exc.code == "PAPERLENS_ERROR"
+    assert base_exc.status_code == 500
+
     app = FastAPI()
     register_exception_handlers(app)
+
+    @app.get("/base-error")
+    async def raise_base():
+        raise PaperLensError("base failure")
 
     @app.get("/invalid")
     async def raise_invalid():
@@ -77,3 +87,6 @@ def test_exception_handler_returns_standard_envelope():
     assert client.get("/mismatch").status_code == 409
     assert client.get("/llm-error").status_code == 502
     assert json.loads(client.get("/llm-error").text)["error"]["code"] == "LLM_PROVIDER_ERROR"
+    base_resp = client.get("/base-error")
+    assert base_resp.status_code == 500
+    assert base_resp.json()["error"]["code"] == "PAPERLENS_ERROR"

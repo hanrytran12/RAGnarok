@@ -254,7 +254,7 @@ def test_health_endpoint_contract(client_with_service):
     client, _, _, _, _ = client_with_service
     root_resp = client.get("/")
     assert root_resp.status_code == 200
-    assert root_resp.json() == {"message": "Welcome to RAGnarok API"}
+    assert root_resp.json() == {"message": "Welcome to PaperLens API"}
 
     health_resp = client.get("/health")
     assert health_resp.status_code == 200

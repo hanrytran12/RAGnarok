@@ -1,6 +1,6 @@
-# RAGnarok — Evidence-Grounded Scientific Research Paper Assistant
+# PaperLens — Evidence-Grounded Scientific Research Paper Assistant
 
-RAGnarok is an evidence-grounded Retrieval-Augmented Generation (RAG) Research Paper Assistant designed for reading, understanding, and querying English scientific research papers in PDF format, with support for both **English and Vietnamese questions**, section-and-page traceable citations (`[C1]`, `[C2]`, ...), and calibrated insufficient-evidence abstention.
+PaperLens is an evidence-grounded Retrieval-Augmented Generation (RAG) Research Paper Assistant designed for reading, understanding, and querying English scientific research papers in PDF format, with support for both **English and Vietnamese questions**, section-and-page traceable citations (`[C1]`, `[C2]`, ...), and calibrated insufficient-evidence abstention.
 
 This repository is an incremental, tested upgrade over the original ~250-LOC FastAPI RAG prototype (`6de7356`), preserving the Research Paper Assistant identity and FastAPI API surface while fixing critical retrieval/safety defects and introducing scientific PDF parsing, structure-aware chunking, multilingual dense + sparse hybrid retrieval, cross-encoder re-ranking, and reproducible QASPER benchmarking.
 
@@ -10,7 +10,7 @@ This repository is an incremental, tested upgrade over the original ~250-LOC Fas
 
 Academic papers combine multi-column layouts, nested section hierarchies, tables, figure captions, equations, and domain-specific terminology (model names, dataset identifiers, acronyms, and numerical metrics). A naive prototype using `PyPDFLoader`, fixed character splits, English-only 384d embeddings (`all-MiniLM-L6-v2`), and unvalidated generation struggles with cross-lingual Vietnamese queries, loses structural provenance, and risks fabricating unsupported claims.
 
-RAGnarok upgrades that pipeline incrementally without introducing multi-agent loops or unnecessary microservice infrastructure:
+PaperLens upgrades that pipeline incrementally without introducing multi-agent loops or unnecessary microservice infrastructure:
 
 - **Scientific Document Intelligence:** `DoclingParser` primary structural extraction with graceful `PyPDFParser` fallback into a parser-independent `ParsedDocument` domain model, followed by `StructureAwareTokenChunker` (`512` tokens, `64` token overlap).
 - **Multilingual Hybrid Retrieval & Re-ranking:** Isolated `BAAI/bge-m3` (`1024d`, `fp16`) cosine collections in ChromaDB fused with scientific-tokenized BM25 via Reciprocal Rank Fusion (RRF, `k=60`), re-ranked by PyTorch `BAAI/bge-reranker-v2-m3` (`fp16`, `torch.inference_mode()`).
@@ -21,7 +21,7 @@ RAGnarok upgrades that pipeline incrementally without introducing multi-agent lo
 
 ## 2. Research Paper Assistant Use Cases
 
-RAGnarok is built specifically for students, researchers, and engineers reading scientific PDFs:
+PaperLens is built specifically for students, researchers, and engineers reading scientific PDFs:
 
 - **Understanding Methodology & Architecture:** Ask targeted questions about model formulations, attention scaling, loss functions, or training setups with exact section and page citations.
 - **Cross-Lingual Paper Comprehension (Vietnamese -> English):** Ask technical questions in Vietnamese against uploaded English PDFs using multilingual dense embeddings (`BAAI/bge-m3`) and optional BM25 English query translation.
