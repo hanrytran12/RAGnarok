@@ -1,0 +1,823 @@
+{
+  "generated_at": "2026-12-09T16:36:07.456599+00:00",
+  "dataset": "data\\eval\\qasper_vi_en_dev.json",
+  "total_questions": 15,
+  "corpus_split": "data\\qasper\\splits\\dev.json",
+  "corpus_papers": 31,
+  "translation_summary": {
+    "translated_count": 15,
+    "latency_ms": {
+      "count": 15.0,
+      "mean_ms": 7943.46,
+      "p50_ms": 6817.21,
+      "p95_ms": 18915.21099999999
+    },
+    "total_tokens": 1012,
+    "total_missing_tech_terms": 1
+  },
+  "translation_records": [
+    {
+      "question_id": "193ee49ae0f8827a6e67388a10da59e137e7769f",
+      "paper_id": "2004.01853",
+      "question_en_reference": "What is masked document generation?",
+      "question_vi": "Masked document generation là gì?",
+      "translated_query": "What is masked document generation?",
+      "latency_ms": 6817.21,
+      "prompt_tokens": 43,
+      "completion_tokens": 6,
+      "total_tokens": 49,
+      "preserved_tech_terms": [],
+      "missing_tech_terms": []
+    },
+    {
+      "question_id": "ed2eb4e54b641b7670ab5a7060c7b16c628699ab",
+      "paper_id": "2004.01853",
+      "question_en_reference": "Which of the three pretraining tasks is the most helpful?",
+      "question_vi": "Trong ba tác vụ pretraining, tác vụ nào hữu ích nhất?",
+      "translated_query": "Among the three pretraining tasks, which one is the most useful?",
+      "latency_ms": 7199.15,
+      "prompt_tokens": 50,
+      "completion_tokens": 14,
+      "total_tokens": 64,
+      "preserved_tech_terms": [],
+      "missing_tech_terms": []
+    },
+    {
+      "question_id": "8bf7f1f93d0a2816234d36395ab40c481be9a0e0",
+      "paper_id": "1806.04330",
+      "question_en_reference": "Do the authors also analyze transformer-based architectures?",
+      "question_vi": "Các tác giả có phân tích các kiến trúc dựa trên transformer không?",
+      "translated_query": "Did the authors analyze transformer-based architectures?",
+      "latency_ms": 1159.39,
+      "prompt_tokens": 50,
+      "completion_tokens": 9,
+      "total_tokens": 59,
+      "preserved_tech_terms": [],
+      "missing_tech_terms": []
+    },
+    {
+      "question_id": "3415762847ed13acc3c90de60e3ef42612bc49af",
+      "paper_id": "1910.12795",
+      "question_en_reference": "How much is classification performance improved in experiments for low data regime and class-imbalance problems?",
+      "question_vi": "Hiệu năng phân loại được cải thiện bao nhiêu trong các thực nghiệm cho bài toán ít dữ liệu (low data regime) và mất cân bằng lớp (class-imbalance)?",
+      "translated_query": "By how much is the classification performance improved in experiments for the low-data regime and class-imbalance problem?",
+      "latency_ms": 7164.33,
+      "prompt_tokens": 72,
+      "completion_tokens": 23,
+      "total_tokens": 95,
+      "preserved_tech_terms": [],
+      "missing_tech_terms": []
+    },
+    {
+      "question_id": "223dc2b9ea34addc0f502003c2e1c1141f6b36a7",
+      "paper_id": "1910.12795",
+      "question_en_reference": "What off-the-shelf reward learning algorithm from RL for joint data manipulation learning and model training is adapted?",
+      "question_vi": "Thuật toán học phần thưởng có sẵn nào từ RL được điều chỉnh cho việc học thao tác dữ liệu và huấn luyện mô hình đồng thời?",
+      "translated_query": "Which off-policy reinforcement learning algorithms are adapted for joint data manipulation learning and model training?",
+      "latency_ms": 11670.26,
+      "prompt_tokens": 65,
+      "completion_tokens": 18,
+      "total_tokens": 83,
+      "preserved_tech_terms": [],
+      "missing_tech_terms": [
+        "RL"
+      ]
+    },
+    {
+      "question_id": "7cd22ca9e107d2b13a7cc94252aaa9007976b338",
+      "paper_id": "1802.07862",
+      "question_en_reference": "Do they inspect their model to see if their model learned to associate image parts with words related to entities?",
+      "question_vi": "Họ có kiểm tra mô hình để xem nó có học được cách liên kết các phần hình ảnh với các từ liên quan đến thực thể không?",
+      "translated_query": "Did they inspect the model to see if it learned to associate image regions with entity-related words?",
+      "latency_ms": 5512.75,
+      "prompt_tokens": 66,
+      "completion_tokens": 20,
+      "total_tokens": 86,
+      "preserved_tech_terms": [],
+      "missing_tech_terms": []
+    },
+    {
+      "question_id": "adbf33c6144b2f5c40d0c6a328a92687a476f371",
+      "paper_id": "1802.07862",
+      "question_en_reference": "Does their NER model learn NER from both text and images?",
+      "question_vi": "Mô hình NER của họ có học NER từ cả văn bản và hình ảnh không?",
+      "translated_query": "Does their NER model learn NER from both text and images?",
+      "latency_ms": 1209.8,
+      "prompt_tokens": 54,
+      "completion_tokens": 12,
+      "total_tokens": 66,
+      "preserved_tech_terms": [
+        "NER"
+      ],
+      "missing_tech_terms": []
+    },
+    {
+      "question_id": "559920ebe19e99e43418c2f0455a0ffdc8edaaa2",
+      "paper_id": "1901.10133",
+      "question_en_reference": "What is an unordered text document, do these arise in real-world corpora?",
+      "question_vi": "Tài liệu văn bản không có thứ tự (unordered text document) là gì, và chúng có xuất hiện trong các kho văn bản thực tế không?",
+      "translated_query": "What is an unordered text document, and do they appear in real-world text corpora?",
+      "latency_ms": 8931.27,
+      "prompt_tokens": 67,
+      "completion_tokens": 18,
+      "total_tokens": 85,
+      "preserved_tech_terms": [],
+      "missing_tech_terms": []
+    },
+    {
+      "question_id": "43f56301c5d2f50b6449b582652f2351cbe90e70",
+      "paper_id": "1901.10133",
+      "question_en_reference": "What kind of model do they use?",
+      "question_vi": "Họ sử dụng loại mô hình nào?",
+      "translated_query": "What type of model did they use?",
+      "latency_ms": 738.27,
+      "prompt_tokens": 45,
+      "completion_tokens": 8,
+      "total_tokens": 53,
+      "preserved_tech_terms": [],
+      "missing_tech_terms": []
+    },
+    {
+      "question_id": "d087539e6a38c42f0a521ff2173ef42c0733878e",
+      "paper_id": "1909.11687",
+      "question_en_reference": "Why are prior knowledge distillation techniques models are ineffective in producing student models with vocabularies different from the original teacher models?",
+      "question_vi": "Tại sao các kỹ thuật knowledge distillation trước đây kém hiệu quả trong việc tạo ra các mô hình student có bộ từ vựng khác với mô hình teacher gốc?",
+      "translated_query": "Why were previous knowledge distillation techniques ineffective at producing student models with a different vocabulary than the original teacher model?",
+      "latency_ms": 15015.56,
+      "prompt_tokens": 68,
+      "completion_tokens": 21,
+      "total_tokens": 89,
+      "preserved_tech_terms": [],
+      "missing_tech_terms": []
+    },
+    {
+      "question_id": "efe9bad55107a6be7704ed97ecce948a8ca7b1d2",
+      "paper_id": "1909.11687",
+      "question_en_reference": "What state-of-the-art compression techniques were used in the comparison?",
+      "question_vi": "Những kỹ thuật nén mô hình tiên tiến nào đã được sử dụng trong phép so sánh?",
+      "translated_query": "What advanced model compression techniques were used in the comparison?",
+      "latency_ms": 5561.52,
+      "prompt_tokens": 55,
+      "completion_tokens": 11,
+      "total_tokens": 66,
+      "preserved_tech_terms": [],
+      "missing_tech_terms": []
+    },
+    {
+      "question_id": "a778b8204a415b295f73b93623d09599f242f202",
+      "paper_id": "2001.03131",
+      "question_en_reference": "What is the Random Kitchen Sink approach?",
+      "question_vi": "Phương pháp Random Kitchen Sink là gì?",
+      "translated_query": "What is the Random Kitchen Sink method?",
+      "latency_ms": 5261.14,
+      "prompt_tokens": 44,
+      "completion_tokens": 8,
+      "total_tokens": 52,
+      "preserved_tech_terms": [],
+      "missing_tech_terms": []
+    },
+    {
+      "question_id": "6a219d7c58451842aa5d6819a7cdf51c55e9fc0f",
+      "paper_id": "2002.01320",
+      "question_en_reference": "What domains are covered in the corpus?",
+      "question_vi": "Những lĩnh vực nào được bao phủ trong kho ngữ liệu (corpus)?",
+      "translated_query": "What domains are covered in the corpus?",
+      "latency_ms": 25714.01,
+      "prompt_tokens": 50,
+      "completion_tokens": 8,
+      "total_tokens": 58,
+      "preserved_tech_terms": [],
+      "missing_tech_terms": []
+    },
+    {
+      "question_id": "cee8cfaf26e49d98e7d34fa1b414f8f31d6502ad",
+      "paper_id": "2002.01320",
+      "question_en_reference": "What is the architecture of their model?",
+      "question_vi": "Kiến trúc mô hình của họ là gì?",
+      "translated_query": "What is their model architecture?",
+      "latency_ms": 16001.44,
+      "prompt_tokens": 46,
+      "completion_tokens": 6,
+      "total_tokens": 52,
+      "preserved_tech_terms": [],
+      "missing_tech_terms": []
+    },
+    {
+      "question_id": "887c6727e9f25ade61b4853a869fe712fe0b703d",
+      "paper_id": "1808.09111",
+      "question_en_reference": "What is the invertibility condition?",
+      "question_vi": "Điều kiện khả nghịch (invertibility condition) là gì?",
+      "translated_query": "What is the invertibility condition?",
+      "latency_ms": 1195.8,
+      "prompt_tokens": 48,
+      "completion_tokens": 7,
+      "total_tokens": 55,
+      "preserved_tech_terms": [],
+      "missing_tech_terms": []
+    }
+  ],
+  "corpus_wide_results": [
+    {
+      "strategy": "1_bgem3_dense_raw_vi",
+      "scope": "corpus_wide",
+      "metrics": {
+        "recall@1": 0.2056,
+        "evidence_recall@1": 0.2056,
+        "precision@1": 0.3333,
+        "novel_precision@1": 0.3333,
+        "hit_rate@1": 0.3333,
+        "mrr@1": 0.3333,
+        "ndcg@1": 0.3333,
+        "recall@3": 0.4178,
+        "evidence_recall@3": 0.4178,
+        "precision@3": 0.3111,
+        "novel_precision@3": 0.2667,
+        "hit_rate@3": 0.5333,
+        "mrr@3": 0.4222,
+        "ndcg@3": 0.2974,
+        "recall@5": 0.5067,
+        "evidence_recall@5": 0.5067,
+        "precision@5": 0.2533,
+        "novel_precision@5": 0.1867,
+        "hit_rate@5": 0.6,
+        "mrr@5": 0.4356,
+        "ndcg@5": 0.2948
+      },
+      "coverage": {
+        "answerable_questions_evaluated": 15,
+        "total_gold_evidence_passages": 46,
+        "matched_gold_evidence_in_top_k": 26,
+        "unmatched_gold_evidence_in_top_k": 20,
+        "gold_evidence_coverage_rate": 0.5652,
+        "wrong_paper_candidates_filtered": 36,
+        "ambiguous_evidence_matches": 0,
+        "match_method_counts": {
+          "token_recall": 17,
+          "block_provenance": 21
+        },
+        "indexing_matched_gold_evidence": 46,
+        "indexing_gold_evidence_coverage_rate": 1.0
+      },
+      "retrieval_latency_ms": {
+        "count": 15.0,
+        "mean_ms": 112.30878000302862,
+        "p50_ms": 102.3879999993369,
+        "p95_ms": 172.92383000167314
+      },
+      "rerank_latency_ms": {
+        "count": 15.0,
+        "mean_ms": 0.0045866676373407245,
+        "p50_ms": 0.0042000028770416975,
+        "p95_ms": 0.006700002995785325
+      },
+      "retrieval_plus_rerank_latency_ms": {
+        "count": 15.0,
+        "mean_ms": 112.31336667066596,
+        "p50_ms": 102.39440000441391,
+        "p95_ms": 172.92807000485476
+      }
+    },
+    {
+      "strategy": "2_bgem3_hybrid_rrf_raw_vi",
+      "scope": "corpus_wide",
+      "metrics": {
+        "recall@1": 0.1722,
+        "evidence_recall@1": 0.1722,
+        "precision@1": 0.3333,
+        "novel_precision@1": 0.3333,
+        "hit_rate@1": 0.3333,
+        "mrr@1": 0.3333,
+        "ndcg@1": 0.3333,
+        "recall@3": 0.3111,
+        "evidence_recall@3": 0.3111,
+        "precision@3": 0.2222,
+        "novel_precision@3": 0.1778,
+        "hit_rate@3": 0.4,
+        "mrr@3": 0.3556,
+        "ndcg@3": 0.217,
+        "recall@5": 0.4,
+        "evidence_recall@5": 0.4,
+        "precision@5": 0.24,
+        "novel_precision@5": 0.1333,
+        "hit_rate@5": 0.4667,
+        "mrr@5": 0.3689,
+        "ndcg@5": 0.2217
+      },
+      "coverage": {
+        "answerable_questions_evaluated": 15,
+        "total_gold_evidence_passages": 46,
+        "matched_gold_evidence_in_top_k": 21,
+        "unmatched_gold_evidence_in_top_k": 25,
+        "gold_evidence_coverage_rate": 0.4565,
+        "wrong_paper_candidates_filtered": 36,
+        "ambiguous_evidence_matches": 0,
+        "match_method_counts": {
+          "token_recall": 17,
+          "block_provenance": 17
+        },
+        "indexing_matched_gold_evidence": 46,
+        "indexing_gold_evidence_coverage_rate": 1.0
+      },
+      "retrieval_latency_ms": {
+        "count": 15.0,
+        "mean_ms": 86.11890666555458,
+        "p50_ms": 84.05039999342989,
+        "p95_ms": 119.94498000713064
+      },
+      "rerank_latency_ms": {
+        "count": 15.0,
+        "mean_ms": 0.0021800010775526366,
+        "p50_ms": 0.0021000014385208488,
+        "p95_ms": 0.003460007428657261
+      },
+      "retrieval_plus_rerank_latency_ms": {
+        "count": 15.0,
+        "mean_ms": 86.12108666663214,
+        "p50_ms": 84.05239999410696,
+        "p95_ms": 119.94743001123423
+      }
+    },
+    {
+      "strategy": "3_bgem3_hybrid_translated_bm25",
+      "scope": "corpus_wide",
+      "metrics": {
+        "recall@1": 0.2278,
+        "evidence_recall@1": 0.2278,
+        "precision@1": 0.3333,
+        "novel_precision@1": 0.3333,
+        "hit_rate@1": 0.3333,
+        "mrr@1": 0.3333,
+        "ndcg@1": 0.3333,
+        "recall@3": 0.4944,
+        "evidence_recall@3": 0.4944,
+        "precision@3": 0.3111,
+        "novel_precision@3": 0.2667,
+        "hit_rate@3": 0.6,
+        "mrr@3": 0.4444,
+        "ndcg@3": 0.307,
+        "recall@5": 0.6167,
+        "evidence_recall@5": 0.6167,
+        "precision@5": 0.3067,
+        "novel_precision@5": 0.2,
+        "hit_rate@5": 0.6667,
+        "mrr@5": 0.4611,
+        "ndcg@5": 0.3224
+      },
+      "coverage": {
+        "answerable_questions_evaluated": 15,
+        "total_gold_evidence_passages": 46,
+        "matched_gold_evidence_in_top_k": 29,
+        "unmatched_gold_evidence_in_top_k": 17,
+        "gold_evidence_coverage_rate": 0.6304,
+        "wrong_paper_candidates_filtered": 32,
+        "ambiguous_evidence_matches": 0,
+        "match_method_counts": {
+          "token_recall": 19,
+          "block_provenance": 25
+        },
+        "indexing_matched_gold_evidence": 46,
+        "indexing_gold_evidence_coverage_rate": 1.0
+      },
+      "retrieval_latency_ms": {
+        "count": 15.0,
+        "mean_ms": 47.597413332550786,
+        "p50_ms": 48.198099990258925,
+        "p95_ms": 60.112919996026896
+      },
+      "rerank_latency_ms": {
+        "count": 15.0,
+        "mean_ms": 0.0011333342020710309,
+        "p50_ms": 0.0011999945854768157,
+        "p95_ms": 0.0015300072846002877
+      },
+      "retrieval_plus_rerank_latency_ms": {
+        "count": 15.0,
+        "mean_ms": 47.59854666675286,
+        "p50_ms": 48.19889999635052,
+        "p95_ms": 60.11412000516429
+      }
+    },
+    {
+      "strategy": "4_bgem3_hybrid_rerank_raw_vi",
+      "scope": "corpus_wide",
+      "metrics": {
+        "recall@1": 0.1556,
+        "evidence_recall@1": 0.1556,
+        "precision@1": 0.3333,
+        "novel_precision@1": 0.3333,
+        "hit_rate@1": 0.3333,
+        "mrr@1": 0.3333,
+        "ndcg@1": 0.3333,
+        "recall@3": 0.5411,
+        "evidence_recall@3": 0.5411,
+        "precision@3": 0.4444,
+        "novel_precision@3": 0.2889,
+        "hit_rate@3": 0.7333,
+        "mrr@3": 0.5,
+        "ndcg@3": 0.3321,
+        "recall@5": 0.6567,
+        "evidence_recall@5": 0.6567,
+        "precision@5": 0.36,
+        "novel_precision@5": 0.2133,
+        "hit_rate@5": 0.8,
+        "mrr@5": 0.5133,
+        "ndcg@5": 0.3336
+      },
+      "coverage": {
+        "answerable_questions_evaluated": 15,
+        "total_gold_evidence_passages": 46,
+        "matched_gold_evidence_in_top_k": 33,
+        "unmatched_gold_evidence_in_top_k": 13,
+        "gold_evidence_coverage_rate": 0.7174,
+        "wrong_paper_candidates_filtered": 27,
+        "ambiguous_evidence_matches": 0,
+        "match_method_counts": {
+          "token_recall": 25,
+          "block_provenance": 27
+        },
+        "indexing_matched_gold_evidence": 46,
+        "indexing_gold_evidence_coverage_rate": 1.0
+      },
+      "retrieval_latency_ms": {
+        "count": 15.0,
+        "mean_ms": 37.10220666447034,
+        "p50_ms": 33.70179999910761,
+        "p95_ms": 51.7230399971595
+      },
+      "rerank_latency_ms": {
+        "count": 15.0,
+        "mean_ms": 691.2017466626518,
+        "p50_ms": 697.1334999980172,
+        "p95_ms": 730.8021099946926
+      },
+      "retrieval_plus_rerank_latency_ms": {
+        "count": 15.0,
+        "mean_ms": 728.3039533271221,
+        "p50_ms": 731.9654000020819,
+        "p95_ms": 771.6547699979855
+      }
+    },
+    {
+      "strategy": "5_bgem3_hybrid_rerank_translated_en",
+      "scope": "corpus_wide",
+      "metrics": {
+        "recall@1": 0.2222,
+        "evidence_recall@1": 0.2222,
+        "precision@1": 0.4,
+        "novel_precision@1": 0.4,
+        "hit_rate@1": 0.4,
+        "mrr@1": 0.4,
+        "ndcg@1": 0.4,
+        "recall@3": 0.6411,
+        "evidence_recall@3": 0.6411,
+        "precision@3": 0.4222,
+        "novel_precision@3": 0.3556,
+        "hit_rate@3": 0.7333,
+        "mrr@3": 0.5444,
+        "ndcg@3": 0.4048,
+        "recall@5": 0.7344,
+        "evidence_recall@5": 0.7344,
+        "precision@5": 0.4,
+        "novel_precision@5": 0.24,
+        "hit_rate@5": 0.8,
+        "mrr@5": 0.5578,
+        "ndcg@5": 0.3893
+      },
+      "coverage": {
+        "answerable_questions_evaluated": 15,
+        "total_gold_evidence_passages": 46,
+        "matched_gold_evidence_in_top_k": 37,
+        "unmatched_gold_evidence_in_top_k": 9,
+        "gold_evidence_coverage_rate": 0.8043,
+        "wrong_paper_candidates_filtered": 22,
+        "ambiguous_evidence_matches": 0,
+        "match_method_counts": {
+          "token_recall": 27,
+          "block_provenance": 33
+        },
+        "indexing_matched_gold_evidence": 46,
+        "indexing_gold_evidence_coverage_rate": 1.0
+      },
+      "retrieval_latency_ms": {
+        "count": 15.0,
+        "mean_ms": 43.39772666377636,
+        "p50_ms": 39.96300000289921,
+        "p95_ms": 65.44366999587507
+      },
+      "rerank_latency_ms": {
+        "count": 15.0,
+        "mean_ms": 778.9125799987232,
+        "p50_ms": 792.3762999998871,
+        "p95_ms": 847.3362800010364
+      },
+      "retrieval_plus_rerank_latency_ms": {
+        "count": 15.0,
+        "mean_ms": 822.3103066624996,
+        "p50_ms": 828.3151999930851,
+        "p95_ms": 893.4079199971166
+      }
+    }
+  ],
+  "paper_scoped_results": [
+    {
+      "strategy": "1_bgem3_dense_raw_vi",
+      "scope": "paper_scoped",
+      "metrics": {
+        "recall@1": 0.4056,
+        "evidence_recall@1": 0.4056,
+        "precision@1": 0.5333,
+        "novel_precision@1": 0.5333,
+        "hit_rate@1": 0.5333,
+        "mrr@1": 0.5333,
+        "ndcg@1": 0.5333,
+        "recall@3": 0.6567,
+        "evidence_recall@3": 0.6567,
+        "precision@3": 0.4444,
+        "novel_precision@3": 0.3778,
+        "hit_rate@3": 0.8,
+        "mrr@3": 0.6556,
+        "ndcg@3": 0.507,
+        "recall@5": 0.9233,
+        "evidence_recall@5": 0.9233,
+        "precision@5": 0.4667,
+        "novel_precision@5": 0.2933,
+        "hit_rate@5": 1.0,
+        "mrr@5": 0.6956,
+        "ndcg@5": 0.5405
+      },
+      "coverage": {
+        "answerable_questions_evaluated": 15,
+        "total_gold_evidence_passages": 46,
+        "matched_gold_evidence_in_top_k": 40,
+        "unmatched_gold_evidence_in_top_k": 6,
+        "gold_evidence_coverage_rate": 0.8696,
+        "wrong_paper_candidates_filtered": 0,
+        "ambiguous_evidence_matches": 0,
+        "match_method_counts": {
+          "token_recall": 31,
+          "block_provenance": 34
+        },
+        "indexing_matched_gold_evidence": 46,
+        "indexing_gold_evidence_coverage_rate": 1.0
+      },
+      "retrieval_latency_ms": {
+        "count": 15.0,
+        "mean_ms": 76.14254666647564,
+        "p50_ms": 73.40399999520741,
+        "p95_ms": 108.08463000139453
+      },
+      "rerank_latency_ms": {
+        "count": 15.0,
+        "mean_ms": 0.003379998573412498,
+        "p50_ms": 0.0032999960239976645,
+        "p95_ms": 0.004250003257766365
+      },
+      "retrieval_plus_rerank_latency_ms": {
+        "count": 15.0,
+        "mean_ms": 76.14592666504905,
+        "p50_ms": 73.40689998818561,
+        "p95_ms": 108.08783999673322
+      }
+    },
+    {
+      "strategy": "2_bgem3_hybrid_rrf_raw_vi",
+      "scope": "paper_scoped",
+      "metrics": {
+        "recall@1": 0.4889,
+        "evidence_recall@1": 0.4889,
+        "precision@1": 0.6667,
+        "novel_precision@1": 0.6667,
+        "hit_rate@1": 0.6667,
+        "mrr@1": 0.6667,
+        "ndcg@1": 0.6667,
+        "recall@3": 0.65,
+        "evidence_recall@3": 0.65,
+        "precision@3": 0.4444,
+        "novel_precision@3": 0.3111,
+        "hit_rate@3": 0.7333,
+        "mrr@3": 0.6889,
+        "ndcg@3": 0.475,
+        "recall@5": 0.9233,
+        "evidence_recall@5": 0.9233,
+        "precision@5": 0.4667,
+        "novel_precision@5": 0.2533,
+        "hit_rate@5": 1.0,
+        "mrr@5": 0.7456,
+        "ndcg@5": 0.5125
+      },
+      "coverage": {
+        "answerable_questions_evaluated": 15,
+        "total_gold_evidence_passages": 46,
+        "matched_gold_evidence_in_top_k": 40,
+        "unmatched_gold_evidence_in_top_k": 6,
+        "gold_evidence_coverage_rate": 0.8696,
+        "wrong_paper_candidates_filtered": 0,
+        "ambiguous_evidence_matches": 0,
+        "match_method_counts": {
+          "token_recall": 30,
+          "block_provenance": 34
+        },
+        "indexing_matched_gold_evidence": 46,
+        "indexing_gold_evidence_coverage_rate": 1.0
+      },
+      "retrieval_latency_ms": {
+        "count": 15.0,
+        "mean_ms": 104.33101999903253,
+        "p50_ms": 98.92499999841675,
+        "p95_ms": 178.38464000087697
+      },
+      "rerank_latency_ms": {
+        "count": 15.0,
+        "mean_ms": 0.002586665990141531,
+        "p50_ms": 0.0018999999156221747,
+        "p95_ms": 0.005019994569011031
+      },
+      "retrieval_plus_rerank_latency_ms": {
+        "count": 15.0,
+        "mean_ms": 104.33360666502267,
+        "p50_ms": 98.92689999833237,
+        "p95_ms": 178.38705000467598
+      }
+    },
+    {
+      "strategy": "3_bgem3_hybrid_translated_bm25",
+      "scope": "paper_scoped",
+      "metrics": {
+        "recall@1": 0.2278,
+        "evidence_recall@1": 0.2278,
+        "precision@1": 0.3333,
+        "novel_precision@1": 0.3333,
+        "hit_rate@1": 0.3333,
+        "mrr@1": 0.3333,
+        "ndcg@1": 0.3333,
+        "recall@3": 0.6944,
+        "evidence_recall@3": 0.6944,
+        "precision@3": 0.4444,
+        "novel_precision@3": 0.3111,
+        "hit_rate@3": 0.8,
+        "mrr@3": 0.5444,
+        "ndcg@3": 0.3789,
+        "recall@5": 0.7967,
+        "evidence_recall@5": 0.7967,
+        "precision@5": 0.4267,
+        "novel_precision@5": 0.2267,
+        "hit_rate@5": 0.9333,
+        "mrr@5": 0.5711,
+        "ndcg@5": 0.3915
+      },
+      "coverage": {
+        "answerable_questions_evaluated": 15,
+        "total_gold_evidence_passages": 46,
+        "matched_gold_evidence_in_top_k": 35,
+        "unmatched_gold_evidence_in_top_k": 11,
+        "gold_evidence_coverage_rate": 0.7609,
+        "wrong_paper_candidates_filtered": 0,
+        "ambiguous_evidence_matches": 0,
+        "match_method_counts": {
+          "token_recall": 31,
+          "block_provenance": 29
+        },
+        "indexing_matched_gold_evidence": 46,
+        "indexing_gold_evidence_coverage_rate": 1.0
+      },
+      "retrieval_latency_ms": {
+        "count": 15.0,
+        "mean_ms": 40.069373333244585,
+        "p50_ms": 37.98570000799373,
+        "p95_ms": 55.82994999422226
+      },
+      "rerank_latency_ms": {
+        "count": 15.0,
+        "mean_ms": 0.0014533327581981819,
+        "p50_ms": 0.0010999938240274787,
+        "p95_ms": 0.003150000702589747
+      },
+      "retrieval_plus_rerank_latency_ms": {
+        "count": 15.0,
+        "mean_ms": 40.07082666600278,
+        "p50_ms": 37.9877000086708,
+        "p95_ms": 55.83425999211613
+      }
+    },
+    {
+      "strategy": "4_bgem3_hybrid_rerank_raw_vi",
+      "scope": "paper_scoped",
+      "metrics": {
+        "recall@1": 0.1556,
+        "evidence_recall@1": 0.1556,
+        "precision@1": 0.3333,
+        "novel_precision@1": 0.3333,
+        "hit_rate@1": 0.3333,
+        "mrr@1": 0.3333,
+        "ndcg@1": 0.3333,
+        "recall@3": 0.5744,
+        "evidence_recall@3": 0.5744,
+        "precision@3": 0.4889,
+        "novel_precision@3": 0.3333,
+        "hit_rate@3": 0.7333,
+        "mrr@3": 0.5111,
+        "ndcg@3": 0.3728,
+        "recall@5": 0.7567,
+        "evidence_recall@5": 0.7567,
+        "precision@5": 0.44,
+        "novel_precision@5": 0.2533,
+        "hit_rate@5": 0.8667,
+        "mrr@5": 0.5411,
+        "ndcg@5": 0.4129
+      },
+      "coverage": {
+        "answerable_questions_evaluated": 15,
+        "total_gold_evidence_passages": 46,
+        "matched_gold_evidence_in_top_k": 33,
+        "unmatched_gold_evidence_in_top_k": 13,
+        "gold_evidence_coverage_rate": 0.7174,
+        "wrong_paper_candidates_filtered": 0,
+        "ambiguous_evidence_matches": 0,
+        "match_method_counts": {
+          "token_recall": 30,
+          "block_provenance": 26
+        },
+        "indexing_matched_gold_evidence": 46,
+        "indexing_gold_evidence_coverage_rate": 1.0
+      },
+      "retrieval_latency_ms": {
+        "count": 15.0,
+        "mean_ms": 50.039680000433385,
+        "p50_ms": 41.31200000119861,
+        "p95_ms": 91.55271999334208
+      },
+      "rerank_latency_ms": {
+        "count": 15.0,
+        "mean_ms": 655.8884999996129,
+        "p50_ms": 694.9771999934455,
+        "p95_ms": 773.5128299987991
+      },
+      "retrieval_plus_rerank_latency_ms": {
+        "count": 15.0,
+        "mean_ms": 705.9281800000463,
+        "p50_ms": 737.6757000165526,
+        "p95_ms": 833.7171999912243
+      }
+    },
+    {
+      "strategy": "5_bgem3_hybrid_rerank_translated_en",
+      "scope": "paper_scoped",
+      "metrics": {
+        "recall@1": 0.2222,
+        "evidence_recall@1": 0.2222,
+        "precision@1": 0.4,
+        "novel_precision@1": 0.4,
+        "hit_rate@1": 0.4,
+        "mrr@1": 0.4,
+        "ndcg@1": 0.4,
+        "recall@3": 0.7411,
+        "evidence_recall@3": 0.7411,
+        "precision@3": 0.4889,
+        "novel_precision@3": 0.3778,
+        "hit_rate@3": 0.8667,
+        "mrr@3": 0.6111,
+        "ndcg@3": 0.4522,
+        "recall@5": 0.8678,
+        "evidence_recall@5": 0.8678,
+        "precision@5": 0.4533,
+        "novel_precision@5": 0.2667,
+        "hit_rate@5": 0.9333,
+        "mrr@5": 0.6244,
+        "ndcg@5": 0.4533
+      },
+      "coverage": {
+        "answerable_questions_evaluated": 15,
+        "total_gold_evidence_passages": 46,
+        "matched_gold_evidence_in_top_k": 40,
+        "unmatched_gold_evidence_in_top_k": 6,
+        "gold_evidence_coverage_rate": 0.8696,
+        "wrong_paper_candidates_filtered": 0,
+        "ambiguous_evidence_matches": 0,
+        "match_method_counts": {
+          "token_recall": 30,
+          "block_provenance": 35
+        },
+        "indexing_matched_gold_evidence": 46,
+        "indexing_gold_evidence_coverage_rate": 1.0
+      },
+      "retrieval_latency_ms": {
+        "count": 15.0,
+        "mean_ms": 62.016060004437655,
+        "p50_ms": 46.58580000977963,
+        "p95_ms": 112.57359000737777
+      },
+      "rerank_latency_ms": {
+        "count": 15.0,
+        "mean_ms": 703.8433533326801,
+        "p50_ms": 736.423599999398,
+        "p95_ms": 853.9095400032238
+      },
+      "retrieval_plus_rerank_latency_ms": {
+        "count": 15.0,
+        "mean_ms": 765.8594133371176,
+        "p50_ms": 818.7962000083644,
+        "p95_ms": 899.725310006761
+      }
+    }
+  ]
+}

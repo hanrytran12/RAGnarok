@@ -1,0 +1,156 @@
+{
+  "papers": [
+    {
+      "paper_id": "2005.11401",
+      "filename": "lewis2020_rag.pdf",
+      "document_id": "doc_23e3249e9a1e7541",
+      "pypdf": {
+        "parser_type": "pypdf",
+        "blocks": 19,
+        "sections": 0,
+        "parse_ms": 933.9,
+        "warnings": []
+      },
+      "docling": {
+        "parser_type": "docling",
+        "title": null,
+        "blocks": 152,
+        "sections": 35,
+        "tables": 7,
+        "captions": 11,
+        "chunks_created": 69,
+        "parse_ms": 96412.9,
+        "warnings": []
+      }
+    },
+    {
+      "paper_id": "1706.03762",
+      "filename": "vaswani2017_attention.pdf",
+      "document_id": "doc_bdfaa68d8984f0dc",
+      "pypdf": {
+        "parser_type": "pypdf",
+        "blocks": 15,
+        "sections": 0,
+        "parse_ms": 1200.8,
+        "warnings": []
+      },
+      "docling": {
+        "parser_type": "docling",
+        "title": null,
+        "blocks": 129,
+        "sections": 27,
+        "tables": 4,
+        "captions": 9,
+        "chunks_created": 52,
+        "parse_ms": 22591.4,
+        "warnings": []
+      }
+    }
+  ],
+  "e2e_retrieval_checks": [
+    {
+      "paper_id": "2005.11401",
+      "question": "How does RAG combine parametric and non-parametric memory for knowledge-intensive NLP tasks?",
+      "rerank_ms": 639.05,
+      "top_citations": [
+        {
+          "citation_id": "C1",
+          "section_path": [
+            "Abstract"
+          ],
+          "page_start": 1,
+          "page_end": 1,
+          "preview": "Large pre-trained language models have been shown to store factual knowledge in their parameters, and achieve state-of-the-art results when fine-tuned on downstream NLP tasks. Howe"
+        },
+        {
+          "citation_id": "C2",
+          "section_path": [
+            "1 Introduction"
+          ],
+          "page_start": 2,
+          "page_end": 2,
+          "preview": "We endow pre-trained, parametric-memory generation models with a non-parametric memory through a general-purpose fine-tuning approach which we refer to as retrieval-augmented gener"
+        },
+        {
+          "citation_id": "C3",
+          "section_path": [
+            "1 Introduction"
+          ],
+          "page_start": 2,
+          "page_end": 2,
+          "preview": "Our results highlight the benefits of combining parametric and non-parametric memory with generation for knowledge-intensive tasks-tasks that humans could not reasonably be expecte"
+        },
+        {
+          "citation_id": "C4",
+          "section_path": [
+            "6 Discussion"
+          ],
+          "page_start": 9,
+          "page_end": 9,
+          "preview": "In this work, we presented hybrid generation models with access to parametric and non-parametric memory. We showed that our RAG models obtain state of the art results on open-domai"
+        },
+        {
+          "citation_id": "C5",
+          "section_path": [
+            "4.3 Jeopardy Question Generation"
+          ],
+          "page_start": 6,
+          "page_end": 6,
+          "preview": "Table 2 shows that RAG-Token performs better than RAG-Sequence on Jeopardy question generation, with both models outperforming BART on Q-BLEU-1. 4 shows human evaluation results, o"
+        }
+      ]
+    },
+    {
+      "paper_id": "1706.03762",
+      "question": "How does scaled dot-product attention compute attention weights and why is it scaled by sqrt(d_k)?",
+      "rerank_ms": 527.14,
+      "top_citations": [
+        {
+          "citation_id": "C1",
+          "section_path": [
+            "3.2.1 Scaled Dot-Product Attention"
+          ],
+          "page_start": 4,
+          "page_end": 4,
+          "preview": "We call our particular attention \"Scaled Dot-Product Attention\" (Figure 2). The input consists of queries and keys of dimension dk, and values of dimension dv. We compute the dot p"
+        },
+        {
+          "citation_id": "C2",
+          "section_path": [
+            "3.2.2 Multi-Head Attention"
+          ],
+          "page_start": 4,
+          "page_end": 5,
+          "preview": "Instead of performing a single attention function with dmodel-dimensional keys, values and queries, we found it beneficial to linearly project the queries, keys and values h times "
+        },
+        {
+          "citation_id": "C3",
+          "section_path": [
+            "Abstract"
+          ],
+          "page_start": 1,
+          "page_end": 1,
+          "preview": "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks that include an encoder and a decoder. The best performing models also con"
+        },
+        {
+          "citation_id": "C4",
+          "section_path": [
+            "6.2 Model Variations"
+          ],
+          "page_start": 9,
+          "page_end": 9,
+          "preview": "In Table 3 rows (A), we vary the number of attention heads and the attention key and value dimensions, keeping the amount of computation constant, as described in Section 3.2.2. Wh"
+        },
+        {
+          "citation_id": "C5",
+          "section_path": [
+            "3.2.3 Applications of Attention in our Model"
+          ],
+          "page_start": 5,
+          "page_end": 5,
+          "preview": "The Transformer uses multi-head attention in three different ways:\n\nIn \"encoder-decoder attention\" layers, the queries come from the previous decoder layer, and the memory keys and"
+        }
+      ]
+    }
+  ]
+}

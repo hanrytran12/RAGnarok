@@ -1,0 +1,750 @@
+{
+  "dataset_name": "qasper_vi_en_crosslingual_eval",
+  "source_split": "data/qasper/splits/test.json",
+  "seed": 42,
+  "total_questions": 35,
+  "verification_note": "Vietnamese translations are AI-authored from QASPER held-out test questions while preserving English technical terms; marked ai_authored_pending_human_review until independently reviewed.",
+  "questions": [
+    {
+      "question_id": "52868394eb2b3b37eb5f47f51c06ad53061f4495",
+      "paper_id": "2002.06854",
+      "paper_title": "HotelRec: a Novel Very Large-Scale Hotel Recommendation Dataset",
+      "question_en": "How did they obtain the dataset?",
+      "question_vi": "Họ đã thu thập bộ dữ liệu bằng cách nào?",
+      "reference_answers": [
+        "The authors crawled all areas listed an TripAdvisor's SiteIndex and gathered all links related to hotels. Using Selenium, they put a time gap between opening each page, to mimic human behaviour and avoid having their scraper being detected. They discarded pages without a review and for pages with a review, they collected the review's profile, the overall rating, the summary, the written text and subratings, where given.",
+        "hotel reviews from TripAdvisor",
+        "TripAdvisor hotel reviews"
+      ],
+      "annotated_evidence": [
+        "We first crawled all areas listed on TripAdvisor's SiteIndex. Each area link leads to another page containing different information, such as a list of accommodations, or restaurants; we gathered all links corresponding to hotels. Our robot then opened each of the hotel links and filtered out hotels without any review. In total, in July 2019, there were $365\\,056$ out of $2\\,502\\,140$ hotels with at least one review.",
+        "Although the pagination of reviews for each hotel is accessible via a URL, the automatic scraping is discouraged: loading a page takes approximately one second, some pop-ups might appear randomly, and the robot will be eventually blocked because of its speed. We circumvented all these methods by mimicking a human behavior with the program Selenium, that we have linked with Python. However, each action (i.e., disabling the calendar, going to the next page of reviews) had to be separated by a time gap of one second. Moreover, each hotel employed a review pagination system displaying only five reviews at the same time, which majorly slowed down the crawling.",
+        "An example review is shown in Figure FIGREF1. For each review, we collected: the URL of the user's profile and hotel, the date, the overall rating, the summary (i.e., the title of the review), the written text, and the multiple sub-ratings when provided. These sub-ratings correspond to a fine-grained evaluation of a specific aspect, such as Service, Cleanliness, or Location. The full list of fine-grained aspects is available in Figure FIGREF1, and their correlation in Section SECREF18",
+        "We naively parallelized the crawling on approximately 100 cores for two months. After removing duplicated reviews, as in mcauley2013hidden, we finally collected $50\\,264\\,531$ hotel reviews.",
+        "For each review, we collected: the URL of the user's profile and hotel, the date, the overall rating, the summary (i.e., the title of the review), the written text, and the multiple sub-ratings when provided. These sub-ratings correspond to a fine-grained evaluation of a specific aspect, such as Service, Cleanliness, or Location",
+        "In contrast, we propose in this work HotelRec, a novel large-scale hotel recommendation dataset based on hotel reviews from TripAdvisor, and containing approximately 50 million reviews. A sample review is shown in Figure FIGREF1. To the best of our knowledge, HotelRec is the largest publicly available hotel review dataset (at least 60 times larger than previous datasets). Furthermore, we analyze various aspects of the HotelRec dataset and benchmark the performance of different models on two tasks: rating prediction and recommendation performance. Although reasonable performance is achieved by a state-of-the-art method, there is still room for improvement. We believe that HotelRec will offer opportunities to apply and develop new large recommender systems, and push furthermore the recommendation for hotels, which differs from traditional datasets.",
+        "In contrast, we propose in this work HotelRec, a novel large-scale hotel recommendation dataset based on hotel reviews from TripAdvisor, and containing approximately 50 million reviews.",
+        "Everyday a large number of people write hotel reviews on on-line platforms (e.g., Booking, TripAdvisor) to share their opinions toward multiple aspects, such as their Overall experience, the Service, or the Location. Among the most popular platforms, we selected TripAdvisor: according to their third quarterly report of November 2019, on the U.S. Securities and Exchange Commission website, TripAdvisor is the world's largest online travel site with approximately $1.4$ million hotels. Consequently, we created our dataset HotelRec based on TripAdvisor hotel reviews. The statistics of the HotelRec dataset, the 5-core, and 20-core versions are shown in Table TABREF2; each contains at least $k$ reviews for each user or item.",
+        "Everyday a large number of people write hotel reviews on on-line platforms (e.g., Booking, TripAdvisor) to share their opinions toward multiple aspects, such as their Overall experience, the Service, or the Location. Among the most popular platforms, we selected TripAdvisor: according to their third quarterly report of November 2019, on the U.S. Securities and Exchange Commission website, TripAdvisor is the world's largest online travel site with approximately $1.4$ million hotels. Consequently, we created our dataset HotelRec based on TripAdvisor hotel reviews."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "713e1c7b0ab17759ba85d7cd2041e387831661df",
+      "paper_id": "2002.06854",
+      "paper_title": "HotelRec: a Novel Very Large-Scale Hotel Recommendation Dataset",
+      "question_en": "Did they experiment on this dataset?",
+      "question_vi": "Họ có tiến hành thực nghiệm trên bộ dữ liệu này không?",
+      "reference_answers": [
+        "Yes"
+      ],
+      "annotated_evidence": [
+        "In contrast, we propose in this work HotelRec, a novel large-scale hotel recommendation dataset based on hotel reviews from TripAdvisor, and containing approximately 50 million reviews. A sample review is shown in Figure FIGREF1. To the best of our knowledge, HotelRec is the largest publicly available hotel review dataset (at least 60 times larger than previous datasets). Furthermore, we analyze various aspects of the HotelRec dataset and benchmark the performance of different models on two tasks: rating prediction and recommendation performance. Although reasonable performance is achieved by a state-of-the-art method, there is still room for improvement. We believe that HotelRec will offer opportunities to apply and develop new large recommender systems, and push furthermore the recommendation for hotels, which differs from traditional datasets.",
+        "Furthermore, we analyze various aspects of the HotelRec dataset and benchmark the performance of different models on two tasks: rating prediction and recommendation performance.",
+        "In this section, we first describe two different $k$-core subsets of the HotelRec dataset that we used to evaluate multiple baselines on two tasks: rating prediction and recommendation performance. We then detail the models we employed, and discuss their results.",
+        "Furthermore, we analyze various aspects of the HotelRec dataset and benchmark the performance of different models on two tasks: rating prediction and recommendation performance. Although reasonable performance is achieved by a state-of-the-art method, there is still room for improvement."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "91e361e85c6d3884694f3c747d61bfcef171bab0",
+      "paper_id": "1909.12079",
+      "paper_title": "Improving Fine-grained Entity Typing with Entity Linking",
+      "question_en": "How do they obtain the entity linking results in their model?",
+      "question_vi": "Họ thu được kết quả entity linking trong mô hình của mình như thế nào?",
+      "reference_answers": [
+        "They use an EL algorithm that links the mention to the entity with the help of the greatest commonness score.",
+        "The mention is linked to the entity with the greatest commonness score.",
+        "we use a simple EL algorithm that directly links the mention to the entity with the greatest commonness score. Commonness BIBREF17, BIBREF18 is calculated base on the anchor links in Wikipedia. It estimates the probability of an entity given only the mention string."
+      ],
+      "annotated_evidence": [
+        "Given a piece of text and the span of an entity mention in this text, fine-grained entity typing (FET) is the task of assigning fine-grained type labels to the mention BIBREF0. The assigned labels should be context dependent BIBREF1. For example, in the sentence “Trump threatens to pull US out of World Trade Organization,” the mention “Trump” should be labeled as /person and /person/politician, although Donald Trump also had other occupations such as businessman, TV personality, etc.",
+        "Thus, the use of extra information to help with the classification process becomes very important. In this paper, we improve FET with entity linking (EL). EL is helpful for a model to make typing decisions because if a mention is correctly linked to its target entity, we can directly obtain the type information about this entity in the knowledge base (KB). For example, in the sentence “There were some great discussions on a variety of issues facing Federal Way,” the mention “Federal Way” may be incorrectly labeled as a company by some FET models. Such a mistake can be avoided after linking it to the city Federal Way, Washington. For cases that require the understanding of the context, using entity linking results is also beneficial. In the aforementioned example where “Trump” is the mention, obtaining all the types of Donald Trump in the knowledge base (e.g., politician, businessman, TV personality, etc.) is still informative for inferring the correct type (i.e., politician) that fits the context, since they narrows the possible labels down.",
+        "In this paper, we use a simple EL algorithm that directly links the mention to the entity with the greatest commonness score. Commonness BIBREF17, BIBREF18 is calculated base on the anchor links in Wikipedia. It estimates the probability of an entity given only the mention string. In our FET approach, the commonness score is also used as the confidence on the linking result (i.e., the $\\mathbf {g}$ used in the prediction part of Subsection SECREF5). Within a same document, we also use the same heuristic used in BIBREF19 to find coreferences of generic mentions of persons (e.g., “Matt”) to more specific mentions (e.g., “Matt Damon”).",
+        "Given a piece of text and the span of an entity mention in this text, fine-grained entity typing (FET) is the task of assigning fine-grained type labels to the mention BIBREF0.",
+        "In this paper, we improve FET with entity linking (EL).",
+        "In this paper, we use a simple EL algorithm that directly links the mention to the entity with the greatest commonness score."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "6295951fda0cfa2eb4259d544b00bc7dade7c01e",
+      "paper_id": "1909.12079",
+      "paper_title": "Improving Fine-grained Entity Typing with Entity Linking",
+      "question_en": "Which model architecture do they use?",
+      "question_vi": "Họ sử dụng kiến trúc mô hình nào?",
+      "reference_answers": [
+        "BiLSTMs MLP",
+        "BiLSTM with a three-layer perceptron",
+        "BiLSTM"
+      ],
+      "annotated_evidence": [
+        "Our FET approach is illustrated in Figure FIGREF4. It first constructs three representations: context representation, mention string representation, and KB type representation. Note that the KB type representation is obtained from a knowledge base through entity linking and is independent of the context of the mention.",
+        "FLOAT SELECTED: Figure 1: Our approach. The example sentence is “Earlier on Tuesday, Donald Trump pledged to help hard-hit U.S. farmers caught in the middle of the escalating trade war.” Here, the correct label for the mention Donald Trump should be /person, /person/politician. “[Mention]” is a special token that we use to represent the mention.",
+        "To obtain the context representation, we first use a special token $w_m$ to represent the mention (the token “[Mention]” in Figure FIGREF4). Then, the word sequence of the sentence becomes $w_1,...,w_{p_l-1},w_m,w_{p_l+1},...,w_n$. Their corresponding word embeddings are fed into two layers of BiLSTMs. Let $\\mathbf {h}_m^1$ and $\\mathbf {h}_m^2$ be the output of the first and the second layer of BiLSTMs for $w_m$, respectively. We use $\\mathbf {f}_c=\\mathbf {h}_m^1+\\mathbf {h}_m^2$ as the context representation vector.",
+        "Apart from the three representations, we also obtain the score returned by our entity linking algorithm, which indicates its confidence on the linking result. We denote it as a one dimensional vector $\\mathbf {g}$. Then, we get $\\mathbf {f}=\\mathbf {f}_c\\oplus \\mathbf {f}_s\\oplus \\mathbf {f}_e\\oplus \\mathbf {g}$, where $\\oplus $ means concatenation. $\\mathbf {f}$ is then fed into an MLP that contains three dense layers to obtain $\\mathbf {u}_m$, out final representation for the current mention sample $m$. Let $t_1,t_2,...,t_k$ be all the types in $T$, where $k=|T|$. We embed them into the same space as $\\mathbf {u}_m$ by assigning each of them a dense vector BIBREF15. These vectors are denoted as $\\mathbf {t}_1,...,\\mathbf {t}_k$. Then the score of the mention $m$ having the type $t_i\\in T$ is calculated as the dot product of $\\mathbf {u}_m$ and $\\mathbf {t}_i$:",
+        "Apart from the three representations, we also obtain the score returned by our entity linking algorithm, which indicates its confidence on the linking result. We denote it as a one dimensional vector $\\mathbf {g}$. Then, we get $\\mathbf {f}=\\mathbf {f}_c\\oplus \\mathbf {f}_s\\oplus \\mathbf {f}_e\\oplus \\mathbf {g}$, where $\\oplus $ means concatenation. $\\mathbf {f}$ is then fed into an MLP that contains three dense layers to obtain $\\mathbf {u}_m$, out final representation for the current mention sample $m$. Let $t_1,t_2,...,t_k$ be all the types in $T$, where $k=|T|$. We embed them into the same space as $\\mathbf {u}_m$ by assigning each of them a dense vector BIBREF15.",
+        "To obtain the context representation, we first use a special token $w_m$ to represent the mention (the token “[Mention]” in Figure FIGREF4).",
+        "Their corresponding word embeddings are fed into two layers of BiLSTMs."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "3f717e6eceab0a066af65ddf782c1ebc502c28c0",
+      "paper_id": "1909.12079",
+      "paper_title": "Improving Fine-grained Entity Typing with Entity Linking",
+      "question_en": "Which datasets do they evaluate on?",
+      "question_vi": "Họ đánh giá trên những bộ dữ liệu nào?",
+      "reference_answers": [
+        "FIGER (GOLD) BIBREF0 BBN BIBREF5",
+        "FIGER (GOLD) BBN"
+      ],
+      "annotated_evidence": [
+        "We use two datasets: FIGER (GOLD) BIBREF0 and BBN BIBREF5. The sizes of their tag sets are 113 and 47, respectively. FIGER (GOLD) allows mentions to have multiple type paths, but BBN does not. Another commonly used dataset, OntoNotes BIBREF1, is not used since it contains many pronoun and common noun phrase mentions such as “it,” “he,” “a thrift institution,” which are not suitable to directly apply entity linking on.",
+        "We use two datasets: FIGER (GOLD) BIBREF0 and BBN BIBREF5."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "6e040e80f2da69d50386a90a38ed6d2fa4f77bbd",
+      "paper_id": "1911.04474",
+      "paper_title": "TENER: Adapting Transformer Encoder for Named Entity Recognition",
+      "question_en": "Which NER dataset do they use?",
+      "question_vi": "Họ sử dụng bộ dữ liệu NER nào?",
+      "reference_answers": [
+        "CoNLL2003 OntoNotes 5.0 OntoNotes 4.0. Chinese NER dataset MSRA Weibo NER Resume NER",
+        "CoNLL2003 OntoNotes 5.0 OntoNotes 4.0 MSRA Weibo Resume",
+        "CoNLL2003 OntoNotes 5.0 OntoNotes 4.0 MSRA Weibo NER Resume NER",
+        "CoNLL2003 OntoNotes 5.0 BIBREF35 released OntoNotes 4.0. In this paper, we use the Chinese part Chinese NER dataset MSRA Weibo NER Resume NER"
+      ],
+      "annotated_evidence": [
+        "We evaluate our model in two English NER datasets and four Chinese NER datasets.",
+        "(1) CoNLL2003 is one of the most evaluated English NER datasets, which contains four different named entities: PERSON, LOCATION, ORGANIZATION, and MISC BIBREF34.",
+        "(2) OntoNotes 5.0 is an English NER dataset whose corpus comes from different domains, such as telephone conversation, newswire. We exclude the New Testaments portion since there is no named entity in it BIBREF8, BIBREF7. This dataset has eleven entity names and seven value types, like CARDINAL, MONEY, LOC.",
+        "(3) BIBREF35 released OntoNotes 4.0. In this paper, we use the Chinese part. We adopted the same pre-process as BIBREF36.",
+        "(4) The corpus of the Chinese NER dataset MSRA came from news domain BIBREF37.",
+        "(5) Weibo NER was built based on text in Chinese social media Sina Weibo BIBREF38, and it contained 4 kinds of entities.",
+        "(6) Resume NER was annotated by BIBREF33.",
+        "We evaluate our model in two English NER datasets and four Chinese NER datasets.\n\n(1) CoNLL2003 is one of the most evaluated English NER datasets, which contains four different named entities: PERSON, LOCATION, ORGANIZATION, and MISC BIBREF34.\n\n(2) OntoNotes 5.0 is an English NER dataset whose corpus comes from different domains, such as telephone conversation, newswire. We exclude the New Testaments portion since there is no named entity in it BIBREF8, BIBREF7. This dataset has eleven entity names and seven value types, like CARDINAL, MONEY, LOC.\n\n(3) BIBREF35 released OntoNotes 4.0. In this paper, we use the Chinese part. We adopted the same pre-process as BIBREF36.\n\n(4) The corpus of the Chinese NER dataset MSRA came from news domain BIBREF37.\n\n(5) Weibo NER was built based on text in Chinese social media Sina Weibo BIBREF38, and it contained 4 kinds of entities.\n\n(6) Resume NER was annotated by BIBREF33.",
+        "FLOAT SELECTED: Table 1: Details of Datasets.",
+        "In summary, to improve the performance of the Transformer-based model in the NER task, we explicitly utilize the directional relative positional encoding, reduce the number of parameters and sharp the attention distribution. After the adaptation, the performance raises a lot, making our model even performs better than BiLSTM based models. Furthermore, in the six NER datasets, we achieve state-of-the-art performance among models without considering the pre-trained language models or designed features.",
+        "2) OntoNotes 5.0 is an English NER dataset whose corpus comes from different domains, such as telephone conversation, newswire."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "aebd1f0d728d0de5f76238844da044a44109f76f",
+      "paper_id": "1911.04474",
+      "paper_title": "TENER: Adapting Transformer Encoder for Named Entity Recognition",
+      "question_en": "How do they incorporate direction and relative distance in attention?",
+      "question_vi": "Họ tích hợp thông tin hướng và khoảng cách tương đối vào cơ chế attention bằng cách nào?",
+      "reference_answers": [
+        "by using an relative sinusodial positional embedding and unscaled attention",
+        "Yes",
+        "calculate the attention scores  which can  distinguish different directions and distances",
+        "Self-attention mechanism is changed to allow for direction-aware calculations"
+      ],
+      "annotated_evidence": [
+        "Therefore, to improve the Transformer with direction- and distance-aware characteristic, we calculate the attention scores using the equations below:",
+        "where $t$ is index of the target token, $j$ is the index of the context token, $Q_t, K_j$ is the query vector and key vector of token $t, j$ respectively, $W_q, W_v \\in \\mathbb {R}^{d \\times d_k}$. To get $H_{d_k}\\in \\mathbb {R}^{l \\times d_k}$, we first split $H$ into $d/d_k$ partitions in the second dimension, then for each head we use one partition. $\\mathbf {u} \\in \\mathbb {R}^{d_k}$, $\\mathbf {v} \\in \\mathbb {R}^{d_k}$ are learnable parameters, $R_{t-j}$ is the relative positional encoding, and $R_{t-j} \\in \\mathbb {R}^{d_k}$, $i$ in Eq.() is in the range $[0, \\frac{d_k}{2}]$. $Q_t^TK_j$ in Eq.() is the attention score between two tokens; $Q_t^TR_{t-j}$ is the $t$th token's bias on certain relative distance; $u^TK_j$ is the bias on the $j$th token; $v^TR_{t-j}$ is the bias term for certain distance and direction.",
+        "Therefore, to improve the Transformer with direction- and distance-aware characteristic, we calculate the attention scores using the equations below:\n\nwhere $t$ is index of the target token, $j$ is the index of the context token, $Q_t, K_j$ is the query vector and key vector of token $t, j$ respectively, $W_q, W_v \\in \\mathbb {R}^{d \\times d_k}$. To get $H_{d_k}\\in \\mathbb {R}^{l \\times d_k}$, we first split $H$ into $d/d_k$ partitions in the second dimension, then for each head we use one partition. $\\mathbf {u} \\in \\mathbb {R}^{d_k}$, $\\mathbf {v} \\in \\mathbb {R}^{d_k}$ are learnable parameters, $R_{t-j}$ is the relative positional encoding, and $R_{t-j} \\in \\mathbb {R}^{d_k}$, $i$ in Eq.() is in the range $[0, \\frac{d_k}{2}]$. $Q_t^TK_j$ in Eq.() is the attention score between two tokens; $Q_t^TR_{t-j}$ is the $t$th token's bias on certain relative distance; $u^TK_j$ is the bias on the $j$th token; $v^TR_{t-j}$ is the bias term for certain distance and direction.",
+        "In this paper, we propose TENER, a model adopting Transformer Encoder with specific customizations for the NER task. Transformer Encoder has a powerful ability to capture the long-range context. In order to make the Transformer more suitable to the NER task, we introduce the direction-aware, distance-aware and un-scaled attention. Experiments in two English NER tasks and four Chinese NER tasks show that the performance can be massively increased. Under the same pre-trained embeddings and external knowledge, our proposed modification outperforms previous models in the six datasets. Meanwhile, we also found the adapted Transformer is suitable for being used as the English character encoder, because it has the potentiality to extract intricate patterns from characters. Experiments in two English NER datasets show that the adapted Transformer character encoder performs better than BiLSTM and CNN character encoders.",
+        "In order to make the Transformer more suitable to the NER task, we introduce the direction-aware, distance-aware and un-scaled attention.",
+        "Based on Eq.(), we have",
+        "because $\\sin (-x)=-\\sin (x), \\cos (x)=\\cos (-x)$. This means for an offset $t$, the forward and backward relative positional encoding are the same with respect to the $\\cos (c_it)$ terms, but is the opposite with respect to the $\\sin (c_it)$ terms. Therefore, by using $R_{t-j}$, the attention score can distinguish different directions and distances.",
+        "Therefore, to improve the Transformer with direction- and distance-aware characteristic, we calculate the attention scores using the equations below:\n\nwhere $t$ is index of the target token, $j$ is the index of the context token, $Q_t, K_j$ is the query vector and key vector of token $t, j$ respectively, $W_q, W_v \\in \\mathbb {R}^{d \\times d_k}$. To get $H_{d_k}\\in \\mathbb {R}^{l \\times d_k}$, we first split $H$ into $d/d_k$ partitions in the second dimension, then for each head we use one partition. $\\mathbf {u} \\in \\mathbb {R}^{d_k}$, $\\mathbf {v} \\in \\mathbb {R}^{d_k}$ are learnable parameters, $R_{t-j}$ is the relative positional encoding, and $R_{t-j} \\in \\mathbb {R}^{d_k}$, $i$ in Eq.() is in the range $[0, \\frac{d_k}{2}]$. $Q_t^TK_j$ in Eq.() is the attention score between two tokens; $Q_t^TR_{t-j}$ is the $t$th token's bias on certain relative distance; $u^TK_j$ is the bias on the $j$th token; $v^TR_{t-j}$ is the bias term for certain distance and direction.\n\nBased on Eq.(), we have\n\nbecause $\\sin (-x)=-\\sin (x), \\cos (x)=\\cos (-x)$. This means for an offset $t$, the forward and backward relative positional encoding are the same with respect to the $\\cos (c_it)$ terms, but is the opposite with respect to the $\\sin (c_it)$ terms. Therefore, by using $R_{t-j}$, the attention score can distinguish different directions and distances.",
+        "Inspired by the success of BiLSTM in NER tasks, we consider what properties the Transformer lacks compared to BiLSTM-based models. One observation is that BiLSTM can discriminatively collect the context information of a token from its left and right sides. But it is not easy for the Transformer to distinguish which side the context information comes from.",
+        "Although the dot product between two sinusoidal position embeddings is able to reflect their distance, it lacks directionality and this property will be broken by the vanilla Transformer attention. To illustrate this, we first prove two properties of the sinusoidal position embeddings.",
+        "Although Transformer encoder has potential advantage in modeling long-range context, it is not working well for NER task. In this paper, we propose an adapted Transformer for NER task with two improvements.",
+        "The above improvement is based on the work BIBREF17, BIBREF19. Since the size of NER datasets is usually small, we avoid direct multiplication of two learnable parameters, because they can be represented by one learnable parameter. Therefore we do not use $W_k$ in Eq.(DISPLAY_FORM22). The multi-head version is the same as Eq.(DISPLAY_FORM8), but we discard $W_o$ since it is directly multiplied by $W_1$ in Eq.(DISPLAY_FORM9).",
+        "Although the dot product between two sinusoidal position embeddings is able to reflect their distance, it lacks directionality and this property will be broken by the vanilla Transformer attention.",
+        "The above improvement is based on the work BIBREF17, BIBREF19"
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "cb4086ad022197da79f28dc609d0de90108c4543",
+      "paper_id": "1911.04474",
+      "paper_title": "TENER: Adapting Transformer Encoder for Named Entity Recognition",
+      "question_en": "Do they outperform current NER state-of-the-art models?",
+      "question_vi": "Họ có vượt qua các mô hình NER tiên tiến nhất hiện tại không?",
+      "reference_answers": [
+        "No",
+        "Yes",
+        "we achieve state-of-the-art performance among models without considering the pre-trained language models or designed features"
+      ],
+      "annotated_evidence": [
+        "Experiment ::: Data",
+        "We evaluate our model in two English NER datasets and four Chinese NER datasets.",
+        "(1) CoNLL2003 is one of the most evaluated English NER datasets, which contains four different named entities: PERSON, LOCATION, ORGANIZATION, and MISC BIBREF34.",
+        "(2) OntoNotes 5.0 is an English NER dataset whose corpus comes from different domains, such as telephone conversation, newswire. We exclude the New Testaments portion since there is no named entity in it BIBREF8, BIBREF7. This dataset has eleven entity names and seven value types, like CARDINAL, MONEY, LOC.",
+        "(3) BIBREF35 released OntoNotes 4.0. In this paper, we use the Chinese part. We adopted the same pre-process as BIBREF36.",
+        "(4) The corpus of the Chinese NER dataset MSRA came from news domain BIBREF37.",
+        "(5) Weibo NER was built based on text in Chinese social media Sina Weibo BIBREF38, and it contained 4 kinds of entities.",
+        "(6) Resume NER was annotated by BIBREF33.",
+        "Experiment ::: Results on Chinese NER Datasets",
+        "We first present our results in the four Chinese NER datasets. Since Chinese NER is directly based on the characters, it is more straightforward to show the abilities of different models without considering the influence of word representation.",
+        "As shown in Table TABREF29, the vanilla Transformer does not perform well and is worse than the BiLSTM and CNN based models. However, when relative positional encoding combined, the performance was enhanced greatly, resulting in better results than the BiLSTM and CNN in all datasets. The number of training examples of the Weibo dataset is tiny, therefore the performance of the Transformer is abysmal, which is as expected since the Transformer is data-hungry. Nevertheless, when enhanced with the relative positional encoding and unscaled attention, it can achieve even better performance than the BiLSTM-based model. The superior performance of the adapted Transformer in four datasets ranging from small datasets to big datasets depicts that the adapted Transformer is more robust to the number of training examples than the vanilla Transformer. As the last line of Table TABREF29 depicts, the scaled attention will deteriorate the performance.",
+        "FLOAT SELECTED: Table 2: The F1 scores on Chinese NER datasets. ♣,♠ are results reported in (Zhang and Yang, 2018) and (Gui et al., 2019a), respectively. “w/ scale” means TENER using the scaled attention in Eq.(19). ∗ their results are not directly comparable with ours, since they used 100d pre-trained character and bigram embeddings. Other models use the same embeddings.",
+        "FLOAT SELECTED: Table 4: The F1 scores on English NER datasets. We only list results based on non-contextualized embeddings, and methods utilized pre-trained language models, pre-trained features, or higher dimension word vectors are excluded. TENER (Ours) uses the Transformer encoder both in the character-level and wordlevel. “w/ scale” means TENER using the scaled attention in Eq.(19). “w/ CNN-char” means TENER using CNN as character encoder instead of AdaTrans.",
+        "In summary, to improve the performance of the Transformer-based model in the NER task, we explicitly utilize the directional relative positional encoding, reduce the number of parameters and sharp the attention distribution. After the adaptation, the performance raises a lot, making our model even performs better than BiLSTM based models. Furthermore, in the six NER datasets, we achieve state-of-the-art performance among models without considering the pre-trained language models or designed features.",
+        "Experiment ::: Data\nWe evaluate our model in two English NER datasets and four Chinese NER datasets.\n\n(1) CoNLL2003 is one of the most evaluated English NER datasets, which contains four different named entities: PERSON, LOCATION, ORGANIZATION, and MISC BIBREF34.\n\n(2) OntoNotes 5.0 is an English NER dataset whose corpus comes from different domains, such as telephone conversation, newswire. We exclude the New Testaments portion since there is no named entity in it BIBREF8, BIBREF7. This dataset has eleven entity names and seven value types, like CARDINAL, MONEY, LOC.\n\n(3) BIBREF35 released OntoNotes 4.0. In this paper, we use the Chinese part. We adopted the same pre-process as BIBREF36.\n\n(4) The corpus of the Chinese NER dataset MSRA came from news domain BIBREF37.\n\n(5) Weibo NER was built based on text in Chinese social media Sina Weibo BIBREF38, and it contained 4 kinds of entities.\n\n(6) Resume NER was annotated by BIBREF33.",
+        "Experiment ::: Results on Chinese NER Datasets\nWe first present our results in the four Chinese NER datasets. Since Chinese NER is directly based on the characters, it is more straightforward to show the abilities of different models without considering the influence of word representation.",
+        "Furthermore, in the six NER datasets, we achieve state-of-the-art performance among models without considering the pre-trained language models or designed features.",
+        "In this paper, we propose TENER, a model adopting Transformer Encoder with specific customizations for the NER task. Transformer Encoder has a powerful ability to capture the long-range context. In order to make the Transformer more suitable to the NER task, we introduce the direction-aware, distance-aware and un-scaled attention. Experiments in two English NER tasks and four Chinese NER tasks show that the performance can be massively increased. Under the same pre-trained embeddings and external knowledge, our proposed modification outperforms previous models in the six datasets. Meanwhile, we also found the adapted Transformer is suitable for being used as the English character encoder, because it has the potentiality to extract intricate patterns from characters. Experiments in two English NER datasets show that the adapted Transformer character encoder performs better than BiLSTM and CNN character encoders.",
+        "Under the same pre-trained embeddings and external knowledge, our proposed modification outperforms previous models in the six datasets."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "acac0606aab83cae5d13047863c7af542d58e54c",
+      "paper_id": "1908.07491",
+      "paper_title": "Controversy in Context",
+      "question_en": "is this the first dataset with a grading scaling rather than binary?",
+      "question_vi": "Đây có phải là bộ dữ liệu đầu tiên sử dụng thang điểm phân cấp thay vì nhãn nhị phân không?",
+      "reference_answers": [
+        "Yes"
+      ],
+      "annotated_evidence": [
+        "To estimate the level of controversy associated with a Wikipedia concept, we propose to simply examine the words in the sentences in which the concept is referenced. Because a concept can often be found in multiple contexts, the estimation can be seen as reflecting the “general opinion” about it in the corpus. This contrasts previous works, which consider this a binary problem, and employ a complex combination of features extracted from Wikipedia's article contents and inter-references, and more extensively – from the rich edit history thereof.",
+        "This contrasts previous works, which consider this a binary problem, and employ a complex combination of features extracted from Wikipedia's article contents and inter-references, and more extensively – from the rich edit history thereof."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "2ee4ecf98ef7d02c9e4d103968098fe35f067bbb",
+      "paper_id": "1908.07491",
+      "paper_title": "Controversy in Context",
+      "question_en": "what are the existing datasets for this task?",
+      "question_vi": "Những bộ dữ liệu hiện có cho bài toán này là gì?",
+      "reference_answers": [
+        "480 concepts previously analyzed in BIBREF1, BIBREF4",
+        "Dataset I created and analyzed in BIBREF1, BIBREF4",
+        "Dataset I consists of 480 concepts previously analyzed in BIBREF1, BIBREF4. 240 are positive examples, titles from the Wikipedia list of controversial issues, and 240 are negative examples chosen at random and exclusive of the positives Dataset II is based on a more recent version of the Wikipedia list of controversial issues (May 2017). Dataset III is extracted from 3561 concepts whose Wikipedia pages are under edit protection, assuming that many of them are likely to be controversial."
+      ],
+      "annotated_evidence": [
+        "Dataset I consists of 480 concepts previously analyzed in BIBREF1, BIBREF4. 240 are positive examples, titles from the Wikipedia list of controversial issues, and 240 are negative examples chosen at random and exclusive of the positives. Over this dataset, we compare the methodology suggested here to those reported by BIBREF1, BIBREF4. As the latter report overall accuracy of their binary prediction, we convert our controversiality estimates to a binary classification by classifying the higher-scored half as controversial, and the lower half as non-controversial.",
+        "Dataset I consists of 480 concepts previously analyzed in BIBREF1, BIBREF4. 240 are positive examples, titles from the Wikipedia list of controversial issues, and 240 are negative examples chosen at random and exclusive of the positives.",
+        "Dataset I consists of 480 concepts previously analyzed in BIBREF1, BIBREF4.",
+        "Dataset II is based on a more recent version of the Wikipedia list of controversial issues (May 2017). As positive examples we take, from this list, all concepts which appear more than 50 times in Wikipedia. This leaves 608 controversial Wikipedia concepts. For negative examples, we follow BIBREF1, BIBREF4 and select a like number of concepts at random. Here too, since each concept only has a binary label, we convert our estimation into a binary classification, and report accuracy.",
+        "Dataset III is extracted from 3561 concepts whose Wikipedia pages are under edit protection, assuming that many of them are likely to be controversial. They were then crowd-annotated, with 10 or more annotators per concept. The annotation instructions were: “Given a topic and its description on Wikipedia, mark if this is a topic that people are likely to argue about.”. Average pairwise kappa agreement on this task was 0.532. Annotations were normalized to controversiality scores on an integer scale of 0 - 10. We used this dataset for testing the models trained on Dataset I.",
+        "Dataset II is based on a more recent version of the Wikipedia list of controversial issues (May 2017). As positive examples we take, from this list, all concepts which appear more than 50 times in Wikipedia. This leaves 608 controversial Wikipedia concepts. For negative examples, we follow BIBREF1, BIBREF4 and select a like number of concepts at random."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "82f8843b59668567bba09fc8f93963ca7d1fe107",
+      "paper_id": "1908.07491",
+      "paper_title": "Controversy in Context",
+      "question_en": "what is the size of the introduced dataset?",
+      "question_vi": "Kích thước của bộ dữ liệu mới được giới thiệu là bao nhiêu?",
+      "reference_answers": [
+        "608 controversial Wikipedia concepts 3561 concepts",
+        "About 1216 in dataset II, 3561 in dataset III.",
+        "Dataset I  -  480 concepts, 240  controversial examples, and  240 not-controversial examples.\nDataset II -  608 controversial concepts\nDataset III -  3561 controversial concepts"
+      ],
+      "annotated_evidence": [
+        "We consider three datasets, two of which are a contribution of this work.",
+        "Dataset II is based on a more recent version of the Wikipedia list of controversial issues (May 2017). As positive examples we take, from this list, all concepts which appear more than 50 times in Wikipedia. This leaves 608 controversial Wikipedia concepts. For negative examples, we follow BIBREF1, BIBREF4 and select a like number of concepts at random. Here too, since each concept only has a binary label, we convert our estimation into a binary classification, and report accuracy.",
+        "Dataset III is extracted from 3561 concepts whose Wikipedia pages are under edit protection, assuming that many of them are likely to be controversial. They were then crowd-annotated, with 10 or more annotators per concept. The annotation instructions were: “Given a topic and its description on Wikipedia, mark if this is a topic that people are likely to argue about.”. Average pairwise kappa agreement on this task was 0.532. Annotations were normalized to controversiality scores on an integer scale of 0 - 10. We used this dataset for testing the models trained on Dataset I.",
+        "Dataset II is based on a more recent version of the Wikipedia list of controversial issues (May 2017). As positive examples we take, from this list, all concepts which appear more than 50 times in Wikipedia. This leaves 608 controversial Wikipedia concepts.",
+        "Dataset III is extracted from 3561 concepts whose Wikipedia pages are under edit protection, assuming that many of them are likely to be controversial.",
+        "Dataset II is based on a more recent version of the Wikipedia list of controversial issues (May 2017). As positive examples we take, from this list, all concepts which appear more than 50 times in Wikipedia. This leaves 608 controversial Wikipedia concepts. For negative examples, we follow BIBREF1, BIBREF4 and select a like number of concepts at random.",
+        "Dataset I consists of 480 concepts previously analyzed in BIBREF1, BIBREF4. 240 are positive examples, titles from the Wikipedia list of controversial issues, and 240 are negative examples chosen at random and exclusive of the positives. Over this dataset, we compare the methodology suggested here to those reported by BIBREF1, BIBREF4. As the latter report overall accuracy of their binary prediction, we convert our controversiality estimates to a binary classification by classifying the higher-scored half as controversial, and the lower half as non-controversial.",
+        "Dataset I consists of 480 concepts previously analyzed in BIBREF1, BIBREF4. 240 are positive examples, titles from the Wikipedia list of controversial issues, and 240 are negative examples chosen at random and exclusive of the positives."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "376e8ed6e039e07c892c77b7525778178d56acb7",
+      "paper_id": "1908.07491",
+      "paper_title": "Controversy in Context",
+      "question_en": "did they crowdsource annotations?",
+      "question_vi": "Họ có thuê cộng đồng gán nhãn dữ liệu (crowdsourcing) không?",
+      "reference_answers": [
+        "Yes"
+      ],
+      "annotated_evidence": [
+        "Dataset III is extracted from 3561 concepts whose Wikipedia pages are under edit protection, assuming that many of them are likely to be controversial. They were then crowd-annotated, with 10 or more annotators per concept. The annotation instructions were: “Given a topic and its description on Wikipedia, mark if this is a topic that people are likely to argue about.”. Average pairwise kappa agreement on this task was 0.532. Annotations were normalized to controversiality scores on an integer scale of 0 - 10. We used this dataset for testing the models trained on Dataset I.",
+        "Dataset III is extracted from 3561 concepts whose Wikipedia pages are under edit protection, assuming that many of them are likely to be controversial. They were then crowd-annotated, with 10 or more annotators per concept.",
+        "They were then crowd-annotated, with 10 or more annotators per concept."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "4de6bcddd46726bf58326304b0490fdb9e7e86ec",
+      "paper_id": "1908.07491",
+      "paper_title": "Controversy in Context",
+      "question_en": "how was labeling done?",
+      "question_vi": "Quy trình gán nhãn được thực hiện như thế nào?",
+      "reference_answers": [
+        "The annotation instructions were: “Given a topic and its description on Wikipedia, mark if this is a topic that people are likely to argue about.”. After that, annotations were normalized to controversiality scores on an integer scale of 0 - 10",
+        "10 or more annotators marked whether a topic was controversial or not. The score was then normalized on an integer scale of 0-10.",
+        "As positive examples we take, from this list, all concepts which appear more than 50 times in Wikipedia. For negative examples, we follow BIBREF1, BIBREF4 and select a like number of concepts at random The annotation instructions were: “Given a topic and its description on Wikipedia, mark if this is a topic that people are likely to argue about.”. Average pairwise kappa agreement on this task was 0.532. Annotations were normalized to controversiality scores on an integer scale of 0 - 10."
+      ],
+      "annotated_evidence": [
+        "Dataset III is extracted from 3561 concepts whose Wikipedia pages are under edit protection, assuming that many of them are likely to be controversial. They were then crowd-annotated, with 10 or more annotators per concept. The annotation instructions were: “Given a topic and its description on Wikipedia, mark if this is a topic that people are likely to argue about.”. Average pairwise kappa agreement on this task was 0.532. Annotations were normalized to controversiality scores on an integer scale of 0 - 10. We used this dataset for testing the models trained on Dataset I.",
+        "The annotation instructions were: “Given a topic and its description on Wikipedia, mark if this is a topic that people are likely to argue about.”. Average pairwise kappa agreement on this task was 0.532. Annotations were normalized to controversiality scores on an integer scale of 0 - 10.",
+        "They were then crowd-annotated, with 10 or more annotators per concept. The annotation instructions were: “Given a topic and its description on Wikipedia, mark if this is a topic that people are likely to argue about.”. Average pairwise kappa agreement on this task was 0.532. Annotations were normalized to controversiality scores on an integer scale of 0 - 10.",
+        "Dataset II is based on a more recent version of the Wikipedia list of controversial issues (May 2017). As positive examples we take, from this list, all concepts which appear more than 50 times in Wikipedia. This leaves 608 controversial Wikipedia concepts. For negative examples, we follow BIBREF1, BIBREF4 and select a like number of concepts at random. Here too, since each concept only has a binary label, we convert our estimation into a binary classification, and report accuracy.",
+        "Dataset II is based on a more recent version of the Wikipedia list of controversial issues (May 2017). As positive examples we take, from this list, all concepts which appear more than 50 times in Wikipedia. This leaves 608 controversial Wikipedia concepts. For negative examples, we follow BIBREF1, BIBREF4 and select a like number of concepts at random.",
+        "Dataset III is extracted from 3561 concepts whose Wikipedia pages are under edit protection, assuming that many of them are likely to be controversial. They were then crowd-annotated, with 10 or more annotators per concept. The annotation instructions were: “Given a topic and its description on Wikipedia, mark if this is a topic that people are likely to argue about.”. Average pairwise kappa agreement on this task was 0.532. Annotations were normalized to controversiality scores on an integer scale of 0 - 10."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "e831ce6c406bf5d1c493162732e1b320abb71b6f",
+      "paper_id": "1908.07491",
+      "paper_title": "Controversy in Context",
+      "question_en": "where does their dataset come from?",
+      "question_vi": "Bộ dữ liệu của họ có nguồn gốc từ đâu?",
+      "reference_answers": [
+        "Wikipedia list of controversial issues concepts whose Wikipedia pages are under edit protection",
+        "Wikipedia",
+        "The topics from Wikipedia list of controversial issues that appear more than 50 times in Wikipedia, topics with their Wikipedia pages under edit protection."
+      ],
+      "annotated_evidence": [
+        "Dataset II is based on a more recent version of the Wikipedia list of controversial issues (May 2017). As positive examples we take, from this list, all concepts which appear more than 50 times in Wikipedia. This leaves 608 controversial Wikipedia concepts. For negative examples, we follow BIBREF1, BIBREF4 and select a like number of concepts at random. Here too, since each concept only has a binary label, we convert our estimation into a binary classification, and report accuracy.",
+        "Dataset III is extracted from 3561 concepts whose Wikipedia pages are under edit protection, assuming that many of them are likely to be controversial. They were then crowd-annotated, with 10 or more annotators per concept. The annotation instructions were: “Given a topic and its description on Wikipedia, mark if this is a topic that people are likely to argue about.”. Average pairwise kappa agreement on this task was 0.532. Annotations were normalized to controversiality scores on an integer scale of 0 - 10. We used this dataset for testing the models trained on Dataset I.",
+        "Dataset II is based on a more recent version of the Wikipedia list of controversial issues (May 2017).",
+        "Dataset III is extracted from 3561 concepts whose Wikipedia pages are under edit protection, assuming that many of them are likely to be controversial.",
+        "Dataset I consists of 480 concepts previously analyzed in BIBREF1, BIBREF4. 240 are positive examples, titles from the Wikipedia list of controversial issues, and 240 are negative examples chosen at random and exclusive of the positives. Over this dataset, we compare the methodology suggested here to those reported by BIBREF1, BIBREF4. As the latter report overall accuracy of their binary prediction, we convert our controversiality estimates to a binary classification by classifying the higher-scored half as controversial, and the lower half as non-controversial.",
+        "Dataset I consists of 480 concepts previously analyzed in BIBREF1, BIBREF4. 240 are positive examples, titles from the Wikipedia list of controversial issues, and 240 are negative examples chosen at random and exclusive of the positives",
+        "Dataset II is based on a more recent version of the Wikipedia list of controversial issues (May 2017). As positive examples we take, from this list, all concepts which appear more than 50 times in Wikipedia."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "634a071b13eb7139e77872ecfdc135a2eb2f89da",
+      "paper_id": "1908.07491",
+      "paper_title": "Controversy in Context",
+      "question_en": "what are the baselines?",
+      "question_vi": "Các phương pháp cơ sở (baselines) là gì?",
+      "reference_answers": [
+        "Nearest neighbors (NN) Estimator Naive Bayes (NB) Estimator Recurrent neural network (RNN)",
+        "Classifiers by Rad and Barbosa (2012) and by Dori-Hacohen et al. (2016)."
+      ],
+      "annotated_evidence": [
+        "Nearest neighbors (NN) Estimator: We used the pre-trained GloVe embeddings BIBREF11 of concepts to implement a nearest-neighbor estimator as follows. Given a concept $c$, we extract all labeled concepts within a given radius $r$ (cosine similarity $0.3$). In one variant, $c$'s controversiality score is taken to be the fraction of controversial concepts among them. In another variant, labeled concepts are weighted by their cosine similarity to $c$.",
+        "Naive Bayes (NB) Estimator: A Naive Bayes model was learned, with a bag-of-words feature set, using the word counts in the sentences of our training data – the contexts of the controversial and non-controversial concepts. The controversiality score of a concept $c$ for its occurrence in a sentence $s$, is taken as the posterior probability (according to the NB model) of $s$ to contain a controversial concept, given the words of $s$ excluding $c$, and taking a prior of $0.5$ for controversiality (as is the case in the datasets). The controversiality score of $c$ is then defined as the average score over all sentences referencing $c$.",
+        "Recurrent neural network (RNN): A bidirectional RNN using the architecture suggested in BIBREF10 was similarly trained. The network receives as input a concept and a referring sentence, and outputs a score. The controversiality score of a concept is defined, as above, to be the average of these scores.",
+        "Nearest neighbors (NN) Estimator: We used the pre-trained GloVe embeddings BIBREF11 of concepts to implement a nearest-neighbor estimator as follows.",
+        "Naive Bayes (NB) Estimator: A Naive Bayes model was learned, with a bag-of-words feature set, using the word counts in the sentences of our training data – the contexts of the controversial and non-controversial concepts.",
+        "Recurrent neural network (RNN): A bidirectional RNN using the architecture suggested in BIBREF10 was similarly trained.",
+        "Table TABREF14 compares the accuracy reported on Dataset I for the methods suggested in BIBREF1, BIBREF4 with the accuracy obtained by our methods, as well as the latter on Dataset II, using 10-fold cross-validation in all cases. Table TABREF14 reports accuracy results of the more stringent analysis described in section SECREF13.",
+        "FLOAT SELECTED: Table 1: Accuracy obtained by controversiality classifiers with 10-fold cross validation.",
+        "Table TABREF14 compares the accuracy reported on Dataset I for the methods suggested in BIBREF1, BIBREF4 with the accuracy obtained by our methods, as well as the latter on Dataset II, using 10-fold cross-validation in all cases."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "4dc4180127761e987c1043d5f8b94512bbe74d4f",
+      "paper_id": "1603.09405",
+      "paper_title": "Enhancing Sentence Relation Modeling with Auxiliary Character-level Embedding",
+      "question_en": "By how much do they outperform existing methods?",
+      "question_vi": "Họ vượt trội hơn các phương pháp hiện có bao nhiêu?",
+      "reference_answers": [
+        "In Semantic Relatedness task their model outperforms existing methods by more than 0.023 Pearson Correlation. In Textual Entailment task their model scores 0.004 accuracy lesser than MaxEnt",
+        "Their best implementation for semantic relatedness task comparison outperforms standard MaxEnt by 0,052 Pearson  Correlation.\nTheir best implementation for Textual Entailment task comparison (84,2 accuracy) DOES NOT outperform standard SVM (84,6 accuracy).",
+        "Best proposed result had 0.851 and  0.842 compared to best previous result of 0.828 and 0.846 on person correlation and accuracy respectively."
+      ],
+      "annotated_evidence": [
+        "FLOAT SELECTED: Table 1: Semantic Relatedness Task Comparison.",
+        "FLOAT SELECTED: Table 2: Textual Entailment Task Comparison.",
+        "Table TABREF31 and TABREF32 show the Pearson correlation and accuracy comparison results of semantic relatedness and text entailment tasks. We can see that combining CharCNN with multi-layer bidirectional LSTM yields better performance compared with other traditional machine learning methods such as SVM and MaxEnt approach BIBREF17 , BIBREF0 that served with many handcraft features. Note that our method doesn't need extra handcrafted feature extraction procedure. Also our method doesn't leverage external linguistic resources such as wordnet or parsing which get best results in BIBREF10 . More importantly, both task prediction results close to the state-of-the-art results. It proved that our approaches successfully simultaneously predict heterogeneous tasks. Note that for semantic relatedness task, the latest research BIBREF10 proposed a tree-structure based LSTM, the Pearson correlation score of their system can reach 0.863. Compared with their approach, our method didn't use dependency parsing and can be used to predict tasks contains multiple languages.",
+        "Table TABREF31 and TABREF32 show the Pearson correlation and accuracy comparison results of semantic relatedness and text entailment tasks.",
+        "Note that for semantic relatedness task, the latest research BIBREF10 proposed a tree-structure based LSTM, the Pearson correlation score of their system can reach 0.863. Compared with their approach, our method didn't use dependency parsing and can be used to predict tasks contains multiple languages."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "420862798054f736128a6f0c4393c7f9cc648b40",
+      "paper_id": "1603.09405",
+      "paper_title": "Enhancing Sentence Relation Modeling with Auxiliary Character-level Embedding",
+      "question_en": "Which datasets do they evaluate on?",
+      "question_vi": "Họ đánh giá trên các bộ dữ liệu nào?",
+      "reference_answers": [
+        "SICK (Sentences Involving Compositional Knowledge) dataset"
+      ],
+      "annotated_evidence": [
+        "We selected two related sentence relation modeling tasks: semantic relatedness task, which measures the degree of semantic relatedness of a sentence pair by assigning a relatedness score ranging from 1 (completely unrelated) to 5 ( very related); and textual entailment task, which determines whether the truth of a text entails the truth of another text called hypothesis. We use standard SICK (Sentences Involving Compositional Knowledge) dataset for evaluation. It consists of about 10,000 English sentence pairs annotated for relatedness in meaning and entailment.",
+        "We use standard SICK (Sentences Involving Compositional Knowledge) dataset for evaluation."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "ad8411edf11d3429c9bdd08b3e07ee671464d73c",
+      "paper_id": "1603.09405",
+      "paper_title": "Enhancing Sentence Relation Modeling with Auxiliary Character-level Embedding",
+      "question_en": "Do they separately evaluate performance of their learned representations (before forwarding them to the CNN layer)?",
+      "question_vi": "Họ có đánh giá riêng hiệu năng của các biểu diễn đã học trước khi đưa qua tầng CNN không?",
+      "reference_answers": [
+        "Yes",
+        "No"
+      ],
+      "annotated_evidence": [
+        "Table TABREF35 show the comparisons between tree and sequential based methods. We can see that, if we don't deploy CNN, simple Tree LSTM yields better result than traditional LSTM, but worse than Bidirectional LSTM. This is reasonable due to the fact that Bidirectional LSTM can enhance sentence representation by concatenating forward and backward representations. We found that adding CNN layer will decrease the accuracy in this scenario. Because when feeding into CNN, we have to reshape the feature planes otherwise convolution will not work. For example, we set convolution kernel width as 2, the input 2D tensor will have the shape lager than 2. To boost performance with CNN, we need more matching features. We found Multi-layer Bidirectional LSTM can incorporate more features and achieve best performance compared with single-layer Bidirectional LSTM.",
+        "Table TABREF35 show the comparisons between tree and sequential based methods. We can see that, if we don't deploy CNN, simple Tree LSTM yields better result than traditional LSTM, but worse than Bidirectional LSTM."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "041529e15b70b21986adb781fd9b94b595e451ed",
+      "paper_id": "1602.04341",
+      "paper_title": "Attention-Based Convolutional Neural Network for Machine Comprehension",
+      "question_en": "what was the margin their system outperformed previous ones?",
+      "question_vi": "Hệ thống của họ vượt trội hơn các hệ thống trước đó với mức chênh lệch bao nhiêu?",
+      "reference_answers": [
+        "15.6/16.5 (accuracy/NDCG) on MCTest-150 and 7.3/4.6 on MCTest-500",
+        "15.6 and 16.5 for accuracy and NDCG on MCTest-150, 7.3 and 4.6 on MCTest-500."
+      ],
+      "annotated_evidence": [
+        "Concretely, we propose HABCNN, a hierarchical attention-based convolutional neural network, to address this task in two roadmaps. In the first one, we project the document in two different ways, one based on question-attention, one based on answer-attention and then compare the two projected document representations to determine whether the answer matches the question. In the second one, every question-answer pair is reformatted into a statement, then the whole task is treated through textual entailment.",
+        "We consider two evaluation metrics: accuracy (proportion of questions correctly answered) and NDCG INLINEFORM0 BIBREF20 . Unlike accuracy which evaluates if the question is correctly answered or not, NDCG INLINEFORM1 , being a measure of ranking quality, evaluates the position of the correct answer in our predicted ranking.",
+        "Baseline Systems",
+        "This work focuses on the comparison with systems about distributed representation learning and deep learning:",
+        "NR. The Neural Reasoner BIBREF21 has an encoding layer, multiple reasoning layers and a final answer layer. The input for the encoding layer is a question and the sentences of the document (called facts); each sentence is encoded by a GRU into a vector. In each reasoning layer, NR lets the question representation interact with each fact representation as reasoning process. Finally, all temporary reasoning clues are pooled as answer representation.",
+        "AR. The Attentive Reader BIBREF2 is implemented by modeling the whole D as a word sequence – without specific sentence / snippet representations – using an LSTM. Attention mechanism is implemented at word representation level.",
+        "Overall, baselines Addition and Addition-proj do not involve complex composition and inference. NR and AR represent the top-performing deep neural networks in QA tasks.",
+        "Table TABREF16 lists the performance of baselines, HABCNN-TE variants, HABCNN systems in the first, second and last block, respectively (we only report variants for top-performing HABCNN-TE). Consistently, our HABCNN systems outperform all baselines, especially surpass the two competitive deep learning based systems AR and NR. The margin between our best-performing ABHCNN-TE and NR is 15.6/16.5 (accuracy/NDCG) on MCTest-150 and 7.3/4.6 on MCTest-500. This demonstrates the promise of our architecture in this task.",
+        "Dataset",
+        "MCTest has two subsets. MCTest-160 is a set of 160 items, each consisting of a document, four questions followed by one correct anwer and three incorrect answers (split into 70 train, 30 dev and 60 test) and MCTest-500 a set of 500 items (split into 300 train, 50 dev and 150 test).",
+        "Concretely, we propose HABCNN, a hierarchical attention-based convolutional neural network, to address this task in two roadmaps.",
+        "We consider two evaluation metrics: accuracy (proportion of questions correctly answered) and NDCG INLINEFORM0 BIBREF20 .",
+        "Baseline Systems\nThis work focuses on the comparison with systems about distributed representation learning and deep learning:",
+        "NR. The Neural Reasoner BIBREF21 has an encoding layer, multiple reasoning layers and a final answer layer.",
+        "AR. The Attentive Reader BIBREF2 is implemented by modeling the whole D as a word sequence – without specific sentence / snippet representations – using an LSTM.",
+        "NR and AR represent the top-performing deep neural networks in QA tasks.",
+        "Dataset\nMCTest has two subsets. MCTest-160 is a set of 160 items, each consisting of a document, four questions followed by one correct anwer and three incorrect answers (split into 70 train, 30 dev and 60 test) and MCTest-500 a set of 500 items (split into 300 train, 50 dev and 150 test).",
+        "The margin between our best-performing ABHCNN-TE and NR is 15.6/16.5 (accuracy/NDCG) on MCTest-150 and 7.3/4.6 on MCTest-500.",
+        "Consistently, our HABCNN systems outperform all baselines, especially surpass the two competitive deep learning based systems AR and NR. The margin between our best-performing ABHCNN-TE and NR is 15.6/16.5 (accuracy/NDCG) on MCTest-150 and 7.3/4.6 on MCTest-500."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "da2350395867b5fd4dbf968b5a1cd6921ab6dd37",
+      "paper_id": "1602.04341",
+      "paper_title": "Attention-Based Convolutional Neural Network for Machine Comprehension",
+      "question_en": "what prior approaches did they compare to?",
+      "question_vi": "Họ đã so sánh với những hướng tiếp cận trước đó nào?",
+      "reference_answers": [
+        "Addition Addition-proj Neural Reasoner Attentive Reader",
+        "Neural Reasoner Attentive Reader",
+        "The Neural Reasoner The Attentive Reader"
+      ],
+      "annotated_evidence": [
+        "This work focuses on the comparison with systems about distributed representation learning and deep learning:",
+        "Addition. Directly compare question and answers without considering the D. Sentence representations are computed by element-wise addition over word representations.",
+        "Addition-proj. First compute sentence representations for Q, A and all D sentences as the same way as Addition, then match the two sentences in D which have highest similarity with Q and A respectively.",
+        "NR. The Neural Reasoner BIBREF21 has an encoding layer, multiple reasoning layers and a final answer layer. The input for the encoding layer is a question and the sentences of the document (called facts); each sentence is encoded by a GRU into a vector. In each reasoning layer, NR lets the question representation interact with each fact representation as reasoning process. Finally, all temporary reasoning clues are pooled as answer representation.",
+        "AR. The Attentive Reader BIBREF2 is implemented by modeling the whole D as a word sequence – without specific sentence / snippet representations – using an LSTM. Attention mechanism is implemented at word representation level.",
+        "This work focuses on the comparison with systems about distributed representation learning and deep learning:\n\nAddition. Directly compare question and answers without considering the D.",
+        "The Neural Reasoner BIBREF21 has an encoding layer, multiple reasoning layers and a final answer layer. The input for the encoding layer is a question and the sentences of the document (called facts); each sentence is encoded by a GRU into a vector. In each reasoning layer, NR lets the question representation interact with each fact representation as reasoning process. Finally, all temporary reasoning clues are pooled as answer representation.",
+        "The Attentive Reader BIBREF2 is implemented by modeling the whole D as a word sequence – without specific sentence / snippet representations – using an LSTM. Attention mechanism is implemented at word representation level.",
+        "Baseline Systems",
+        "Overall, baselines Addition and Addition-proj do not involve complex composition and inference. NR and AR represent the top-performing deep neural networks in QA tasks.",
+        "Baseline Systems\nThis work focuses on the comparison with systems about distributed representation learning and deep learning:",
+        "NR and AR represent the top-performing deep neural networks in QA tasks.",
+        "NR. The Neural Reasoner BIBREF21 has an encoding layer, multiple reasoning layers and a final answer layer.",
+        "AR. The Attentive Reader BIBREF2 is implemented by modeling the whole D as a word sequence – without specific sentence / snippet representations – using an LSTM."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "89414ef7fcb2709c47827f30a556f543b9a9e6e0",
+      "paper_id": "1908.08917",
+      "paper_title": "A Lost Croatian Cybernetic Machine Translation Program",
+      "question_en": "How does this research compare to research going on in the US and USSR at this time?",
+      "question_vi": "Nghiên cứu này so sánh thế nào với các nghiên cứu diễn ra ở Mỹ và Liên Xô vào thời điểm đó?",
+      "reference_answers": [
+        "lagging only a couple of years behind the research of the superpowers",
+        "Author of this research noted the USA prototype effort from 1954 and research papers in 1955as well as USSR effort from 1955.",
+        "It is worthwhile to note that both the USA and the USSR had access to state-of-the-art computers, and the political support for the production of such systems meant that computers were made available to researchers in machine translation. However, the results were poor in the late 1950s, and a working system was yet to be shown. All work was therefore theoretical work implemented on a computer, which proved to be sub-optimal."
+      ],
+      "annotated_evidence": [
+        "Laszlo and Petrović BIBREF11 also commented on the state of the art of the time, noting the USA prototype efforts from 1954 and the publication of a collection of research papers in 1955 as well as the USSR efforts starting from 1955 and the UK prototype from 1956. They do not detail or cite the articles they mention. However, the fact that they referred to them in a text published in 1959 (probably prepared for publishing in 1958, based on BIBREF11, where Laszlo and Petrović described that the group had started its work in 1958) leads us to the conclusion that the poorly funded Croatian research was lagging only a couple of years behind the research of the superpowers (which invested heavily in this effort). Another interesting moment, which they delineated in BIBREF11, is that the group soon discovered that some experimental work had already been done in 1957 at the Institute of Telecommunications (today a part of the Faculty of Electrical Engineering and Computing at the University of Zagreb) by Vladimir Matković. Because of this, they decided to include him in the research group of the Faculty of Humanities and Social Sciences at the University of Zagreb. The work done by Matković was documented in his doctoral dissertation but remained unpublished until 1959.",
+        "However, the fact that they referred to them in a text published in 1959 (probably prepared for publishing in 1958, based on BIBREF11, where Laszlo and Petrović described that the group had started its work in 1958) leads us to the conclusion that the poorly funded Croatian research was lagging only a couple of years behind the research of the superpowers (which invested heavily in this effort).",
+        "The Russian machine translation pioneer Andreev expressed hope that the Yugoslav (Croatian) research group could create a prototype, but sadly, due to the lack of federal funding, this never happened BIBREF10. Unlike their colleagues in the USA and the USSR, Laszlo’s group had to manage without an actual computer (which is painfully obvious in BIBREF12), and the results remained mainly theoretical. Appealing probably to the political circles of the time, Laszlo and Petrović note that, although it sounds strange, research in computational linguistics is mainly a top-priority military effort in other countries BIBREF11. There is a quote from BIBREF10 which perhaps best delineates the optimism and energy that the researchers in Zagreb had:",
+        "In the USSR, there were four major approaches to machine translation in the late 1950s BIBREF7. The first one was the research at the Institute for Precise Mechanics and Computational Technology of the USSR Academy of Sciences. Their approach was mostly experimental and not much different from today's empirical methods. They evaluated the majority of algorithms known at the time algorithms over meticulously prepared datasets, whose main strength was data cleaning, and by 1959 they have built a German-Russian machine translation prototype. The second approach, as noted by Mulić BIBREF7, was championed by the team at the Steklov Mathematical Institute of the USSR Academy of Sciences led by A. A. Reformatsky. Their approach was mainly logical, and they extended the theoretical ideas of Bar-Hillel BIBREF2 to build three algorithms: French-Russian, English-Russian and Hungarian-Russian. The third and perhaps the most successful approach was the one by A. A. Lyapunov, O. S. Kulagina and R. L. Dobrushin. Their efforts resulted in the formation of the Mathematical Linguistics Seminar at the Faculty of Philology in Moscow in 1956 and in Leningrad in 1957. Their approach was mainly information-theoretic (but they also tried logic-based approaches BIBREF7), which was considered cybernetic at that time. This was the main role model for the Croatian efforts from 1957 onwards. The fourth, and perhaps most influential, was the approach at the Experimental Laboratory of the Leningrad University championed by N. D. Andreev BIBREF7. Here, the algorithms for Indonesian-Russian, Arabic-Russian, Hindu-Russian, Japanese-Russian, Burmese-Russian, Norwegian-Russian, English-Russian, Spanish-Russian and Turkish-Russian were being built. The main approach of Andreev's group was to use an intermediary language, which would capture the meanings BIBREF7. It was an approach similar to KL-ONE, which would be introduced in the West much later (in 1985) by Brachman and Schmolze BIBREF8. It is also interesting to note that the Andreev group had a profound influence on the Czechoslovakian machine translation program BIBREF9, which unfortunately suffered a similar fate as the Yugoslav one due to the lack of funding.",
+        "The idea of machine translation was a tempting idea in the 1950s. The main military interest in machine translation as an intelligence gathering tool (translation of scientific papers, daily press, technical reports, and everything the intelligence services could get their hands on) was sparked by the Soviet advance in nuclear technology, and would later be compounded by the success of Vostok 1 (termed by the USA as a “strategic surprise”). In the nuclear age, being able to read and understand what the other side was working on was of crucial importance BIBREF4. Machine translation was quickly absorbed in the program of the Dartmouth Summer Research Project on Artificial Intelligence in 1956 (where Artificial Intelligence as a field was born), as one of the five core fields of artificial intelligence (later to be known as natural language processing). One other field was included here, the “nerve nets” as they were known back then, today commonly known as artificial neural networks. What is also essential for our discussion is that the earliest programming language for artificial intelligence, Lisp, was invented in 1958 by John McCarthy BIBREF5. But let us take a closer look at the history of machine translation. In the USA, the first major wave of government and military funding for machine translation came in 1954, and the period of abundancy lasted until 1964, when the National Research Council established the Automatic Language Processing Advisory Committee (ALPAC), which was to assess the results of the ten years of intense funding. The findings were very negative, and funding was almost gone BIBREF4, hence the ALPAC report became the catalyst for the first “AI Winter”.",
+        "Laszlo and Petrović BIBREF11 also commented on the state of the art of the time, noting the USA prototype efforts from 1954 and the publication of a collection of research papers in 1955 as well as the USSR efforts starting from 1955 and the UK prototype from 1956. They do not detail or cite the articles they mention. However, the fact that they referred to them in a text published in 1959 (probably prepared for publishing in 1958, based on BIBREF11, where Laszlo and Petrović described that the group had started its work in 1958) leads us to the conclusion that the poorly funded Croatian research was lagging only a couple of years behind the research of the superpowers (which invested heavily in this effort).",
+        "Unlike their colleagues in the USA and the USSR, Laszlo’s group had to manage without an actual computer (which is painfully obvious in BIBREF12), and the results remained mainly theoretical.",
+        "In the USSR, there were four major approaches to machine translation in the late 1950s BIBREF7.",
+        "Machine translation was quickly absorbed in the program of the Dartmouth Summer Research Project on Artificial Intelligence in 1956 (where Artificial Intelligence as a field was born), as one of the five core fields of artificial intelligence (later to be known as natural language processing).",
+        "Beginnings of Machine Translation and Artificial Intelligence in the USA and USSR",
+        "There were many other centers for research in machine translation: Gorkovsky University (Omsk), 1st Moscow Institute for Foreign Languages, Computing Centre of the Armenian SSR and at the Institute for Automatics and Telemechanics of the Georgian SSR BIBREF7. It is worthwhile to note that both the USA and the USSR had access to state-of-the-art computers, and the political support for the production of such systems meant that computers were made available to researchers in machine translation. However, the results were poor in the late 1950s, and a working system was yet to be shown. All work was therefore theoretical work implemented on a computer, which proved to be sub-optimal.",
+        "It is worthwhile to note that both the USA and the USSR had access to state-of-the-art computers, and the political support for the production of such systems meant that computers were made available to researchers in machine translation. However, the results were poor in the late 1950s, and a working system was yet to be shown. All work was therefore theoretical work implemented on a computer, which proved to be sub-optimal."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "faffcc6ef27c1441e6528f924e320368430d8da3",
+      "paper_id": "1908.08917",
+      "paper_title": "A Lost Croatian Cybernetic Machine Translation Program",
+      "question_en": "What is the reason this research was not adopted in the 1960s?",
+      "question_vi": "Lý do nghiên cứu này không được áp dụng rộng rãi vào thập niên 1960 là gì?",
+      "reference_answers": [
+        "the lack of funding",
+        "poorly funded Croatian research was lagging only a couple of years behind the research of the superpowers",
+        "the lack of federal funding Laszlo’s group had to manage without an actual computer"
+      ],
+      "annotated_evidence": [
+        "In the USSR, there were four major approaches to machine translation in the late 1950s BIBREF7. The first one was the research at the Institute for Precise Mechanics and Computational Technology of the USSR Academy of Sciences. Their approach was mostly experimental and not much different from today's empirical methods. They evaluated the majority of algorithms known at the time algorithms over meticulously prepared datasets, whose main strength was data cleaning, and by 1959 they have built a German-Russian machine translation prototype. The second approach, as noted by Mulić BIBREF7, was championed by the team at the Steklov Mathematical Institute of the USSR Academy of Sciences led by A. A. Reformatsky. Their approach was mainly logical, and they extended the theoretical ideas of Bar-Hillel BIBREF2 to build three algorithms: French-Russian, English-Russian and Hungarian-Russian. The third and perhaps the most successful approach was the one by A. A. Lyapunov, O. S. Kulagina and R. L. Dobrushin. Their efforts resulted in the formation of the Mathematical Linguistics Seminar at the Faculty of Philology in Moscow in 1956 and in Leningrad in 1957. Their approach was mainly information-theoretic (but they also tried logic-based approaches BIBREF7), which was considered cybernetic at that time. This was the main role model for the Croatian efforts from 1957 onwards. The fourth, and perhaps most influential, was the approach at the Experimental Laboratory of the Leningrad University championed by N. D. Andreev BIBREF7. Here, the algorithms for Indonesian-Russian, Arabic-Russian, Hindu-Russian, Japanese-Russian, Burmese-Russian, Norwegian-Russian, English-Russian, Spanish-Russian and Turkish-Russian were being built. The main approach of Andreev's group was to use an intermediary language, which would capture the meanings BIBREF7. It was an approach similar to KL-ONE, which would be introduced in the West much later (in 1985) by Brachman and Schmolze BIBREF8. It is also interesting to note that the Andreev group had a profound influence on the Czechoslovakian machine translation program BIBREF9, which unfortunately suffered a similar fate as the Yugoslav one due to the lack of funding.",
+        "The step which was needed here was to eliminate the notion of structure alignment and just seek sentential alignment. This, in theory, can be done by using only entropy. A simple alignment could be made by using word entropies in both languages and aligning the words by decreasing entropy. This would work better for translating into a language with no articles. A better approach, which was not beyond the thinking of the group since it was already proposed by Matković in his dissertation from 1957 BIBREF20, would be to use word bigrams and align them. It is worth mentioning that, although the idea of machine translation in the 1950s in Croatia did not have a significant influence on development of the field, it shows that Croatian linguists had contemporary views and necessary competencies for its development. But, unfortunately, the development of machine translation in Croatia had been stopped because of the previously discussed circumstances. In 1964, Laszlo went to the USA, where he spent the next seven years, and after returning to Croatia, he was active as a university professor, but because of disagreement with the ruling political option regarding Croatian language issues, he published very rarely and was mainly focused on other linguistic issues in that period, but his work was a major influence on the later development of computational linguistics in Croatia.",
+        "It is also interesting to note that the Andreev group had a profound influence on the Czechoslovakian machine translation program BIBREF9, which unfortunately suffered a similar fate as the Yugoslav one due to the lack of funding.",
+        "But, unfortunately, the development of machine translation in Croatia had been stopped because of the previously discussed circumstances. In 1964, Laszlo went to the USA, where he spent the next seven years, and after returning to Croatia, he was active as a university professor, but because of disagreement with the ruling political option regarding Croatian language issues, he published very rarely and was mainly focused on other linguistic issues in that period, but his work was a major influence on the later development of computational linguistics in Croatia.",
+        "Laszlo and Petrović BIBREF11 also commented on the state of the art of the time, noting the USA prototype efforts from 1954 and the publication of a collection of research papers in 1955 as well as the USSR efforts starting from 1955 and the UK prototype from 1956. They do not detail or cite the articles they mention. However, the fact that they referred to them in a text published in 1959 (probably prepared for publishing in 1958, based on BIBREF11, where Laszlo and Petrović described that the group had started its work in 1958) leads us to the conclusion that the poorly funded Croatian research was lagging only a couple of years behind the research of the superpowers (which invested heavily in this effort). Another interesting moment, which they delineated in BIBREF11, is that the group soon discovered that some experimental work had already been done in 1957 at the Institute of Telecommunications (today a part of the Faculty of Electrical Engineering and Computing at the University of Zagreb) by Vladimir Matković. Because of this, they decided to include him in the research group of the Faculty of Humanities and Social Sciences at the University of Zagreb. The work done by Matković was documented in his doctoral dissertation but remained unpublished until 1959.",
+        "Laszlo and Petrović BIBREF11 also commented on the state of the art of the time, noting the USA prototype efforts from 1954 and the publication of a collection of research papers in 1955 as well as the USSR efforts starting from 1955 and the UK prototype from 1956. They do not detail or cite the articles they mention. However, the fact that they referred to them in a text published in 1959 (probably prepared for publishing in 1958, based on BIBREF11, where Laszlo and Petrović described that the group had started its work in 1958) leads us to the conclusion that the poorly funded Croatian research was lagging only a couple of years behind the research of the superpowers (which invested heavily in this effort).",
+        "The Russian machine translation pioneer Andreev expressed hope that the Yugoslav (Croatian) research group could create a prototype, but sadly, due to the lack of federal funding, this never happened BIBREF10. Unlike their colleagues in the USA and the USSR, Laszlo’s group had to manage without an actual computer (which is painfully obvious in BIBREF12), and the results remained mainly theoretical. Appealing probably to the political circles of the time, Laszlo and Petrović note that, although it sounds strange, research in computational linguistics is mainly a top-priority military effort in other countries BIBREF11. There is a quote from BIBREF10 which perhaps best delineates the optimism and energy that the researchers in Zagreb had:",
+        "The Russian machine translation pioneer Andreev expressed hope that the Yugoslav (Croatian) research group could create a prototype, but sadly, due to the lack of federal funding, this never happened BIBREF10. Unlike their colleagues in the USA and the USSR, Laszlo’s group had to manage without an actual computer (which is painfully obvious in BIBREF12), and the results remained mainly theoretical. Appealing probably to the political circles of the time, Laszlo and Petrović note that, although it sounds strange, research in computational linguistics is mainly a top-priority military effort in other countries BIBREF11."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "afad388a0141bdda5ca9586803ac53d5f10f41f6",
+      "paper_id": "1908.08917",
+      "paper_title": "A Lost Croatian Cybernetic Machine Translation Program",
+      "question_en": "What is included in the cybernetic methods mentioned?",
+      "question_vi": "Các phương pháp điều khiển học được nhắc đến bao gồm những gì?",
+      "reference_answers": [
+        "compile a dictionary of words sorted from the end of the word to the beginning make a word frequency table create a good thesaurus",
+        "Separation of the dictionary from the MT algorithm Separation of the understanding and generation modules of the MT algorithms All words need to be lemmatized The word lemma should be the key of the dictionary, Use context to determine the meaning of polysemous words."
+      ],
+      "annotated_evidence": [
+        "Finka and Laszlo envisioned three main data preparation tasks that are needed before prototype development could commence BIBREF10. The first task is to compile a dictionary of words sorted from the end of the word to the beginning. This would enable the development of what is now called stemming and lemmatization modules: a knowledge base with suffixes so they can be trimmed, but also a systematic way to find the base of the word (lemmatization) (p. 121). The second task would be to make a word frequency table. This would enable focusing on a few thousand most frequent words and dropping the rest. This is currently a good industrial practice for building efficient natural language processing systems, and in 1962, it was a computational necessity. The last task was to create a good thesaurus, but such a thesaurus where every data point has a \"meaning\" as the key, and words (synonyms) as values. The prototype would then operate on these meanings when they become substituted for words.",
+        "The first task is to compile a dictionary of words sorted from the end of the word to the beginning. This would enable the development of what is now called stemming and lemmatization modules: a knowledge base with suffixes so they can be trimmed, but also a systematic way to find the base of the word (lemmatization) (p. 121). The second task would be to make a word frequency table. This would enable focusing on a few thousand most frequent words and dropping the rest. This is currently a good industrial practice for building efficient natural language processing systems, and in 1962, it was a computational necessity. The last task was to create a good thesaurus, but such a thesaurus where every data point has a \"meaning\" as the key, and words (synonyms) as values.",
+        "Separation of the dictionary from the MT algorithm",
+        "Separation of the understanding and generation modules of the MT algorithms",
+        "All words need to be lemmatized",
+        "The word lemma should be the key of the dictionary, but other forms of the word must be placed as a list in the value next to the key",
+        "Use context to determine the meaning of polysemous words.",
+        "Separation of the dictionary from the MT algorithm\n\nSeparation of the understanding and generation modules of the MT algorithms\n\nAll words need to be lemmatized\n\nThe word lemma should be the key of the dictionary, but other forms of the word must be placed as a list in the value next to the key\n\nUse context to determine the meaning of polysemous words."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "baaa6ad7148b785429a20f38786cd03ab9a2646e",
+      "paper_id": "1908.08917",
+      "paper_title": "A Lost Croatian Cybernetic Machine Translation Program",
+      "question_en": "What were the usual logical approaches of the time period?",
+      "question_vi": "Những hướng tiếp cận logic phổ biến trong giai đoạn đó là gì?",
+      "reference_answers": [
+        "They evaluated the majority of algorithms known at the time algorithms over meticulously prepared datasets, whose main strength was data cleaning, and by 1959 they have built a German-Russian machine translation prototype. Their approach was mainly logical, and they extended the theoretical ideas of Bar-Hillel BIBREF2 to build three algorithms: French-Russian, English-Russian and Hungarian-Russian. Their efforts resulted in the formation of the Mathematical Linguistics Seminar at the Faculty of Philology in Moscow in 1956 and in Leningrad in 1957. Their approach was mainly information-theoretic (but they also tried logic-based approaches BIBREF7), which was considered cybernetic at that time. This was the main role model for the Croatian efforts from 1957 onwards. Here, the algorithms for Indonesian-Russian, Arabic-Russian, Hindu-Russian, Japanese-Russian, Burmese-Russian, Norwegian-Russian, English-Russian, Spanish-Russian and Turkish-Russian were being built. The main approach of Andreev's group was to use an intermediary language, which would capture the meanings BIBREF7.",
+        "to have a logical intermediate language, under the working name “Interlingua”, which was the connector of both natural languages",
+        "The idea was to have a logical intermediate language"
+      ],
+      "annotated_evidence": [
+        "In the USSR, there were four major approaches to machine translation in the late 1950s BIBREF7. The first one was the research at the Institute for Precise Mechanics and Computational Technology of the USSR Academy of Sciences. Their approach was mostly experimental and not much different from today's empirical methods. They evaluated the majority of algorithms known at the time algorithms over meticulously prepared datasets, whose main strength was data cleaning, and by 1959 they have built a German-Russian machine translation prototype. The second approach, as noted by Mulić BIBREF7, was championed by the team at the Steklov Mathematical Institute of the USSR Academy of Sciences led by A. A. Reformatsky. Their approach was mainly logical, and they extended the theoretical ideas of Bar-Hillel BIBREF2 to build three algorithms: French-Russian, English-Russian and Hungarian-Russian. The third and perhaps the most successful approach was the one by A. A. Lyapunov, O. S. Kulagina and R. L. Dobrushin. Their efforts resulted in the formation of the Mathematical Linguistics Seminar at the Faculty of Philology in Moscow in 1956 and in Leningrad in 1957. Their approach was mainly information-theoretic (but they also tried logic-based approaches BIBREF7), which was considered cybernetic at that time. This was the main role model for the Croatian efforts from 1957 onwards. The fourth, and perhaps most influential, was the approach at the Experimental Laboratory of the Leningrad University championed by N. D. Andreev BIBREF7. Here, the algorithms for Indonesian-Russian, Arabic-Russian, Hindu-Russian, Japanese-Russian, Burmese-Russian, Norwegian-Russian, English-Russian, Spanish-Russian and Turkish-Russian were being built. The main approach of Andreev's group was to use an intermediary language, which would capture the meanings BIBREF7. It was an approach similar to KL-ONE, which would be introduced in the West much later (in 1985) by Brachman and Schmolze BIBREF8. It is also interesting to note that the Andreev group had a profound influence on the Czechoslovakian machine translation program BIBREF9, which unfortunately suffered a similar fate as the Yugoslav one due to the lack of funding.",
+        "One of the first recorded attempts of producing a machine translation system in the USSR was in 1954 BIBREF6, and the attempt was applauded by the Communist party of the Soviet Union, by the USSR Committee for Science and Technology and the USSR Academy of Sciences. The source does not specify how this first system worked, but it does delineate that the major figures of machine translation of the time were N. Andreev of the Leningrad State University, O. Kulagina and I. Melchuk of the Steklov Mathematical Institute. There is information on an Indonesian-to-Russian machine translation system by Andreev, Kulagina and Melchuk from the early 1960s, but it is reported that the system was ultimately a failure, in the same way early USA systems were. The system had statistical elements set forth by Andreev, but the bulk was logical and knowledge-heavy processing put forth by Kulagina and Melchuk. The idea was to have a logical intermediate language, under the working name “Interlingua”, which was the connector of both natural languages, and was used to model common-sense human knowledge. For more details, see BIBREF6.",
+        "The idea was to have a logical intermediate language, under the working name “Interlingua”, which was the connector of both natural languages, and was used to model common-sense human knowledge.",
+        "The idea was to have a logical intermediate language, under the working name “Interlingua”, which was the connector of both natural languages, and was used to model common-sense human knowledge. For more details, see BIBREF6.",
+        "The second approach, as noted by Mulić BIBREF7, was championed by the team at the Steklov Mathematical Institute of the USSR Academy of Sciences led by A. A. Reformatsky. Their approach was mainly logical, and they extended the theoretical ideas of Bar-Hillel BIBREF2 to build three algorithms: French-Russian, English-Russian and Hungarian-Russian."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "bc05503eef25c732f1785e29d59b6022f12ba094",
+      "paper_id": "1903.10318",
+      "paper_title": "Fine-tune BERT for Extractive Summarization",
+      "question_en": "What other evaluation metrics did they use other than ROUGE-L??",
+      "question_vi": "Ngoài ROUGE-L, họ còn sử dụng những độ đo đánh giá nào khác?",
+      "reference_answers": [
+        "they also use ROUGE-1 and ROUGE-2",
+        "Rouge-1, Rouge-2, Rouge Recall, Rouge F1",
+        "ROUGE-1 and ROUGE-2"
+      ],
+      "annotated_evidence": [
+        "FLOAT SELECTED: Table 1: Test set results on the CNN/DailyMail dataset using ROUGE F1. Results with ∗ mark are taken from the corresponding papers.",
+        "FLOAT SELECTED: Table 3: Test set results on the NYT50 dataset using ROUGE Recall. The predicted summary are truncated to the length of the gold-standard summary. Results with ∗ mark are taken from the corresponding papers."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "a6603305f4fd3dd0010ac31243c40999a116537e",
+      "paper_id": "1903.10318",
+      "paper_title": "Fine-tune BERT for Extractive Summarization",
+      "question_en": "Do they encode sentences separately or together?",
+      "question_vi": "Họ mã hóa từng câu riêng lẻ hay mã hóa gộp cùng nhau?",
+      "reference_answers": [
+        "Yes",
+        "Together"
+      ],
+      "annotated_evidence": [
+        "As illustrated in Figure 1, we insert a [CLS] token before each sentence and a [SEP] token after each sentence. In vanilla BERT, The [CLS] is used as a symbol to aggregate features from one sentence or a pair of sentences. We modify the model by using multiple [CLS] symbols to get features for sentences ascending the symbol.",
+        "FLOAT SELECTED: Figure 1: The overview architecture of the BERTSUM model.",
+        "As illustrated in Figure 1, we insert a [CLS] token before each sentence and a [SEP] token after each sentence."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "2ba4477d597b1fd123d14be07a7780ccb5c4819b",
+      "paper_id": "1903.10318",
+      "paper_title": "Fine-tune BERT for Extractive Summarization",
+      "question_en": "How do they use BERT to encode the whole text?",
+      "question_vi": "Họ dùng BERT để mã hóa toàn bộ văn bản bằng cách nào?",
+      "reference_answers": [
+        "insert a [CLS] token before each sentence and a [SEP] token after each sentence use interval segment embeddings to distinguish multiple sentences within a document",
+        "interval segment embeddings to distinguish multiple sentences within a document"
+      ],
+      "annotated_evidence": [
+        "As illustrated in Figure 1, we insert a [CLS] token before each sentence and a [SEP] token after each sentence. In vanilla BERT, The [CLS] is used as a symbol to aggregate features from one sentence or a pair of sentences. We modify the model by using multiple [CLS] symbols to get features for sentences ascending the symbol.",
+        "We use interval segment embeddings to distinguish multiple sentences within a document. For $sent_i$ we will assign a segment embedding $E_A$ or $E_B$ conditioned on $i$ is odd or even. For example, for $[sent_1, sent_2, sent_3, sent_4, sent_5]$ we will assign $[E_A, E_B, E_A,E_B, E_A]$ .",
+        "As illustrated in Figure 1, we insert a [CLS] token before each sentence and a [SEP] token after each sentence. In vanilla BERT, The [CLS] is used as a symbol to aggregate features from one sentence or a pair of sentences.",
+        "We use interval segment embeddings to distinguish multiple sentences within a document.",
+        "FLOAT SELECTED: Figure 1: The overview architecture of the BERTSUM model.",
+        "The vector $T_i$ which is the vector of the $i$ -th [CLS] symbol from the top BERT layer will be used as the representation for $sent_i$ .",
+        "As illustrated in Figure 1, we insert a [CLS] token before each sentence and a [SEP] token after each sentence. In vanilla BERT, The [CLS] is used as a symbol to aggregate features from one sentence or a pair of sentences. We modify the model by using multiple [CLS] symbols to get features for sentences ascending the symbol.\r\n\r\nWe use interval segment embeddings to distinguish multiple sentences within a document. For $sent_i$ we will assign a segment embedding $E_A$ or $E_B$ conditioned on $i$ is odd or even. For example, for $[sent_1, sent_2, sent_3, sent_4, sent_5]$ we will assign $[E_A, E_B, E_A,E_B, E_A]$ .\r\n\r\nThe vector $T_i$ which is the vector of the $i$ -th [CLS] symbol from the top BERT layer will be used as the representation for $sent_i$ ."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "027814f3a879a6c7852e033f9d99519b8729e444",
+      "paper_id": "1903.10318",
+      "paper_title": "Fine-tune BERT for Extractive Summarization",
+      "question_en": "What is the ROUGE-L score of baseline method?",
+      "question_vi": "Điểm ROUGE-L của phương pháp cơ sở (baseline) là bao nhiêu?",
+      "reference_answers": [
+        "37.17 for the baseline model using a non-pretrained Transformer",
+        "37.17"
+      ],
+      "annotated_evidence": [
+        "FLOAT SELECTED: Table 1: Test set results on the CNN/DailyMail dataset using ROUGE F1. Results with ∗ mark are taken from the corresponding papers."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "00df1ff914956d4d23299d02fd44e4c985bb61fa",
+      "paper_id": "1903.10318",
+      "paper_title": "Fine-tune BERT for Extractive Summarization",
+      "question_en": "Which is the baseline method?",
+      "question_vi": "Phương pháp cơ sở (baseline) là phương pháp nào?",
+      "reference_answers": [
+        "non-pretrained Transformer baseline"
+      ],
+      "annotated_evidence": [
+        "The experimental results on CNN/Dailymail datasets are shown in Table 1. For comparison, we implement a non-pretrained Transformer baseline which uses the same architecture as BERT, but with smaller parameters. It is randomly initialized and only trained on the summarization task. The Transformer baseline has 6 layers, the hidden size is 512 and the feed-forward filter size is 2048. The model is trained with same settings following BIBREF1 . We also compare our model with several previously proposed systems.",
+        "For comparison, we implement a non-pretrained Transformer baseline which uses the same architecture as BERT, but with smaller parameters."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "3d662fb442d5fc332194770aac835f401c2148d9",
+      "paper_id": "1911.09247",
+      "paper_title": "How to Ask Better Questions? A Large-Scale Multi-Domain Dataset for Rewriting Ill-Formed Questions",
+      "question_en": "Do they report results only on English data?",
+      "question_vi": "Họ có chỉ báo cáo kết quả trên dữ liệu tiếng Anh không?",
+      "reference_answers": [
+        "No",
+        "Yes"
+      ],
+      "annotated_evidence": [
+        "We use 303 sub areas from Stack Exchange data dumps. The full list of area names is in the appendix. We do not include Stack Overflow because it is too specific to programming related questions. We also exclude all questions under the following language sub areas: Chinese, German, Spanish, Russian, Japanese, Korean, Latin, Ukrainian. This ensures that the questions in MQR are mostly English sentences. Having questions from 303 Stack Exchange sites makes the MQR dataset cover a broad range of domains.",
+        "We also exclude all questions under the following language sub areas: Chinese, German, Spanish, Russian, Japanese, Korean, Latin, Ukrainian. This ensures that the questions in MQR are mostly English sentences.",
+        "The English-German translation models are trained on WMT datasets, including News Commentary 13, Europarl v7, and Common Crawl, and evaluated on newstest2013 for early stopping. On the newstest2013 dev set, the En$\\rightarrow $De model reaches a BLEU-4 score of 19.6, and the De$\\rightarrow $En model reaches a BLEU-4 score of 24.6.",
+        "All well-formed questions in the pairs must start with “how”, “why”, “when”, “what”, “which”, “who”, “whose”, “do”, “where”, “does”, “is”, “are”, “must”, “may”, “need”, “did”, “was”, “were”, “can”, “has”, “have”, “are”. This step is performed to make sure the questions are explicit questions but not statements or commands.",
+        "To ensure there are no sentences written in non-English languages, we keep questions that contain 80% or more of valid English characters, including punctuation.",
+        "The English-German tra",
+        "We also exclude all questions under the following language sub areas: Chinese, German, Spanish, Russian, Japanese, Korean, Latin, Ukrainian. This ensures that the questions in MQR are mostly English sentences. Having questions from 303 Stack Exchange sites makes the MQR dataset cover a broad range of domains.",
+        "All well-formed questions in the pairs must start with “how”, “why”, “when”, “what”, “which”, “who”, “whose”, “do”, “where”, “does”, “is”, “are”, “must”, “may”, “need”, “did”, “was”, “were”, “can”, “has”, “have”, “are”. This step is performed to make sure the questions are explicit questions but not statements or commands.\n\nTo ensure there are no sentences written in non-English languages, we keep questions that contain 80% or more of valid English characters, including punctuation."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "2280ed1e2b3e99921e2bca21231af43b58ca04f0",
+      "paper_id": "1911.09247",
+      "paper_title": "How to Ask Better Questions? A Large-Scale Multi-Domain Dataset for Rewriting Ill-Formed Questions",
+      "question_en": "What is the baseline method?",
+      "question_vi": "Phương pháp cơ sở (baseline) là gì?",
+      "reference_answers": [
+        "evaluate the original ill-formed question using the automatic metrics",
+        "we also evaluate the original ill-formed question using the automatic metrics"
+      ],
+      "annotated_evidence": [
+        "To evaluate model performance, we apply our trained models to rewrite the ill-formed questions in TEST and treat the well-formed question in each pair as the reference sentence. We then compute BLEU-4 BIBREF28, ROUGE-1, ROUGE-2, ROUGE-L BIBREF29, and METEOR BIBREF30 scores. As a baseline, we also evaluate the original ill-formed question using the automatic metrics.",
+        "As a baseline, we also evaluate the original ill-formed question using the automatic metrics."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "961a97149127e1123c94fbf7e2021eb1aa580ecb",
+      "paper_id": "1911.09247",
+      "paper_title": "How to Ask Better Questions? A Large-Scale Multi-Domain Dataset for Rewriting Ill-Formed Questions",
+      "question_en": "What aspects are used to judge question quality?",
+      "question_vi": "Những khía cạnh nào được dùng để đánh giá chất lượng câu hỏi?",
+      "reference_answers": [
+        "Is the question grammatically correct? Is the spelling correct? Is the question an explicit question, rather than a search query, a command, or a statement?",
+        "Is the question grammatically correct? Is the spelling correct? Is the question an explicit question"
+      ],
+      "annotated_evidence": [
+        "To understand the quality of the question rewriting examples in the MQR dataset, we ask human annotators to judge the quality of the questions in the DEV and TEST splits (abbreviated as DEVTEST onward). Specifically, we take both ill-formed and well-formed questions in DEVTEST and ask human annotators to annotate the following three aspects regarding each question BIBREF0:",
+        "Is the question grammatically correct?",
+        "Is the spelling correct? Misuse of third person singular or past tense in verbs are considered grammatical errors instead of spelling errors. Missing question mark in the end of a question is also considered as spelling errors.",
+        "Is the question an explicit question, rather than a search query, a command, or a statement?",
+        "The annotators were asked to annotate each aspect with a binary (0/1) answer. Examples of questions provided to the annotators are in Table TABREF13. We consider all “How to” questions (“How to unlock GT90 in Gran Turismo 2?”) as grammatical. Although it is not a complete sentence, this kind of question is quite common in our dataset and therefore we choose to treat it as grammatically correct.",
+        "To understand the quality of the question rewriting examples in the MQR dataset, we ask human annotators to judge the quality of the questions in the DEV and TEST splits (abbreviated as DEVTEST onward). Specifically, we take both ill-formed and well-formed questions in DEVTEST and ask human annotators to annotate the following three aspects regarding each question BIBREF0:\n\nIs the question grammatically correct?\n\nIs the spelling correct? Misuse of third person singular or past tense in verbs are considered grammatical errors instead of spelling errors. Missing question mark in the end of a question is also considered as spelling errors.\n\nIs the question an explicit question, rather than a search query, a command, or a statement?\n\nThe annotators were asked to annotate each aspect with a binary (0/1) answer. Examples of questions provided to the annotators are in Table TABREF13. We consider all “How to” questions (“How to unlock GT90 in Gran Turismo 2?”) as grammatical. Although it is not a complete sentence, this kind of question is quite common in our dataset and therefore we choose to treat it as grammatically correct.",
+        "Specifically, we take both ill-formed and well-formed questions in DEVTEST and ask human annotators to annotate the following three aspects regarding each question BIBREF0:\n\nIs the question grammatically correct?\n\nIs the spelling correct? Misuse of third person singular or past tense in verbs are considered grammatical errors instead of spelling errors. Missing question mark in the end of a question is also considered as spelling errors.\n\nIs the question an explicit question, rather than a search query, a command, or a statement?"
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "1e4f45c956dfb40fadb8e10d4c1bfafa8968be4d",
+      "paper_id": "1911.09247",
+      "paper_title": "How to Ask Better Questions? A Large-Scale Multi-Domain Dataset for Rewriting Ill-Formed Questions",
+      "question_en": "What did the human annotations consist of?",
+      "question_vi": "Phần gán nhãn của con người bao gồm những gì?",
+      "reference_answers": [
+        "Is the question grammatically correct? Is the spelling correct? Is the question an explicit question annotators were asked to annotate each aspect with a binary (0/1) answer",
+        "annotate each aspect with a binary (0/1) answer. Examples of questions provided to the annotators are in Table TABREF13"
+      ],
+      "annotated_evidence": [
+        "To understand the quality of the question rewriting examples in the MQR dataset, we ask human annotators to judge the quality of the questions in the DEV and TEST splits (abbreviated as DEVTEST onward). Specifically, we take both ill-formed and well-formed questions in DEVTEST and ask human annotators to annotate the following three aspects regarding each question BIBREF0:",
+        "Is the question grammatically correct?",
+        "Is the spelling correct? Misuse of third person singular or past tense in verbs are considered grammatical errors instead of spelling errors. Missing question mark in the end of a question is also considered as spelling errors.",
+        "Is the question an explicit question, rather than a search query, a command, or a statement?",
+        "The annotators were asked to annotate each aspect with a binary (0/1) answer. Examples of questions provided to the annotators are in Table TABREF13. We consider all “How to” questions (“How to unlock GT90 in Gran Turismo 2?”) as grammatical. Although it is not a complete sentence, this kind of question is quite common in our dataset and therefore we choose to treat it as grammatically correct.",
+        "Specifically, we take both ill-formed and well-formed questions in DEVTEST and ask human annotators to annotate the following three aspects regarding each question BIBREF0:\n\nIs the question grammatically correct?\n\nIs the spelling correct? Misuse of third person singular or past tense in verbs are considered grammatical errors instead of spelling errors. Missing question mark in the end of a question is also considered as spelling errors.\n\nIs the question an explicit question, rather than a search query, a command, or a statement?\n\nThe annotators were asked to annotate each aspect with a binary (0/1) answer.",
+        "FLOAT SELECTED: Table 2: Examples given to annotators for binary question quality scores."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "627ce8a1db08a732d5a8f7e1f8a72e3de89847e6",
+      "paper_id": "1911.09247",
+      "paper_title": "How to Ask Better Questions? A Large-Scale Multi-Domain Dataset for Rewriting Ill-Formed Questions",
+      "question_en": "What characterizes the 303 domains? e.g. is this different subject tags?",
+      "question_vi": "Điều gì đặc trưng cho 303 lĩnh vực (domains), ví dụ đây có phải các thẻ chủ đề khác nhau không?",
+      "reference_answers": [
+        "sub areas from Stack Exchange data dumps",
+        "The domains represent different subfields related to the topic of the questions."
+      ],
+      "annotated_evidence": [
+        "We use 303 sub areas from Stack Exchange data dumps. The full list of area names is in the appendix. We do not include Stack Overflow because it is too specific to programming related questions. We also exclude all questions under the following language sub areas: Chinese, German, Spanish, Russian, Japanese, Korean, Latin, Ukrainian. This ensures that the questions in MQR are mostly English sentences. Having questions from 303 Stack Exchange sites makes the MQR dataset cover a broad range of domains.",
+        "As the MQR dataset is constructed from 303 sub areas of the Stack Exchange networks, it covers a wide range of question domains. Table TABREF16 summarizes the number of categories in the TRAIN and DEVTEST portions of the MQR dataset, as well as the mean, standard deviation, minimum, and maximum number of instances per categories.",
+        "The most common categories in DEV and TEST are “diy”(295), “askubuntu”(288), “math”(250), “gaming”(189), and “physics”(140). The least common categories are mostly “Meta Stack Exchange” websites where people ask questions regarding the policies of posting questions on Stack Exchange sites. The most common categories in TRAIN are “askubuntu”(6237), “math”(5933), “gaming”(3938), “diy”(2791), and “2604”(scifi)."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    },
+    {
+      "question_id": "5ae005917efc17a505ba1ba5e996c4266d6c74b6",
+      "paper_id": "1806.06571",
+      "paper_title": "SubGram: Extending Skip-gram Word Representation with Substrings",
+      "question_en": "Did they use the same dataset as Skip-gram to train?",
+      "question_vi": "Họ có dùng cùng bộ dữ liệu với Skip-gram để huấn luyện không?",
+      "reference_answers": [
+        "Yes",
+        "No"
+      ],
+      "annotated_evidence": [
+        "We train our NN on words and their contexts extracted from the English wikipedia dump from May 2015. We have cleaned the data by replacing all numbers with 0 and removing special characters except those usually present in the English text like dots, brackets, apostrophes etc. For the final training data we have randomly selected only 2.5M segments (mostly sentences). It consist of 96M running words with the vocabulary size of 1.09M distinct word forms.",
+        "We consider only the 141K most frequent word forms to simplify the training. The remaining word forms fall out of vocabulary (OOV), so the original Skip-gram cannot provide them with any vector representation. Our SubGram relies on known substrings and always provides at least some approximation.",
+        "We train our NN on words and their contexts extracted from the English wikipedia dump from May 2015. We have cleaned the data by replacing all numbers with 0 and removing special characters except those usually present in the English text like dots, brackets, apostrophes etc. For the final training data we have randomly selected only 2.5M segments (mostly sentences). It consist of 96M running words with the vocabulary size of 1.09M distinct word forms.\n\nWe consider only the 141K most frequent word forms to simplify the training.",
+        "The authors of BIBREF7 created a model called Skip-gram, in which linear vector operations allow to find related words with surprisingly good results. For instance INLINEFORM0 gives a value close to INLINEFORM1 .",
+        "Table TABREF18 and Table TABREF19 report the results. The first column shows the rule-based approach. The column “Released Skip-gram” shows results of the model released by Mikolov and was trained on a 100 billion word corpus from Google News and generates 300 dimensional vector representation. The third column shows Skip-gram model trained on our training data, the same data as used for the training of the SubGram. Last column shows the results obtained from our SubGram model.",
+        "The authors of BIBREF7 created a model called Skip-gram, in which linear vector operations allow to find related words with surprisingly good results.",
+        "We train our NN on words and their contexts extracted from the English wikipedia dump from May 2015.",
+        "The column “Released Skip-gram” shows results of the model released by Mikolov and was trained on a 100 billion word corpus from Google News and generates 300 dimensional vector representation."
+      ],
+      "verification_status": "ai_authored_pending_human_review"
+    }
+  ]
+}
